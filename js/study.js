@@ -39,28 +39,42 @@ function render() {
   document.title = startedAt ? `⏱ ${fmt(current())} · ${subjectInput.value.trim()}` : BASE_TITLE;
 }
 
-startBtn.onclick = () => {
+// 진행 중인 타이머를 저장해서, 새로고침하거나 창을 닫았다 열어도 이어서 재요
+const RUN_KEY = "erica-study-running";
+function saveRunning() {
+  if (startedAt || elapsed) localStorage.setItem(RUN_KEY, JSON.stringify({ subject: subjectInput.value.trim(), elapsed, startedAt }));
+  else localStorage.removeItem(RUN_KEY);
+}
+
+function startTimer() {
   if (!subjectInput.value.trim()) {
     alert("공부할 과목을 먼저 입력해주세요!");
     subjectInput.focus();
     return;
   }
   startedAt = Date.now();
+  clearInterval(tick);
   tick = setInterval(render, 250);
   subjectInput.disabled = true;
   startBtn.disabled = true;
   pauseBtn.disabled = false;
   stopBtn.disabled = false;
-};
+  saveRunning();
+}
 
-pauseBtn.onclick = () => {
+function pauseTimer() {
   elapsed = current();
   startedAt = null;
   clearInterval(tick);
   startBtn.disabled = false;
   startBtn.textContent = "▶ 계속";
   pauseBtn.disabled = true;
-};
+  saveRunning();
+  render();
+}
+
+startBtn.onclick = startTimer;
+pauseBtn.onclick = pauseTimer;
 
 stopBtn.onclick = () => {
   const total = current();
@@ -80,8 +94,27 @@ stopBtn.onclick = () => {
   startBtn.textContent = "▶ 시작";
   pauseBtn.disabled = true;
   stopBtn.disabled = true;
+  saveRunning();
   render();
 };
+
+// 저장된 타이머 복원
+(function restore() {
+  const saved = JSON.parse(localStorage.getItem(RUN_KEY) || "null");
+  if (!saved) return;
+  subjectInput.value = saved.subject;
+  elapsed = saved.elapsed || 0;
+  if (saved.startedAt) {
+    startedAt = saved.startedAt;
+    tick = setInterval(render, 250);
+    startBtn.disabled = true;
+  } else {
+    startBtn.textContent = "▶ 계속";
+  }
+  subjectInput.disabled = true;
+  pauseBtn.disabled = !saved.startedAt;
+  stopBtn.disabled = false;
+})();
 
 $("clearBtn").onclick = () => {
   if (confirm("모든 공부 기록을 삭제할까요?")) {
