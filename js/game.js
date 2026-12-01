@@ -431,7 +431,7 @@ function probOf(c) { return typeof c.p === "function" ? c.p(S) : c.p; }
 function resolve(ev, ci) {
   const c = ev.choices[ci];
   let ok = true, p, msg, out = null;
-  const before = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, worth: netWorth() };
+  const before = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, gpa: S.gpa, worth: netWorth() };
   if (c.custom) {
     ({ ok, p, msg } = c.custom());
   } else {
@@ -453,7 +453,7 @@ function resolve(ev, ci) {
   const good = out && out.good !== undefined ? out.good : ok || ((out && out.fx && out.fx.happy) || 0) > 0;
   log(msg, p !== undefined && ok && p < 0.1);
   // 이번 선택으로 바뀐 능력치·재산
-  const after = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, worth: netWorth() };
+  const after = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, gpa: S.gpa, worth: netWorth() };
   const delta = Object.fromEntries(Object.keys(before).map((k) => [k, after[k] - before[k]]).filter(([, v]) => v));
   return { ok, good, p, msg, delta, rare: p !== undefined && ok && p < 0.1 };
 }
@@ -753,9 +753,9 @@ document.addEventListener("keydown", (e) => {
 // 결과 화면의 능력치 변화 표시: ❤️ -5  😊 +3  💰 +300만원
 function deltaChips(delta) {
   if (!delta || !Object.keys(delta).length) return "";
-  const icons = { health: "❤️ 건강", happy: "😊 행복", smart: "🧠 지능", looks: "✨ 매력", social: "🤝 인맥", worth: "💰 자산" };
+  const icons = { health: "❤️ 건강", happy: "😊 행복", smart: "🧠 지능", looks: "✨ 매력", social: "🤝 인맥", gpa: "🎓 학점", worth: "💰 자산" };
   return `<div class="deltas">${Object.entries(delta).map(([k, v]) => {
-    const val = k === "worth" ? won(Math.abs(v)) : Math.abs(v);
+    const val = k === "worth" ? won(Math.abs(v)) : k === "gpa" ? Math.abs(v).toFixed(2) : Math.abs(v);
     return `<span class="${v > 0 ? "up" : "down"}">${icons[k]} ${v > 0 ? "+" : "-"}${val}</span>`;
   }).join("")}</div>`;
 }
