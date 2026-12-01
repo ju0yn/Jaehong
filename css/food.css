@@ -80,3 +80,4 @@
 .fav { background: none; border: none; font-size: 1.3rem; color: #cbd5e1; cursor: pointer; vertical-align: middle; }
 .fav.on, .fav:hover { color: #f59e0b; }
 .tel { color: var(--blue); font-weight: 700; text-decoration: underline; }
+.approx { display: block; margin-top: 4px; color: #b45309; font-size: .78rem; }

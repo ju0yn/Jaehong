@@ -3,6 +3,14 @@
 
 const ERICA = [37.2966682, 126.8350067];   // 한양대학교 ERICA (한양대학로 55)
 const STATION = [37.3098821, 126.8538261]; // 한대앞역
+const JUNGANG = [37.3160302, 126.8385294]; // 중앙역 (중앙동)
+
+// 가장 가까운 기준점(캠퍼스·한대앞역·중앙역)과 도보 시간
+const PLACES = [
+  { name: "캠퍼스", icon: "🏫", pos: ERICA },
+  { name: "한대앞역", icon: "🚇", pos: STATION },
+  { name: "중앙역", icon: "🚉", pos: JUNGANG },
+];
 
 const $ = (id) => document.getElementById(id);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -13,7 +21,7 @@ const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
 const map = L.map("map");
-map.fitBounds([ERICA, STATION, [37.3131188, 126.8461477]], { padding: [40, 40] });
+map.fitBounds([ERICA, STATION, JUNGANG], { padding: [40, 40] });
 // 지도 타일: OpenStreetMap 기본 서버(tile.openstreetmap.org)는 파일을 더블클릭해서 열면(file://)
 // "403 Access blocked"를 보여줘서, Referer 없이도 되는 OSM 프랑스 HOT 타일을 사용해요.
 L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
@@ -49,7 +57,9 @@ function setLabel(marker, name, always, extra = "") {
 const campusMarker = L.marker(ERICA, { icon: pinIcon("🏫", "landmark") }).addTo(map);
 setLabel(campusMarker, "한양대 ERICA", true, "landmark");
 const stationMarker = L.marker(STATION, { icon: pinIcon("🚇", "landmark") }).addTo(map);
+const jungangMarker = L.marker(JUNGANG, { icon: pinIcon("🚉", "landmark") }).addTo(map);
 setLabel(stationMarker, "한대앞역", true, "landmark");
+setLabel(jungangMarker, "중앙역", true, "landmark");
 
 function priceLevel(p) {
   if (p < 7000) return "💰 저렴";
@@ -86,16 +96,18 @@ const items = restaurants.map((r, i) => {
   return { data: r, marker, icon };
 });
 
-// 지역 바로가기: 캠퍼스(정문 앞)와 한대앞역 주변 가게들이 한 화면에 보이게
+// 지역 바로가기: 캠퍼스(정문 앞)·한대앞역·중앙동 주변 가게들이 한 화면에 보이게
 function showArea(area) {
   const near = (center) => items.filter(({ data }) => map.distance(center, [data.lat, data.lng]) < 700);
   const group =
     area === "campus" ? near(ERICA) :
-    area === "station" ? near(STATION) : items;
+    area === "station" ? near(STATION) :
+    area === "jungang" ? near(JUNGANG) : items;
   const points = group.map(({ data }) => [data.lat, data.lng]);
   if (area === "campus") points.push(ERICA);
   if (area === "station") points.push(STATION);
-  if (area === "all") points.push(ERICA, STATION);
+  if (area === "jungang") points.push(JUNGANG);
+  if (area === "all") points.push(ERICA, STATION, JUNGANG);
   map.fitBounds(points, { padding: [50, 50], maxZoom: 18 });
 }
 document.querySelectorAll("[data-area]").forEach((b) => (b.onclick = () => showArea(b.dataset.area)));
@@ -114,9 +126,18 @@ function select(i, moveMap = true) {
   renderList();
 }
 
+function nearestPlace(r) {
+  return PLACES.reduce((best, pl) => (map.distance(pl.pos, [r.lat, r.lng]) < map.distance(best.pos, [r.lat, r.lng]) ? pl : best));
+}
+function nearestStation(r) {
+  return map.distance(STATION, [r.lat, r.lng]) <= map.distance(JUNGANG, [r.lat, r.lng]) ? PLACES[1] : PLACES[2];
+}
+
 function renderDetail(r) {
   const fromCampus = distanceInfo(ERICA, [r.lat, r.lng]);
-  const fromStation = distanceInfo(STATION, [r.lat, r.lng]);
+  // 캠퍼스 거리 + 둘 중 더 가까운 역(한대앞역 / 중앙역) 거리
+  const st = nearestStation(r);
+  const fromStation = distanceInfo(st.pos, [r.lat, r.lng]);
   const menus = (r.menus || []).map(splitMenu);
   const q = encodeURIComponent(r.name);
 
@@ -147,6 +168,7 @@ function renderDetail(r) {
     <div class="section">
       <h4>📍 주소</h4>
       <div>${r.address} <button class="copy" id="copyBtn">복사</button></div>
+      ${r.approx ? `<small class="approx">⚠️ 지도 위치는 도로 기준으로 대략 표시했어요. 정확한 위치는 지도 앱에서 확인하세요.</small>` : ""}
     </div>
 
     ${r.hours || r.phone ? `
@@ -159,7 +181,7 @@ function renderDetail(r) {
     <div class="section">
       <h4>🚶 거리</h4>
       <div class="dist">
-        <div>한대앞역에서<b>도보 ${fromStation.walk}분</b>${fromStation.text}</div>
+        <div>${st.name}에서<b>도보 ${fromStation.walk}분</b>${fromStation.text}</div>
         <div>ERICA 캠퍼스에서<b>도보 ${fromCampus.walk}분</b>${fromCampus.text}</div>
       </div>
     </div>
@@ -254,6 +276,7 @@ function renderList() {
     priceDesc: (a, b) => b.price - a.price,
     campus: (a, b) => dist(a, ERICA) - dist(b, ERICA),
     station: (a, b) => dist(a, STATION) - dist(b, STATION),
+    jungang: (a, b) => dist(a, JUNGANG) - dist(b, JUNGANG),
     name: (a, b) => a.name.localeCompare(b.name, "ko"),
   };
   const shown = items
@@ -268,9 +291,8 @@ function renderList() {
   shown.forEach(({ data, i }) => {
     const li = document.createElement("li");
     if (i === selected) li.className = "selected";
-    const near = distanceInfo(ERICA, [data.lat, data.lng]).walk <= distanceInfo(STATION, [data.lat, data.lng]).walk
-      ? `🏫 캠퍼스 도보 ${distanceInfo(ERICA, [data.lat, data.lng]).walk}분`
-      : `🚇 한대앞역 도보 ${distanceInfo(STATION, [data.lat, data.lng]).walk}분`;
+    const np = nearestPlace(data);
+    const near = `${np.icon} ${np.name} 도보 ${distanceInfo(np.pos, [data.lat, data.lng]).walk}분`;
     li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}${favs.has(data.name) ? " ⭐" : ""}</div>
       <div class="meta">${data.category} · ${data.menu}</div>
       <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>
