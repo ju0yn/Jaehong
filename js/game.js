@@ -614,7 +614,8 @@ function startScreen() {
       <h2>새로운 인생이 기다리고 있어요</h2>
       <p>성별, 집안, 입학 나이는 운명이 정해요.<br>학과를 고르고, 매년 선택을 하며 마지막 순간까지 살아보세요.</p>
       <button class="btn" id="rollBtn">🎲 운명 뽑기</button>
-    </div>`;
+    </div>
+    ${hallOfFame()}`;
   $("rollBtn").onclick = rollScreen;
 }
 
@@ -696,6 +697,7 @@ function showResult(r) {
 
 function ending() {
   const L = lifeSummary();
+  saveRecord(L);
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -742,4 +744,35 @@ function deltaChips(delta) {
     const val = k === "worth" ? won(Math.abs(v)) : Math.abs(v);
     return `<span class="${v > 0 ? "up" : "down"}">${icons[k]} ${v > 0 ? "+" : "-"}${val}</span>`;
   }).join("")}</div>`;
+}
+
+// ---------------- 명예의 전당 (이 브라우저에 저장) ----------------
+const HOF_KEY = "erica-game-hof";
+function loadHof() {
+  return JSON.parse(localStorage.getItem(HOF_KEY) || '{"plays":0,"best":{},"badges":[]}');
+}
+function saveRecord(L) {
+  const h = loadHof();
+  h.plays++;
+  const rec = { age: L.age, worth: L.worth, odds: L.odds, job: L.lastJob, dept: S.dept.name };
+  if (!h.best.age || rec.age > h.best.age.age) h.best.age = rec;
+  if (!h.best.worth || rec.worth > h.best.worth.worth) h.best.worth = rec;
+  if (!h.best.odds || rec.odds > h.best.odds.odds) h.best.odds = rec;
+  h.badges = [...new Set([...h.badges, ...L.badges])];
+  localStorage.setItem(HOF_KEY, JSON.stringify(h));
+}
+function hallOfFame() {
+  const h = loadHof();
+  if (!h.plays) return "";
+  const b = h.best;
+  return `
+    <div class="hof">
+      <h3>🏆 명예의 전당 <small>${h.plays}번의 인생</small></h3>
+      <div class="hof-grid">
+        <div><small>🎂 최장수</small><b>${b.age.age}살</b><span>${b.age.dept}</span></div>
+        <div><small>💰 최고 재산</small><b>${won(b.worth.worth)}</b><span>${b.worth.job}</span></div>
+        <div><small>🍀 가장 희귀한 인생</small><b>${koreanNumber(b.odds.odds)}분의 1</b><span>${b.odds.dept}</span></div>
+      </div>
+      <div class="badges"><small>모은 업적 ${h.badges.length}개</small>${h.badges.map((x) => `<span>${x}</span>`).join("")}</div>
+    </div>`;
 }
