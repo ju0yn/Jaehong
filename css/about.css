@@ -160,3 +160,5 @@
   .stop .dot { width: 64px; height: 64px; font-size: 1.7rem; }
   .line { margin: 0 6px 52px; }
 }
+.college.lions b::after { content: ""; }
+.college.lions b small { color: var(--muted); font-weight: 500; }
