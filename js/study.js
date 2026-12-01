@@ -246,6 +246,18 @@ function renderRecords() {
     bars.appendChild(div);
   });
 
+  // 최근 과목 빠른 선택 버튼 (최대 5개)
+  const recent = [...new Set(records.map((r) => r.subject))].slice(0, 5);
+  const box = $("recentSubjects");
+  box.innerHTML = "";
+  recent.forEach((s) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = s;
+    b.onclick = () => { if (!subjectInput.disabled) subjectInput.value = s; };
+    box.appendChild(b);
+  });
+
   // 과목 자동완성
   const dl = $("subject-list");
   dl.innerHTML = "";

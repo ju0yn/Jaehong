@@ -31,3 +31,5 @@ kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; bor
 .week b { font-size: .85rem; }
 .streak { font-weight: 800; color: #ea580c; background: #fff7ed; padding: 4px 12px; border-radius: 999px; font-size: .9rem; }
 .streak:empty { display: none; }
+.recent-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.recent-subjects .chip { font-size: .8rem; padding: 3px 10px; }
