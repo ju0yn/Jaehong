@@ -33,3 +33,8 @@ kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; bor
 .streak:empty { display: none; }
 .recent-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .recent-subjects .chip { font-size: .8rem; padding: 3px 10px; }
+.pomo { display: block; text-align: center; font-size: .88rem; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
+.pomo input { width: auto; margin-right: 4px; }
+.toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 20px); background: #1d2733; color: #fff;
+  padding: 12px 22px; border-radius: 999px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 950; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }

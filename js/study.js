@@ -33,8 +33,39 @@ function current() {
 
 const BASE_TITLE = document.title;
 
+// 뽀모도로: 25분 공부할 때마다 소리와 메시지로 쉬는 시간을 알려줘요
+const POMO_MS = 25 * 60 * 1000;
+const pomoToggle = document.getElementById("pomoToggle");
+pomoToggle.checked = localStorage.getItem("erica-study-pomo") === "1";
+pomoToggle.onchange = () => localStorage.setItem("erica-study-pomo", pomoToggle.checked ? "1" : "0");
+let lastPomo = 0;
+function beep() {
+  try {
+    const ctx = new AudioContext();
+    [0, 0.25, 0.5].forEach((t) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = 880;
+      o.connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.15);
+    });
+  } catch (e) { /* 소리를 못 내는 환경이면 무시 */ }
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 6000);
+}
+
 function render() {
   display.textContent = fmt(current());
+  const pomoCount = Math.floor(current() / POMO_MS);
+  if (pomoToggle.checked && startedAt && pomoCount > lastPomo) {
+    beep();
+    toast(`🍅 ${pomoCount * 25}분 집중 완료! 5분 쉬어가세요.`);
+  }
+  lastPomo = pomoCount;
   // 다른 탭에 있어도 브라우저 탭 제목에서 시간을 볼 수 있게
   document.title = startedAt ? `⏱ ${fmt(current())} · ${subjectInput.value.trim()}` : BASE_TITLE;
 }
