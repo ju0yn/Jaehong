@@ -661,11 +661,11 @@ function playTurn() {
     <div class="event-title">${ev.title}</div>
     <p>${text}</p>
     <div class="choices" id="choices"></div>`;
-  visibleChoices(ev).forEach(({ c, i }) => {
+  visibleChoices(ev).forEach(({ c, i }, k) => {
     const p = c.custom ? undefined : probOf(c);
     const b = document.createElement("button");
     b.className = "choice";
-    b.innerHTML = `${c.label}${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
+    b.innerHTML = `<span><kbd class="key">${k + 1}</kbd> ${c.label}</span>${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
     b.onclick = () => showResult(resolve(ev, i));
     $("choices").appendChild(b);
   });
@@ -716,3 +716,15 @@ function ending() {
 }
 
 if (document.getElementById("screen")) startScreen();
+
+// 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
+document.addEventListener("keydown", (e) => {
+  if (!document.getElementById("screen") || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const n = Number(e.key);
+  const choices = document.querySelectorAll("#choices .choice, #deptGrid .choice");
+  if (n >= 1 && n <= choices.length) { e.preventDefault(); choices[n - 1].click(); return; }
+  if (e.key === "Enter" || e.code === "Space") {
+    const next = document.querySelector("#nextBtn, #accept, #rollBtn, #again");
+    if (next) { e.preventDefault(); next.click(); }
+  }
+});

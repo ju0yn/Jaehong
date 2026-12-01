@@ -83,3 +83,4 @@
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0; }
 .dots i.done { background: #93c5fd; }
 .dots i.now { background: var(--blue); transform: scale(1.25); }
+.choice .key { display: inline-block; min-width: 22px; text-align: center; font-size: .75rem; color: var(--muted); background: var(--bg); border: 1px solid #e2e8f0; border-radius: 5px; margin-right: 6px; font-family: inherit; }
