@@ -149,6 +149,13 @@ function renderDetail(r) {
       <div>${r.address} <button class="copy" id="copyBtn">복사</button></div>
     </div>
 
+    ${r.hours || r.phone ? `
+    <div class="section">
+      <h4>🕐 영업 정보</h4>
+      ${r.hours ? `<div>${r.hours}</div>` : ""}
+      ${r.phone ? `<div>📞 <a href="tel:${r.phone.replace(/-/g, "")}" class="tel">${r.phone}</a></div>` : ""}
+    </div>` : ""}
+
     <div class="section">
       <h4>🚶 거리</h4>
       <div class="dist">

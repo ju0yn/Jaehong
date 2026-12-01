@@ -79,3 +79,4 @@
 .chip.random { background: #fff7e6; border-color: #fcd9a0; font-weight: 700; }
 .fav { background: none; border: none; font-size: 1.3rem; color: #cbd5e1; cursor: pointer; vertical-align: middle; }
 .fav.on, .fav:hover { color: #f59e0b; }
+.tel { color: var(--blue); font-weight: 700; text-decoration: underline; }
