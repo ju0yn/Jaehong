@@ -1,0 +1,231 @@
+// 맛집 지도 기능 (데이터는 food-data.js)
+// 지도 마커나 아래 목록을 누르면 오른쪽 상세 카드에 가게 정보가 나타나요.
+
+const ERICA = [37.2966682, 126.8350067];   // 한양대학교 ERICA (한양대학로 55)
+const STATION = [37.3098821, 126.8538261]; // 한대앞역
+
+const $ = (id) => document.getElementById(id);
+
+// 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
+const map = L.map("map");
+map.fitBounds([ERICA, STATION, [37.3131188, 126.8461477]], { padding: [40, 40] });
+// 지도 타일: OpenStreetMap 기본 서버(tile.openstreetmap.org)는 파일을 더블클릭해서 열면(file://)
+// "403 Access blocked"를 보여줘서, Referer 없이도 되는 OSM 프랑스 HOT 타일을 사용해요.
+L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+  subdomains: "abc",
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, 타일 &copy; OSM France (HOT)',
+}).addTo(map);
+
+// 페이지 레이아웃(글꼴 로딩, 스크롤바, 창 크기)이 바뀌면 지도 크기를 다시 계산
+// → 이걸 안 하면 지도 일부가 회색으로 비거나 타일이 어긋나 보여요
+new ResizeObserver(() => map.invalidateSize()).observe($("map"));
+window.addEventListener("load", () => map.invalidateSize());
+
+const emoji = { 한식: "🍚", 분식: "🍢", 일식: "🍣", 중식: "🥟", 카페: "☕", 고기: "🥩", 디저트: "🍰", 아시안: "🍜", 양식: "🍝" };
+
+// 동그란 이모지 마커 (크기·기준점을 정확히 지정해야 확대/축소해도 위치가 안 어긋나요)
+function pinIcon(icon, extraClass = "") {
+  return L.divIcon({
+    className: `pin ${extraClass}`,
+    html: `<span>${icon}</span>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    tooltipAnchor: [0, -18],
+  });
+}
+
+// 가게 이름표: 마우스를 올리면 보이고, 선택된 가게는 계속 보이게
+function setLabel(marker, name, always, extra = "") {
+  marker.unbindTooltip();
+  marker.bindTooltip(name, { direction: "top", permanent: always, className: "pin-label " + (extra || (always ? "on" : "")) });
+}
+
+const campusMarker = L.marker(ERICA, { icon: pinIcon("🏫", "landmark") }).addTo(map);
+setLabel(campusMarker, "한양대 ERICA", true, "landmark");
+const stationMarker = L.marker(STATION, { icon: pinIcon("🚇", "landmark") }).addTo(map);
+setLabel(stationMarker, "한대앞역", true, "landmark");
+
+function priceLevel(p) {
+  if (p < 7000) return "💰 저렴";
+  if (p < 12000) return "💰💰 보통";
+  return "💰💰💰 비쌈";
+}
+
+// 거리(m)와 도보 시간(분). 도보 시간은 직선거리에 골목길 보정(1.3배)을 곱해 분당 70m로 계산
+function distanceInfo(from, to) {
+  const m = map.distance(from, to);
+  const walk = Math.max(1, Math.round((m * 1.3) / 70));
+  const text = m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`;
+  return { text, walk };
+}
+
+// "닭 목살 13,000원" → ["닭 목살", "13,000원"]
+function splitMenu(s) {
+  const m = s.match(/^(.*)\s([\d,]+원)$/);
+  return m ? [m[1], m[2]] : [s, ""];
+}
+
+// 짧은 이름 (지점명 제거) — 마커 말풍선용
+function shortName(name) {
+  return name.replace(/\s*(안산|한대|한양대|한대앞).*(점|역점)$/, "").replace(/\s(안산점|본점)$/, "");
+}
+
+let selected = null;
+
+const items = restaurants.map((r, i) => {
+  const icon = emoji[r.category] || "🍽️";
+  const marker = L.marker([r.lat, r.lng], { icon: pinIcon(icon) });
+  setLabel(marker, shortName(r.name), false);
+  marker.on("click", () => select(i, false));
+  return { data: r, marker, icon };
+});
+
+// 지역 바로가기: 캠퍼스(정문 앞)와 한대앞역 주변 가게들이 한 화면에 보이게
+function showArea(area) {
+  const near = (center) => items.filter(({ data }) => map.distance(center, [data.lat, data.lng]) < 700);
+  const group =
+    area === "campus" ? near(ERICA) :
+    area === "station" ? near(STATION) : items;
+  const points = group.map(({ data }) => [data.lat, data.lng]);
+  if (area === "campus") points.push(ERICA);
+  if (area === "station") points.push(STATION);
+  if (area === "all") points.push(ERICA, STATION);
+  map.fitBounds(points, { padding: [50, 50], maxZoom: 18 });
+}
+document.querySelectorAll("[data-area]").forEach((b) => (b.onclick = () => showArea(b.dataset.area)));
+
+function select(i, moveMap = true) {
+  selected = i;
+  const { data } = items[i];
+  if (moveMap) map.setView([data.lat, data.lng], 18);
+  // 선택된 마커만 파란색 + 이름표 고정
+  items.forEach((it, j) => {
+    it.marker.setIcon(pinIcon(it.icon, j === i ? "selected" : ""));
+    it.marker.setZIndexOffset(j === i ? 1000 : 0);
+    setLabel(it.marker, shortName(it.data.name), j === i);
+  });
+  renderDetail(data);
+  renderList();
+}
+
+function renderDetail(r) {
+  const fromCampus = distanceInfo(ERICA, [r.lat, r.lng]);
+  const fromStation = distanceInfo(STATION, [r.lat, r.lng]);
+  const menus = (r.menus || []).map(splitMenu);
+  const q = encodeURIComponent(r.name);
+
+  $("detail").innerHTML = `
+    <div class="head">
+      <span class="e">${emoji[r.category] || "🍽️"}</span>
+      <div>
+        <h3>${r.name}</h3>
+        <span class="badge">${r.category}</span><span class="badge">${priceLevel(r.price)}</span>
+      </div>
+    </div>
+    <p style="margin-top:10px">${r.desc}</p>
+
+    <div class="main-menu">
+      <small>대표 메뉴</small>
+      <div><b>${r.menu}</b></div>
+      <div class="price">${r.price.toLocaleString()}원</div>
+    </div>
+
+    ${menus.length ? `
+    <div class="section">
+      <h4>🍽️ 다른 메뉴</h4>
+      <table class="menu-table">
+        ${menus.map(([n, p]) => `<tr><td>${n}</td><td>${p}</td></tr>`).join("")}
+      </table>
+    </div>` : ""}
+
+    <div class="section">
+      <h4>📍 주소</h4>
+      <div>${r.address} <button class="copy" id="copyBtn">복사</button></div>
+    </div>
+
+    <div class="section">
+      <h4>🚶 거리</h4>
+      <div class="dist">
+        <div>한대앞역에서<b>도보 ${fromStation.walk}분</b>${fromStation.text}</div>
+        <div>ERICA 캠퍼스에서<b>도보 ${fromCampus.walk}분</b>${fromCampus.text}</div>
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>
+      <a class="kakao" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵</a>
+    </div>`;
+
+  $("copyBtn").onclick = () => {
+    navigator.clipboard.writeText(r.address).then(() => ($("copyBtn").textContent = "복사됨 ✓"));
+  };
+}
+
+function renderPlaceholder() {
+  $("detail").innerHTML = `
+    <div class="placeholder">
+      <div class="big">👆</div>
+      <b>지도에서 가게를 눌러보세요</b>
+      <span>메뉴, 가격, 주소, 역·캠퍼스까지 거리를 알려드려요.</span>
+    </div>`;
+}
+
+// ---------------- 필터 ----------------
+let currentFilter = "전체";
+
+function renderFilters() {
+  const cats = ["전체", ...new Set(restaurants.map((r) => r.category)), "1만원 이하"];
+  const box = $("filters");
+  box.innerHTML = "";
+  cats.forEach((c) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (c === currentFilter ? " on" : "");
+    b.textContent = c;
+    b.onclick = () => { currentFilter = c; renderFilters(); renderList(); updateMarkers(); };
+    box.appendChild(b);
+  });
+}
+
+function matches(r) {
+  if (currentFilter === "전체") return true;
+  if (currentFilter === "1만원 이하") return r.price <= 10000;
+  return r.category === currentFilter;
+}
+
+function updateMarkers() {
+  items.forEach(({ data, marker }) => {
+    if (matches(data)) marker.addTo(map);
+    else map.removeLayer(marker);
+  });
+}
+
+// ---------------- 목록 ----------------
+function renderList() {
+  const list = $("foodList");
+  list.innerHTML = "";
+  const shown = items
+    .map((it, i) => ({ ...it, i }))
+    .filter(({ data }) => matches(data))
+    .sort((a, b) => a.data.price - b.data.price);
+
+  $("count").textContent = `${shown.length}곳 · 가격 낮은 순`;
+
+  shown.forEach(({ data, i }) => {
+    const li = document.createElement("li");
+    if (i === selected) li.className = "selected";
+    li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}</div>
+      <div class="meta">${data.category} · ${data.menu}</div>
+      <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>`;
+    li.onclick = () => {
+      select(i);
+      $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    list.appendChild(li);
+  });
+}
+
+renderFilters();
+updateMarkers();
+renderList();
+renderPlaceholder();
