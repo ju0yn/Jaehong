@@ -225,12 +225,18 @@ function renderList() {
 
   $("count").textContent = `${shown.length}곳 · ${$("sort").selectedOptions[0].textContent}`;
 
+  if (!shown.length) list.innerHTML = '<li class="empty">😢 조건에 맞는 가게가 없어요. 검색어나 필터를 바꿔보세요.</li>';
+
   shown.forEach(({ data, i }) => {
     const li = document.createElement("li");
     if (i === selected) li.className = "selected";
+    const near = distanceInfo(ERICA, [data.lat, data.lng]).walk <= distanceInfo(STATION, [data.lat, data.lng]).walk
+      ? `🏫 캠퍼스 도보 ${distanceInfo(ERICA, [data.lat, data.lng]).walk}분`
+      : `🚇 한대앞역 도보 ${distanceInfo(STATION, [data.lat, data.lng]).walk}분`;
     li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}</div>
       <div class="meta">${data.category} · ${data.menu}</div>
-      <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>`;
+      <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>
+      <div class="meta">${near}</div>`;
     li.onclick = () => {
       select(i);
       $("map").scrollIntoView({ behavior: "smooth", block: "center" });
