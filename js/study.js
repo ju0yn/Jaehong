@@ -158,6 +158,14 @@ function renderWeek() {
     const ms = records.filter((r) => new Date(r.date).toDateString() === d.toDateString()).reduce((a, r) => a + r.ms, 0);
     days.push({ label: k === 0 ? "오늘" : ["일", "월", "화", "수", "목", "금", "토"][d.getDay()], ms });
   }
+  // 연속 공부 일수: 오늘(또는 어제)부터 거꾸로 하루도 빠짐없이 공부한 날 수
+  const studied = new Set(records.map((r) => new Date(r.date).toDateString()));
+  let streak = 0;
+  const cur = new Date();
+  if (!studied.has(cur.toDateString())) cur.setDate(cur.getDate() - 1);
+  while (studied.has(cur.toDateString())) { streak++; cur.setDate(cur.getDate() - 1); }
+  $("streak").textContent = streak ? `🔥 ${streak}일 연속 공부 중` : "";
+
   const max = Math.max(...days.map((d) => d.ms), 1);
   $("week").innerHTML = days.map((d) => `
     <div class="day" title="${fmtMin(d.ms)}">
