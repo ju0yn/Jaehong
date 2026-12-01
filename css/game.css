@@ -99,3 +99,8 @@
 @media (max-width: 600px) { .hof-grid { grid-template-columns: 1fr; } }
 .giveup { display: block; margin: 12px 0 0 auto; background: none; border: none; color: var(--muted); font-size: .8rem; cursor: pointer; font-family: inherit; }
 .giveup:hover { color: #dc2626; text-decoration: underline; }
+.name-row { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.name-row label { font-weight: 800; white-space: nowrap; }
+.shake { animation: shake .35s; border-color: #ef4444 !important; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.profile .age .age-num { color: var(--blue); }
