@@ -5,6 +5,7 @@ const ERICA = [37.2966682, 126.8350067];   // 한양대학교 ERICA (한양대�
 const STATION = [37.3098821, 126.8538261]; // 한대앞역
 
 const $ = (id) => document.getElementById(id);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
 const map = L.map("map");
@@ -197,6 +198,24 @@ function matches(r) {
 }
 $("search").addEventListener("input", () => { renderList(); updateMarkers(); });
 $("sort").addEventListener("change", renderList);
+
+// 오늘 뭐 먹지? — 지금 필터에 맞는 가게 중 하나를 무작위로 골라줘요
+$("randomBtn").onclick = () => {
+  const pool = items.map((it, i) => ({ ...it, i })).filter(({ data }) => matches(data));
+  if (!pool.length) return alert("조건에 맞는 가게가 없어요!");
+  const btn = $("randomBtn");
+  let n = 0;
+  const spin = setInterval(() => {
+    btn.textContent = `🎲 ${pick(pool).data.name}`;
+    if (++n >= 10) {
+      clearInterval(spin);
+      const chosen = pick(pool);
+      btn.textContent = `🎉 ${chosen.data.name}!`;
+      select(chosen.i);
+      setTimeout(() => (btn.textContent = "🎲 오늘 뭐 먹지?"), 3000);
+    }
+  }, 80);
+};
 
 function updateMarkers() {
   items.forEach(({ data, marker }) => {
