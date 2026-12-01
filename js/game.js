@@ -93,7 +93,19 @@ function log(text, important = false) {
 }
 
 // ---------------- 상태를 바꾸는 사건들 (이벤트 데이터에서 호출) ----------------
-function setPartner(S) { S.partner = { name: pick(NAMES), years: 0 }; }
+// 새 연인 만들기: 내 이름, 이번 인생에서 만났던 사람, 최근 인생들에서 만난 이름은 피해요
+const RECENT_NAMES_KEY = "erica-game-recent-names";
+function setPartner(S) {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(RECENT_NAMES_KEY) || "[]"); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  S.metNames = S.metNames || [];
+  const avoid = new Set([S.name, ...S.metNames, ...recent]);
+  const pool = NAMES.filter((n) => !avoid.has(n));
+  const name = pick(pool.length ? pool : NAMES);
+  S.partner = { name, years: 0 };
+  S.metNames.push(name);
+  try { localStorage.setItem(RECENT_NAMES_KEY, JSON.stringify([name, ...recent.filter((n) => n !== name)].slice(0, 20))); } catch (e) { /* 무시 */ }
+}
 function breakUp(S) { S.partner = null; }
 function marry(S) {
   S.married = true;
