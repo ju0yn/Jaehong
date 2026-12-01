@@ -84,3 +84,7 @@
 .dots i.done { background: #93c5fd; }
 .dots i.now { background: var(--blue); transform: scale(1.25); }
 .choice .key { display: inline-block; min-width: 22px; text-align: center; font-size: .75rem; color: var(--muted); background: var(--bg); border: 1px solid #e2e8f0; border-radius: 5px; margin-right: 6px; font-family: inherit; }
+.deltas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.deltas span { font-size: .82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.deltas .up { background: #dcfce7; color: #15803d; }
+.deltas .down { background: #fee2e2; color: #b91c1c; }
