@@ -23,3 +23,9 @@ kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; bor
 .goal-bar { margin: 8px 0 4px; height: 12px; background: #fff; }
 .goal-bar span.done { background: #10b981; }
 .goal small { color: var(--muted); }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+.week .day small { display: block; height: 1.4em; font-size: .72rem; color: var(--muted); }
+.week .col { height: 120px; background: var(--sky); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.week .col span { width: 100%; background: var(--blue); border-radius: 8px 8px 0 0; transition: height .4s; }
+.week .day:last-child .col span { background: #f59e0b; }
+.week b { font-size: .85rem; }

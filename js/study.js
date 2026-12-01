@@ -149,6 +149,24 @@ function renderGoal(todayMs) {
   $("goalText").textContent = pct >= 100 ? "🎉 오늘 목표 달성!" : `${pct}% · ${fmtMin(goalMs - todayMs)} 남았어요`;
 }
 
+// 최근 7일 막대그래프
+function renderWeek() {
+  const days = [];
+  for (let k = 6; k >= 0; k--) {
+    const d = new Date();
+    d.setDate(d.getDate() - k);
+    const ms = records.filter((r) => new Date(r.date).toDateString() === d.toDateString()).reduce((a, r) => a + r.ms, 0);
+    days.push({ label: k === 0 ? "오늘" : ["일", "월", "화", "수", "목", "금", "토"][d.getDay()], ms });
+  }
+  const max = Math.max(...days.map((d) => d.ms), 1);
+  $("week").innerHTML = days.map((d) => `
+    <div class="day" title="${fmtMin(d.ms)}">
+      <small>${d.ms ? fmtMin(d.ms) : ""}</small>
+      <div class="col"><span style="height:${(d.ms / max) * 100}%"></span></div>
+      <b>${d.label}</b>
+    </div>`).join("");
+}
+
 function save() {
   localStorage.setItem(KEY, JSON.stringify(records));
   renderRecords();
@@ -186,6 +204,7 @@ function renderRecords() {
     .reduce((a, r) => a + r.ms, 0);
   $("todayTotal").textContent = fmtMin(todayMs);
   renderGoal(todayMs);
+  renderWeek();
 
   // 과목별 막대그래프
   const bySubject = {};
