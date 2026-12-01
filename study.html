@@ -41,6 +41,12 @@
 
       <section class="card">
         <h3>오늘 공부한 시간: <span id="todayTotal" style="color:var(--blue)">0분</span></h3>
+        <div class="goal">
+          <label for="goalInput">🎯 오늘 목표</label>
+          <input id="goalInput" type="number" min="10" max="1440" step="10" value="120"> 분
+          <div class="bar goal-bar"><span id="goalFill"></span></div>
+          <small id="goalText"></small>
+        </div>
         <p class="page-sub" style="margin:4px 0 10px">과목별 누적 시간</p>
         <div id="subjectBars"></div>
       </section>

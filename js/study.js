@@ -132,6 +132,23 @@ $("clearBtn").onclick = () => {
   }
 };
 
+// 오늘 목표 시간 (분) — 브라우저에 기억해요
+const GOAL_KEY = "erica-study-goal";
+const goalInput = $("goalInput");
+goalInput.value = localStorage.getItem(GOAL_KEY) || 120;
+goalInput.onchange = () => {
+  goalInput.value = Math.min(1440, Math.max(10, Number(goalInput.value) || 120));
+  localStorage.setItem(GOAL_KEY, goalInput.value);
+  renderRecords();
+};
+function renderGoal(todayMs) {
+  const goalMs = Number(goalInput.value) * 60000;
+  const pct = Math.min(100, Math.round((todayMs / goalMs) * 100));
+  $("goalFill").style.width = `${pct}%`;
+  $("goalFill").classList.toggle("done", pct >= 100);
+  $("goalText").textContent = pct >= 100 ? "🎉 오늘 목표 달성!" : `${pct}% · ${fmtMin(goalMs - todayMs)} 남았어요`;
+}
+
 function save() {
   localStorage.setItem(KEY, JSON.stringify(records));
   renderRecords();
@@ -168,6 +185,7 @@ function renderRecords() {
     .filter((r) => new Date(r.date).toDateString() === today)
     .reduce((a, r) => a + r.ms, 0);
   $("todayTotal").textContent = fmtMin(todayMs);
+  renderGoal(todayMs);
 
   // 과목별 막대그래프
   const bySubject = {};

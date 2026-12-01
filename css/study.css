@@ -18,3 +18,8 @@
 .empty { color: var(--muted); text-align: center; padding: 20px 0; }
 
 kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: .8rem; font-family: inherit; }
+.goal { margin: 10px 0 16px; padding: 12px; background: var(--sky); border-radius: 10px; font-size: .92rem; }
+.goal input { width: 80px; padding: 4px 8px; margin: 0 4px; }
+.goal-bar { margin: 8px 0 4px; height: 12px; background: #fff; }
+.goal-bar span.done { background: #10b981; }
+.goal small { color: var(--muted); }
