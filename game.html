@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>에리카 인생 시뮬레이터 | ERICA LIFE</title>
+  <title>에리카에서 살아남기 | ERICA LIFE</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -19,12 +19,16 @@
 
   <main class="container">
     <div class="game-box">
-      <h1 class="page-title">🎮 에리카 80억 분의 1</h1>
-      <p class="page-sub">입학부터 졸업, 취업까지. 선택과 운이 쌓여 만들어진 당신의 인생은 몇 분의 1일까요?</p>
+      <h1 class="page-title">🦁 에리카에서 살아남기</h1>
+      <p class="page-sub">에리카 입학부터 취업, 결혼, 마지막 순간까지. 당신의 인생은 몇 분의 1일까요?</p>
 
-      <div id="statsBox" class="stats" style="display:none"></div>
+      <div id="profile" class="profile card" hidden></div>
       <section class="card" id="screen"></section>
-      <div class="log" id="log"></div>
+
+      <div id="logWrap" class="card life-log-wrap" hidden>
+        <h3>📜 인생 기록</h3>
+        <ol id="log" class="life-log"></ol>
+      </div>
     </div>
   </main>
 
