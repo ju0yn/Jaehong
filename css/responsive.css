@@ -1,0 +1,5 @@
+/* ---------- 모바일 반응형 ---------- */
+@media (max-width: 640px) {
+  .nav { flex-direction: column; gap: 8px; padding: 12px; }
+  #map { height: 380px; }
+}
