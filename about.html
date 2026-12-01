@@ -6,7 +6,7 @@
   <title>캠퍼스 소개 | ERICA LIFE</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="about-page">
   <nav class="nav">
     <a href="index.html" class="logo">🦁 ERICA LIFE</a>
     <ul>
@@ -17,139 +17,158 @@
     </ul>
   </nav>
 
+  <!-- 1. 히어로 -->
   <header class="about-hero">
-    <div class="eyebrow">HANYANG UNIVERSITY ERICA</div>
-    <h1>배움이 산업이 되는 캠퍼스</h1>
-    <p>대학과 연구소, 기업이 한 캠퍼스 안에 모여 있는 곳.<br>
-       경기도 안산의 한양대학교 ERICA 캠퍼스를 소개합니다.</p>
+    <div class="eyebrow">HANYANG UNIVERSITY · ANSAN</div>
+    <h1 class="acro">
+      <span data-word="Education">E</span><span data-word="Research">R</span><span data-word="Industry">I</span><span data-word="Cluster">C</span><span data-word="at Ansan">A</span>
+    </h1>
+    <p class="acro-caption" id="acroCaption">글자에 마우스를 올려보세요</p>
+    <p class="hero-line">배움이 <b>산업</b>이 되는 캠퍼스</p>
+    <a href="#numbers" class="scroll-hint">↓</a>
   </header>
 
-  <main class="container" style="padding-top:10px">
-
-    <!-- ERICA 이름 풀이 -->
-    <h2 class="section-title">ERICA는 이런 뜻이에요</h2>
-    <p class="section-sub">교육·연구·산업이 하나로 모인 안산의 클러스터 — 이름에 캠퍼스의 정체성이 담겨 있어요.</p>
-    <div class="acronym">
-      <div><b>E</b><span>Education</span><small>교육</small></div>
-      <div><b>R</b><span>Research</span><small>연구</small></div>
-      <div><b>I</b><span>Industry</span><small>산업</small></div>
-      <div><b>C</b><span>Cluster</span><small>클러스터</small></div>
-      <div><b>A</b><span>at Ansan</span><small>안산에서</small></div>
-    </div>
-
-    <!-- 숫자로 보는 ERICA -->
-    <h2 class="section-title">숫자로 보는 ERICA</h2>
-    <p class="section-sub">1979년 학생 800명, 3개 학과로 시작한 캠퍼스가 이만큼 자랐어요.</p>
-    <div class="numbers">
-      <div class="number"><b>12,178명</b><span>재학생 (학부 10,404명)</span></div>
-      <div class="number"><b>9개 · 53개</b><span>단과대학 · 학과</span></div>
-      <div class="number"><b>143개</b><span>캠퍼스 안 입주 기업</span></div>
-      <div class="number"><b>76,821명</b><span>졸업생 동문</span></div>
-      <div class="number"><b>4,500명+</b><span>외국인 학생</span></div>
-      <div class="number"><b>600곳</b><span>70개국 협정 대학</span></div>
-    </div>
-    <p class="as-of">※ 한양대 ERICA 국제처 자료, 2023년 7월 기준</p>
-
-    <!-- 학연산 클러스터 -->
-    <h2 class="section-title">🏭 국내 유일의 학연산 클러스터</h2>
-    <p class="section-sub">강의실 옆 건물이 국책 연구소이고, 그 옆이 기업 연구센터예요.</p>
-    <div class="cluster">
-      <div class="card">
-        <h3>캠퍼스 안에 함께 있는 기관</h3>
-        <ul>
-          <li>🔬 한국산업기술시험원</li>
-          <li>⚙️ 한국생산기술연구원</li>
-          <li>⚡ 한국전기연구원</li>
-          <li>💡 LG이노텍 안산 R&amp;D 캠퍼스</li>
-          <li>🏢 경기테크노파크</li>
-        </ul>
-        <p class="as-of">입주 기관 중 일부</p>
+  <main>
+    <!-- 2. 숫자 -->
+    <section class="band" id="numbers">
+      <div class="wrap">
+        <div class="numbers">
+          <div class="number reveal"><div class="ico">🎓</div><b data-count="12178">12,178</b><span>재학생</span></div>
+          <div class="number reveal"><div class="ico">🏛️</div><b data-count="53">53</b><span>학과</span></div>
+          <div class="number reveal"><div class="ico">🏢</div><b data-count="143">143</b><span>캠퍼스 안 기업</span></div>
+          <div class="number reveal"><div class="ico">🌏</div><b data-count="600">600</b><span>해외 협정 대학</span></div>
+        </div>
+        <p class="as-of">2023년 7월 기준 · 한양대 ERICA 국제처</p>
       </div>
-      <div class="card">
-        <h3>현장에서 배우는 교육</h3>
-        <p style="margin-top:10px">입주 기관·기업 연구원과 함께 운영하는 <b>산업연계형 교과목</b>과 직접 기획부터 제작까지 해보는 <b>캡스톤디자인</b>으로, 현장에서 필요한 실력을 학교 안에서 키워요.</p>
-        <div class="highlight">
-          🏆 LINC 3.0 캡스톤디자인 경진대회 <b>3년 연속 최다 응모·최다 수상 대학</b> (2023년 발표)<br>
-          🌍 THE 세계대학 영향력 평가 2022 <b>‘산업·혁신·인프라’ 분야 세계 6위</b>
+    </section>
+
+    <!-- 3. 학연산 클러스터 -->
+    <section class="wrap">
+      <div class="kicker">WHY ERICA</div>
+      <h2 class="title">대학 · 연구소 · 기업이<br>한 캠퍼스에</h2>
+
+      <div class="cluster">
+        <div class="venn reveal" aria-label="학교, 연구소, 기업이 겹치는 다이어그램">
+          <div class="circle c1"><span>🎓<br>대학</span></div>
+          <div class="circle c2"><span>🔬<br>연구소</span></div>
+          <div class="circle c3"><span>🏭<br>기업</span></div>
+          <div class="core">ERICA</div>
+        </div>
+
+        <div class="partners reveal">
+          <h3>캠퍼스 이웃들</h3>
+          <div class="chips">
+            <span>한국전기연구원</span>
+            <span>한국생산기술연구원</span>
+            <span>한국산업기술시험원</span>
+            <span>LG이노텍 R&amp;D</span>
+            <span>경기테크노파크</span>
+            <span class="more">+ 기업 143곳</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <h3 style="margin-top:24px">요즘 ERICA가 집중하는 연구 분야</h3>
-    <div class="tags">
-      <span class="tag">⚡ DC 전력망</span>
-      <span class="tag">💾 차세대 반도체</span>
-      <span class="tag">🤖 로봇</span>
-      <span class="tag">🧠 인공지능</span>
-      <span class="tag">🛡️ 국방</span>
-      <span class="tag">⚛️ 양자 기술</span>
-    </div>
-    <p class="as-of">HANYANG ERICA TECH SHOW 2025 전시 분야 기준</p>
-
-    <!-- 연혁 -->
-    <h2 class="section-title">📜 걸어온 길</h2>
-    <p class="section-sub">처음부터 산학협력을 중심에 두고 설계된 캠퍼스예요.</p>
-    <div class="card">
-      <ul class="timeline">
-        <li><div class="year">1979</div><b>반월분교 설립 인가</b><p>학생 800명, 3개 학과로 첫걸음. 이듬해 1980년 3월 개교식</p></li>
-        <li><div class="year">1997</div><b>경기테크노파크 유치</b><p>연구소와 기업이 캠퍼스로 모이기 시작</p></li>
-        <li><div class="year">2004</div><b>산학협력중심대학 육성사업 선정</b><p>5년간 정부 지원 380억 원으로 학연산 클러스터 본격 확장</p></li>
-        <li><div class="year">2009</div><b>‘ERICA 캠퍼스’로 이름 변경</b><p>안산캠퍼스에서 지금의 이름으로</p></li>
-        <li><div class="year">2010</div><b>약학대학 설립 인가</b></li>
-        <li><div class="year">2012</div><b>LINC(산학협력 선도대학) 사업 선정</b><p>5년간 200억 원 지원</p></li>
-        <li><div class="year">2017</div><b>LINC+ 사업 선정</b><p>지역사회와 함께 성장하는 산학협력으로 확대</p></li>
-        <li><div class="year">2025</div><b>HANYANG ERICA TECH SHOW 2025</b><p>“학연산 클러스터가 함께 만드는 혁신 생태계”</p></li>
-      </ul>
-    </div>
-
-    <!-- 단과대학 -->
-    <h2 class="section-title">🎓 9개 단과대학</h2>
-    <p class="section-sub">공학부터 약학, 디자인, 예체능까지 다양한 전공이 있어요.</p>
-    <div class="colleges">
-      <div class="college"><div class="icon">🛠️</div><b>공학대학</b><small>Engineering Sciences</small></div>
-      <div class="college"><div class="icon">💻</div><b>소프트웨어융합대학</b><small>Computing</small></div>
-      <div class="college"><div class="icon">🔬</div><b>과학기술융합대학</b><small>Science &amp; Convergence Technology</small></div>
-      <div class="college"><div class="icon">💊</div><b>약학대학</b><small>Pharmacy</small></div>
-      <div class="college"><div class="icon">🌏</div><b>국제문화대학</b><small>Languages &amp; Cultures</small></div>
-      <div class="college"><div class="icon">📣</div><b>언론정보대학</b><small>Communication</small></div>
-      <div class="college"><div class="icon">📈</div><b>경상대학</b><small>Business &amp; Economics</small></div>
-      <div class="college"><div class="icon">🎨</div><b>디자인대학</b><small>Design</small></div>
-      <div class="college"><div class="icon">🎸</div><b>예체능대학</b><small>Sport &amp; Arts</small></div>
-    </div>
-    <p class="as-of">2023년 7월 기준 편제. 이후 ‘첨단융합대학’이 새로 출범하는 등 바뀐 부분이 있을 수 있어요.</p>
-
-    <!-- 찾아오는 길 -->
-    <h2 class="section-title">🚇 찾아오는 길</h2>
-    <p class="section-sub">경기도 안산시 상록구 한양대학로 55 · 서울에서 약 40km</p>
-    <div class="directions">
-      <div class="card">
-        <h4>🚇 지하철</h4>
-        <p>4호선·수인분당선 <b>한대앞역</b>에서 내려요. 캠퍼스 정문까지 걸어서 약 20~30분이에요.</p>
+      <div class="awards">
+        <div class="award reveal">
+          <div class="medal">🏆</div>
+          <div><b>3년 연속 최다 수상</b><span>LINC 3.0 캡스톤디자인 경진대회</span></div>
+        </div>
+        <div class="award reveal">
+          <div class="medal">🌍</div>
+          <div><b>세계 6위</b><span>THE 영향력 평가 2022 · 산업·혁신·인프라</span></div>
+        </div>
       </div>
-      <div class="card">
-        <h4>🚌 셔틀버스</h4>
-        <p>한대앞역 ↔ 캠퍼스(셔틀콕)를 오가는 학교 셔틀이 있어요. 약 10분 거리이고 교내 구성원은 무료예요. 학기 중에만 운행해요.</p>
-      </div>
-      <div class="card">
-        <h4>🍚 도착하면?</h4>
-        <p>정문 앞 한양대학로와 한대앞역 주변 맛집은 <a href="food.html" style="color:var(--blue);font-weight:700">맛집 지도</a>에서 확인하세요!</p>
-      </div>
-    </div>
+    </section>
 
-    <div class="sources">
-      <b>참고한 자료</b>
-      <ul>
-        <li><a href="https://studyerica.hanyang.ac.kr/eng/s1/s1_2.php" target="_blank" rel="noopener">한양대 ERICA 국제처 – University info (2023.7 기준)</a></li>
-        <li><a href="https://www.eduplusnews.com/news/articleView.html?idxno=16743" target="_blank" rel="noopener">에듀플러스 – 한국 유일 학연산 클러스터, 한양대 ERICA 성과 (2025.11)</a></li>
-        <li><a href="http://www.newshyu.com/news/articleView.html?idxno=8680" target="_blank" rel="noopener">뉴스H – 한양의 또 다른 심장, ERICA캠퍼스</a></li>
-        <li><a href="https://www.newshyu.com/news/articleView.html?idxno=888943" target="_blank" rel="noopener">뉴스H – 아는만큼 보이는 LINC+사업</a></li>
-        <li><a href="https://linc.hanyang.ac.kr/front/ko/information/news/read?id=HEO1U-h8RS-aAG1m7rjurw" target="_blank" rel="noopener">한양대 ERICA LINC 3.0 사업단</a></li>
-        <li><a href="https://en.wikipedia.org/wiki/Hanyang_University" target="_blank" rel="noopener">Wikipedia – Hanyang University</a></li>
-        <li><a href="https://en.wikipedia.org/wiki/Hanyang_University_at_Ansan_station" target="_blank" rel="noopener">Wikipedia – Hanyang University at Ansan station</a></li>
-      </ul>
-    </div>
+    <!-- 4. 연구 분야 -->
+    <section class="band soft">
+      <div class="wrap">
+        <div class="kicker">NOW</div>
+        <h2 class="title">지금 ERICA가 연구하는 것</h2>
+        <div class="tiles">
+          <div class="tile reveal"><div>⚡</div>DC 전력망</div>
+          <div class="tile reveal"><div>💾</div>차세대 반도체</div>
+          <div class="tile reveal"><div>🤖</div>로봇</div>
+          <div class="tile reveal"><div>🧠</div>인공지능</div>
+          <div class="tile reveal"><div>🛡️</div>국방</div>
+          <div class="tile reveal"><div>⚛️</div>양자 기술</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 연혁 -->
+    <section class="wrap">
+      <div class="kicker">HISTORY</div>
+      <h2 class="title">걸어온 길</h2>
+      <div class="history-head">
+        <span>옆으로 넘겨보세요 →</span>
+        <div>
+          <button class="arrow" data-dir="-1" aria-label="이전">‹</button>
+          <button class="arrow" data-dir="1" aria-label="다음">›</button>
+        </div>
+      </div>
+      <div class="history" id="history">
+        <div class="year-card"><b>1979</b><div class="em">🌱</div><p>반월분교 설립<br><small>학생 800명 · 3개 학과</small></p></div>
+        <div class="year-card"><b>1997</b><div class="em">🏢</div><p>경기테크노파크 유치</p></div>
+        <div class="year-card"><b>2004</b><div class="em">🤝</div><p>산학협력중심대학 선정<br><small>5년 380억 원</small></p></div>
+        <div class="year-card hot"><b>2009</b><div class="em">✨</div><p>‘ERICA’로 이름 변경</p></div>
+        <div class="year-card"><b>2010</b><div class="em">💊</div><p>약학대학 설립</p></div>
+        <div class="year-card"><b>2012</b><div class="em">🚀</div><p>LINC 사업 선정<br><small>5년 200억 원</small></p></div>
+        <div class="year-card"><b>2017</b><div class="em">🏘️</div><p>LINC+ 사업 선정</p></div>
+        <div class="year-card hot"><b>2025</b><div class="em">🔭</div><p>ERICA TECH SHOW</p></div>
+      </div>
+    </section>
+
+    <!-- 6. 단과대학 -->
+    <section class="band soft">
+      <div class="wrap">
+        <div class="kicker">COLLEGES</div>
+        <h2 class="title">9개 단과대학</h2>
+        <div class="colleges">
+          <div class="college reveal" style="--c:#2563eb"><div>🛠️</div><b>공학</b></div>
+          <div class="college reveal" style="--c:#7c3aed"><div>💻</div><b>소프트웨어융합</b></div>
+          <div class="college reveal" style="--c:#0891b2"><div>🔬</div><b>과학기술융합</b></div>
+          <div class="college reveal" style="--c:#059669"><div>💊</div><b>약학</b></div>
+          <div class="college reveal" style="--c:#ea580c"><div>🌏</div><b>국제문화</b></div>
+          <div class="college reveal" style="--c:#db2777"><div>📣</div><b>언론정보</b></div>
+          <div class="college reveal" style="--c:#ca8a04"><div>📈</div><b>경상</b></div>
+          <div class="college reveal" style="--c:#e11d48"><div>🎨</div><b>디자인</b></div>
+          <div class="college reveal" style="--c:#16a34a"><div>🎸</div><b>예체능</b></div>
+        </div>
+        <p class="as-of">2023년 기준 편제 · 이후 첨단융합대학 신설 등 변동 가능</p>
+      </div>
+    </section>
+
+    <!-- 7. 오시는 길 -->
+    <section class="wrap">
+      <div class="kicker">DIRECTIONS</div>
+      <h2 class="title">오시는 길</h2>
+      <div class="route reveal">
+        <div class="stop"><div class="dot">🚇</div><b>한대앞역</b><small>4호선 · 수인분당선</small></div>
+        <div class="line"><span>🚌 셔틀 약 10분</span></div>
+        <div class="stop"><div class="dot">🏫</div><b>ERICA 캠퍼스</b><small>한양대학로 55</small></div>
+      </div>
+      <p class="route-note">셔틀은 학기 중 운행 · 교내 구성원 무료</p>
+      <div class="cta">
+        <a href="food.html" class="btn">🍚 캠퍼스 맛집 보러가기</a>
+      </div>
+
+      <details class="sources">
+        <summary>참고한 자료</summary>
+        <ul>
+          <li><a href="https://studyerica.hanyang.ac.kr/eng/s1/s1_2.php" target="_blank" rel="noopener">한양대 ERICA 국제처 – University info (2023.7)</a></li>
+          <li><a href="https://www.eduplusnews.com/news/articleView.html?idxno=16743" target="_blank" rel="noopener">에듀플러스 – 한국 유일 학연산 클러스터 (2025.11)</a></li>
+          <li><a href="http://www.newshyu.com/news/articleView.html?idxno=8680" target="_blank" rel="noopener">뉴스H – 한양의 또 다른 심장, ERICA캠퍼스</a></li>
+          <li><a href="https://www.newshyu.com/news/articleView.html?idxno=888943" target="_blank" rel="noopener">뉴스H – 아는만큼 보이는 LINC+사업</a></li>
+          <li><a href="https://linc.hanyang.ac.kr/front/ko/information/news/read?id=HEO1U-h8RS-aAG1m7rjurw" target="_blank" rel="noopener">한양대 ERICA LINC 3.0 사업단</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Hanyang_University" target="_blank" rel="noopener">Wikipedia – Hanyang University</a></li>
+          <li><a href="https://en.wikipedia.org/wiki/Hanyang_University_at_Ansan_station" target="_blank" rel="noopener">Wikipedia – Hanyang University at Ansan station</a></li>
+        </ul>
+      </details>
+    </section>
   </main>
 
   <footer>© ERICA LIFE · 학생 개인 프로젝트 (한양대학교 공식 사이트가 아닙니다)</footer>
+  <script src="js/about.js"></script>
 </body>
 </html>
