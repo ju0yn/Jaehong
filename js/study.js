@@ -154,6 +154,7 @@ document.addEventListener("keydown", (e) => {
   subjectInput.disabled = true;
   pauseBtn.disabled = !saved.startedAt;
   stopBtn.disabled = false;
+  lastPomo = Math.floor(current() / POMO_MS); // 새로고침 직후 알림이 바로 울리지 않게
 })();
 
 $("clearBtn").onclick = () => {
