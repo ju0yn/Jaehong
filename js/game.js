@@ -717,9 +717,20 @@ function ending() {
       <div class="badges">${L.badges.map((b) => `<span>${b}</span>`).join("") || "<span>평범하지만 소중한 인생</span>"}</div>
       <div class="odds">당신의 인생은 약 <b>${koreanNumber(L.odds)}</b>분의 1</div>
       ${legend ? '<p class="rare">🌍 지구 인구 80억 명 중에서도 다시 나오기 어려운 인생이에요!</p>' : ""}
-      <div style="margin-top:22px"><button class="btn" id="again">🔄 다시 태어나기</button></div>
+      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button><button class="btn" id="again">🔄 다시 태어나기</button></div>
     </div>`;
   $("again").onclick = startScreen;
+  $("shareBtn").onclick = () => {
+    const text = `🦁 에리카에서 살아남기
+${S.enrollAge}살 ${S.dept.name} 입학 → ${L.age}살까지
+🎓 ${L.degree} · 💼 ${L.lastJob}
+👨‍👩‍👧 ${L.family} · 자녀 ${L.kids}
+💰 ${won(L.worth)}
+🏅 ${L.badges.join(" ")}
+✨ 당신의 인생은 약 ${koreanNumber(L.odds)}분의 1
+${location.href}`;
+    navigator.clipboard.writeText(text).then(() => ($("shareBtn").textContent = "✅ 복사됐어요!"));
+  };
 }
 
 if (document.getElementById("screen")) startScreen();
