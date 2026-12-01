@@ -2,14 +2,14 @@
 .hero {
   min-height: 78vh;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; color: #fff; padding: 40px 20px;
-  /* images/campus.jpg 를 넣으면 캠퍼스 사진이 배경으로 나옵니다 */
+  text-align: center; color: #fff; padding: 40px 20px; position: relative;
+  /* 배경: ERICA 정문 사진 (images/campus.jpg) 위에 글씨가 잘 보이도록 어두운 막을 씌워요 */
   background:
-    linear-gradient(rgba(10, 30, 60, .55), rgba(10, 30, 60, .55)),
-    url("../images/campus.jpg") center / cover no-repeat,
+    linear-gradient(rgba(10, 30, 60, .45), rgba(10, 30, 60, .7)),
+    url("../images/campus.jpg") center 70% / cover no-repeat,
     linear-gradient(135deg, #0e4a84, #3b82c4);
 }
-.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
 .hero p { font-size: 1.15rem; margin-top: 10px; opacity: .92; }
 .hero .btn { margin-top: 28px; }
 
@@ -24,3 +24,7 @@
 .btn.gray { background: #cbd5e1; color: var(--text); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
+
+/* 사진 출처 (CC BY-SA 4.0 라이선스 표시) */
+.photo-credit { position: absolute; right: 14px; bottom: 10px; font-size: .72rem; opacity: .75; }
+.photo-credit a { text-decoration: underline; }
