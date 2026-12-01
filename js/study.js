@@ -98,6 +98,15 @@ stopBtn.onclick = () => {
   render();
 };
 
+// 단축키: 과목 입력칸에서 Enter = 시작, 스페이스바 = 시작/일시정지
+subjectInput.addEventListener("keydown", (e) => { if (e.key === "Enter") startTimer(); });
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || ["INPUT", "BUTTON", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  e.preventDefault();
+  if (startedAt) pauseTimer();
+  else if (subjectInput.value.trim()) startTimer();
+});
+
 // 저장된 타이머 복원
 (function restore() {
   const saved = JSON.parse(localStorage.getItem(RUN_KEY) || "null");

@@ -17,3 +17,4 @@
 .bar > span { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
 .empty { color: var(--muted); text-align: center; padding: 20px 0; }
 
+kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: .8rem; font-family: inherit; }
