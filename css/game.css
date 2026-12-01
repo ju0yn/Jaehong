@@ -97,3 +97,5 @@
 .hof .badges { justify-content: flex-start; align-items: center; }
 .hof .badges small { color: var(--muted); margin-right: 4px; }
 @media (max-width: 600px) { .hof-grid { grid-template-columns: 1fr; } }
+.giveup { display: block; margin: 12px 0 0 auto; background: none; border: none; color: var(--muted); font-size: .8rem; cursor: pointer; font-family: inherit; }
+.giveup:hover { color: #dc2626; text-decoration: underline; }

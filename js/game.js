@@ -588,7 +588,11 @@ function renderProfile() {
       ${bar("🧠 지능", S.smart, "#3b82f6")}
       ${bar("✨ 매력", S.looks, "#ec4899")}
       ${bar("🤝 인맥", S.social, "#10b981")}
-    </div>`;
+    </div>
+    ${S.dead ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
+  if ($("giveupBtn")) $("giveupBtn").onclick = () => {
+    if (confirm("지금 인생을 포기하고 처음 화면으로 돌아갈까요? (저장된 진행도 지워져요)")) { clearSave(); startScreen(); }
+  };
 }
 
 function renderLog() {
