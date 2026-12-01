@@ -74,3 +74,5 @@
 .list-head .list-title { margin: 0; }
 .list-head input { max-width: 320px; }
 .food-list .empty { grid-column: 1 / -1; }
+.list-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.list-tools select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: .95rem; background: #fff; }

@@ -196,6 +196,7 @@ function matches(r) {
   return r.category === currentFilter;
 }
 $("search").addEventListener("input", () => { renderList(); updateMarkers(); });
+$("sort").addEventListener("change", renderList);
 
 function updateMarkers() {
   items.forEach(({ data, marker }) => {
@@ -208,12 +209,21 @@ function updateMarkers() {
 function renderList() {
   const list = $("foodList");
   list.innerHTML = "";
+  const sortBy = $("sort").value;
+  const dist = (d, from) => map.distance(from, [d.lat, d.lng]);
+  const sorters = {
+    price: (a, b) => a.price - b.price,
+    priceDesc: (a, b) => b.price - a.price,
+    campus: (a, b) => dist(a, ERICA) - dist(b, ERICA),
+    station: (a, b) => dist(a, STATION) - dist(b, STATION),
+    name: (a, b) => a.name.localeCompare(b.name, "ko"),
+  };
   const shown = items
     .map((it, i) => ({ ...it, i }))
     .filter(({ data }) => matches(data))
-    .sort((a, b) => a.data.price - b.data.price);
+    .sort((a, b) => sorters[sortBy](a.data, b.data));
 
-  $("count").textContent = `${shown.length}곳 · 가격 낮은 순`;
+  $("count").textContent = `${shown.length}곳 · ${$("sort").selectedOptions[0].textContent}`;
 
   shown.forEach(({ data, i }) => {
     const li = document.createElement("li");

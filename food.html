@@ -42,7 +42,16 @@
 
     <div class="list-head">
       <h2 class="list-title">📋 전체 목록 <small id="count"></small></h2>
-      <input id="search" type="search" placeholder="🔍 가게 이름이나 메뉴 검색 (예: 쌀국수)" aria-label="맛집 검색">
+      <div class="list-tools">
+        <input id="search" type="search" placeholder="🔍 가게 이름이나 메뉴 검색 (예: 쌀국수)" aria-label="맛집 검색">
+        <select id="sort" aria-label="정렬">
+          <option value="price">가격 낮은 순</option>
+          <option value="priceDesc">가격 높은 순</option>
+          <option value="campus">캠퍼스에서 가까운 순</option>
+          <option value="station">한대앞역에서 가까운 순</option>
+          <option value="name">이름 순</option>
+        </select>
+      </div>
     </div>
     <ul class="food-list" id="foodList"></ul>
   </main>
