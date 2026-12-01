@@ -614,9 +614,11 @@ function startScreen() {
       <h2>새로운 인생이 기다리고 있어요</h2>
       <p>성별, 집안, 입학 나이는 운명이 정해요.<br>학과를 고르고, 매년 선택을 하며 마지막 순간까지 살아보세요.</p>
       <button class="btn" id="rollBtn">🎲 운명 뽑기</button>
+      ${hasSave() ? `<button class="btn gray" id="continueBtn">▶ 이어하기 (${savedAge()}살)</button>` : ""}
     </div>
     ${hallOfFame()}`;
-  $("rollBtn").onclick = rollScreen;
+  $("rollBtn").onclick = () => { if (!hasSave() || confirm("저장된 인생이 사라져요. 새로 시작할까요?")) { clearSave(); rollScreen(); } };
+  if ($("continueBtn")) $("continueBtn").onclick = () => { loadGame(); playTurn(); };
 }
 
 function rollScreen() {
@@ -656,6 +658,7 @@ function deptScreen() {
 }
 
 function playTurn() {
+  saveGame();
   renderProfile();
   renderLog();
   const ev = nextEvent();
@@ -698,6 +701,7 @@ function showResult(r) {
 function ending() {
   const L = lifeSummary();
   saveRecord(L);
+  clearSave();
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -733,7 +737,6 @@ ${location.href}`;
   };
 }
 
-if (document.getElementById("screen")) startScreen();
 
 // 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
 document.addEventListener("keydown", (e) => {
@@ -787,3 +790,26 @@ function hallOfFame() {
       <div class="badges"><small>모은 업적 ${h.badges.length}개</small>${h.badges.map((x) => `<span>${x}</span>`).join("")}</div>
     </div>`;
 }
+
+// ---------------- 이어하기 (매 턴 자동 저장) ----------------
+const SAVE_KEY = "erica-game-save";
+function saveGame() {
+  if (!S || S.dead || !S.dept) return;
+  const data = { ...S, badges: [...S.badges], dept: DEPTS.indexOf(S.dept), family: S.family.key };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+}
+function loadGame() {
+  const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if (!data) return false;
+  data.badges = new Set(data.badges);
+  data.dept = DEPTS[data.dept];
+  data.family = FAMILIES.find((f) => f.key === data.family);
+  S = data;
+  return true;
+}
+function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+function savedAge() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)).age; } catch (e) { return "?"; } }
+function clearSave() { localStorage.removeItem(SAVE_KEY); }
+
+// 모든 함수가 준비된 뒤에 시작 화면을 띄워요
+if (document.getElementById("screen")) startScreen();
