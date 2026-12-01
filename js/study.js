@@ -31,8 +31,12 @@ function current() {
   return elapsed + (startedAt ? Date.now() - startedAt : 0);
 }
 
+const BASE_TITLE = document.title;
+
 function render() {
   display.textContent = fmt(current());
+  // 다른 탭에 있어도 브라우저 탭 제목에서 시간을 볼 수 있게
+  document.title = startedAt ? `⏱ ${fmt(current())} · ${subjectInput.value.trim()}` : BASE_TITLE;
 }
 
 startBtn.onclick = () => {
