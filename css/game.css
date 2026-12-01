@@ -1,21 +1,85 @@
-/* ---------- 미니게임 ---------- */
-.game-box { max-width: 720px; margin: 0 auto; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 18px; }
-.stat { background: var(--sky); border-radius: 10px; padding: 10px; text-align: center; }
-.stat b { display: block; font-size: 1.3rem; color: var(--blue); }
-.stat small { color: var(--muted); }
-.stage { font-size: .9rem; color: var(--muted); font-weight: 700; }
-.event-title { font-size: 1.4rem; font-weight: 800; margin: 6px 0 10px; }
+/* ---------- 미니게임: 에리카 인생극장 ---------- */
+.game-box { max-width: 760px; margin: 0 auto; }
+.game-box > .card { margin-bottom: 16px; }
+
+/* 프로필 (나이, 직업, 가족, 자산, 능력치) */
+.profile .who { display: flex; align-items: center; gap: 14px; }
+.profile .avatar { font-size: 3rem; width: 70px; height: 70px; border-radius: 50%; background: var(--sky); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.profile .age { font-size: 1.5rem; font-weight: 900; }
+.profile .age small { font-size: .85rem; color: var(--muted); font-weight: 600; margin-left: 4px; }
+.profile .phase { font-weight: 700; color: var(--blue); }
+.profile .fam { font-size: .88rem; color: var(--muted); margin-top: 2px; }
+.profile .money { margin-left: auto; text-align: right; }
+.profile .money small { display: block; color: var(--muted); font-size: .78rem; }
+.profile .money b { font-size: 1.25rem; color: #059669; white-space: nowrap; }
+.profile .money b.neg { color: #dc2626; }
+.sbars { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; margin-top: 16px; }
+.sbar { display: grid; grid-template-columns: 64px 1fr 28px; align-items: center; gap: 8px; font-size: .85rem; }
+.sbar > div { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.sbar i { display: block; height: 100%; border-radius: 999px; transition: width .4s; }
+.sbar b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 이벤트 */
+.stage { font-size: .85rem; color: var(--muted); font-weight: 700; }
+.event-title { font-size: 1.45rem; font-weight: 800; margin: 6px 0 10px; }
 .choices { display: grid; gap: 10px; margin-top: 18px; }
 .choice {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
   text-align: left; padding: 14px 18px; border-radius: 12px; border: 2px solid #e2e8f0;
-  background: #fff; cursor: pointer; font-size: 1rem; font-family: inherit; transition: border .15s, background .15s;
+  background: #fff; cursor: pointer; font-size: 1rem; font-family: inherit; transition: border .15s, background .15s, transform .1s;
 }
 .choice:hover { border-color: var(--blue); background: var(--sky); }
-.dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 14px; }
-.log { margin-top: 18px; font-size: .9rem; color: var(--muted); max-height: 160px; overflow-y: auto; }
-.result-msg { background: var(--sky); border-radius: 10px; padding: 12px 16px; margin-top: 14px; }
+.choice:active { transform: scale(.98); }
+.choice .pct { flex-shrink: 0; font-size: .8rem; font-weight: 800; color: var(--blue); background: var(--sky); padding: 2px 10px; border-radius: 999px; }
+.dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+.dept-grid .choice { justify-content: flex-start; }
+.result-msg { background: var(--sky); border-radius: 12px; padding: 16px 18px; margin-top: 10px; font-size: 1.05rem; }
+.result-msg.rare { background: #fff7e6; }
 .rare { color: #b45309; font-weight: 800; }
+
+/* 시작 화면 · 운명 뽑기 */
+.intro { text-align: center; padding: 20px 0; }
+.intro .big { font-size: 4rem; }
+.intro h2 { margin: 8px 0; }
+.intro p { color: var(--muted); margin-bottom: 20px; }
+.roll { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+.rcard { background: var(--sky); border-radius: 14px; padding: 16px 10px; text-align: center; }
+.rcard .e { font-size: 2.4rem; }
+.rcard b { display: block; font-size: 1.15rem; margin-top: 4px; }
+.rcard small { color: var(--muted); font-size: .8rem; }
+.rstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rstat { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; }
+.rstat small { color: var(--muted); }
+.row-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+
+/* 인생 기록 */
+.life-log-wrap h3 { margin-bottom: 10px; }
+.life-log { list-style: none; max-height: 260px; overflow-y: auto; font-size: .92rem; }
+.life-log li { padding: 6px 0; border-bottom: 1px solid #eef2f7; display: flex; gap: 10px; }
+.life-log .la { flex-shrink: 0; width: 46px; font-weight: 800; color: var(--blue); }
+.life-log li.rare { color: #b45309; }
+
+/* 엔딩 */
 .ending { text-align: center; }
-.ending .big { font-size: 3rem; }
-.ending .odds { font-size: 1.1rem; color: #b45309; font-weight: 800; margin-top: 10px; }
+.ending .big { font-size: 3.4rem; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; text-align: center; }
+.summary div { background: var(--sky); border-radius: 12px; padding: 12px 8px; }
+.summary small { display: block; color: var(--muted); font-size: .8rem; }
+.summary b { font-size: .98rem; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 16px; }
+.badges span { background: #fff7e6; border: 1px solid #fde3b0; border-radius: 999px; padding: 4px 12px; font-size: .88rem; font-weight: 700; }
+.ending .odds { font-size: 1.2rem; color: #b45309; font-weight: 800; margin-top: 10px; }
+.ending .odds b { font-size: 1.8rem; }
+
+@media (max-width: 600px) {
+  .profile .who { flex-wrap: wrap; }
+  .profile .money { margin-left: 0; text-align: left; width: 100%; }
+  .roll, .rstats, .summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 한 해 3턴 진행 표시 */
+.turn-head { display: flex; justify-content: space-between; align-items: center; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0; }
+.dots i.done { background: #93c5fd; }
+.dots i.now { background: var(--blue); transform: scale(1.25); }
