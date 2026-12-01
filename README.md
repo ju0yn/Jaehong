@@ -42,14 +42,14 @@ nojaehong/
 │   └── about.js      # 캠퍼스 소개 애니메이션
 ├── vendor/leaflet/   # 지도 라이브러리 (Leaflet 1.9.4)
 └── images/
-    └── campus.jpg    # 메인 배경 사진 (직접 추가)
+    └── campus.jpg    # 메인 배경 사진: ERICA 정문 (Roci xu, CC BY-SA 4.0, Wikimedia Commons)
 ```
 
 > 공부 기록, 맛집 즐겨찾기, 게임 저장·명예의 전당은 모두 **각자의 브라우저(localStorage)**에 저장돼요. 서버로 전송되지 않아요.
 
 ## 직접 수정하기
 
-- **캠퍼스 사진 바꾸기:** `images/campus.jpg` 파일을 넣으면 메인 화면 배경이 됩니다.
+- **캠퍼스 사진 바꾸기:** `images/campus.jpg` 파일을 다른 사진으로 바꾸면 메인 화면 배경이 바뀌어요. (다른 사진을 쓸 때는 저작권과 출처 표시를 확인하세요)
 - **맛집 추가하기:** `js/food-data.js`의 `restaurants` 목록에 이름, 종류, 가격, 좌표(lat/lng)를 추가하세요.
 - **미니게임 이벤트 추가하기:** `js/game-data.js`의 `EVENTS` 목록에 새 이벤트를 추가하세요.
 
