@@ -9,13 +9,29 @@
 
 /* 1. 히어로 */
 .about-hero {
-  min-height: 82vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: clamp(480px, 62vw, 88vh); display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; color: #fff; padding: 40px 20px; position: relative;
+  overflow: hidden; isolation: isolate; background: #0a1f3a;
+}
+/* 메인과 같은 방식: 뒤에는 흐린 사진, 앞에는 잘리지 않는 사진 + 어두운 막 */
+.about-hero::before {
+  content: ""; position: absolute; inset: -40px; z-index: -2;
+  background: url("../images/campus.jpg") center / cover no-repeat;
+  filter: blur(28px) brightness(.6);
+}
+.about-hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
   background:
-    linear-gradient(rgba(8, 25, 55, .62), rgba(8, 25, 55, .75)),
-    url("../images/campus.jpg") center / cover no-repeat,
-    radial-gradient(circle at 20% 20%, #3b82c4, transparent 50%),
-    linear-gradient(135deg, #0a3560, #0e4a84 60%, #1f6fb5);
+    linear-gradient(rgba(8, 25, 55, .55), rgba(8, 25, 55, .75)),
+    url("../images/campus.jpg") center / contain no-repeat;
+}
+@media (max-width: 760px) {
+  .about-hero { min-height: 72vh; }
+  .about-hero::after {
+    background:
+      linear-gradient(rgba(8, 25, 55, .6), rgba(8, 25, 55, .78)),
+      url("../images/campus.jpg") center 70% / cover no-repeat;
+  }
 }
 .about-hero .eyebrow { letter-spacing: 5px; font-size: .8rem; opacity: .75; }
 .acro { display: flex; gap: clamp(6px, 2vw, 18px); margin: 18px 0 6px; }
