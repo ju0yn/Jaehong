@@ -188,10 +188,14 @@ function renderFilters() {
 }
 
 function matches(r) {
+  // 검색어: 가게 이름, 대표 메뉴, 다른 메뉴, 소개에서 찾아요
+  const q = $("search").value.trim().toLowerCase();
+  if (q && ![r.name, r.menu, r.desc, ...(r.menus || [])].join(" ").toLowerCase().includes(q)) return false;
   if (currentFilter === "전체") return true;
   if (currentFilter === "1만원 이하") return r.price <= 10000;
   return r.category === currentFilter;
 }
+$("search").addEventListener("input", () => { renderList(); updateMarkers(); });
 
 function updateMarkers() {
   items.forEach(({ data, marker }) => {
