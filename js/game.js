@@ -659,6 +659,7 @@ function rollScreen() {
       <button class="btn" id="accept">이 인생으로 시작 →</button>
     </div>`;
   $("nameInput").oninput = (e) => (typedName = e.target.value);
+  $("nameInput").onkeydown = (e) => { if (e.key === "Enter") $("accept").click(); };
   $("reroll").onclick = rollScreen;
   $("accept").onclick = () => {
     const name = $("nameInput").value.trim().slice(0, 10);
