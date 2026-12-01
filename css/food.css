@@ -77,3 +77,5 @@
 .list-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .list-tools select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-family: inherit; font-size: .95rem; background: #fff; }
 .chip.random { background: #fff7e6; border-color: #fcd9a0; font-weight: 700; }
+.fav { background: none; border: none; font-size: 1.3rem; color: #cbd5e1; cursor: pointer; vertical-align: middle; }
+.fav.on, .fav:hover { color: #f59e0b; }

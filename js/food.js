@@ -7,6 +7,10 @@ const STATION = [37.3098821, 126.8538261]; // 한대앞역
 const $ = (id) => document.getElementById(id);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+// 즐겨찾기한 가게 (브라우저에 저장)
+const FAV_KEY = "erica-food-favs";
+const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
 const map = L.map("map");
 map.fitBounds([ERICA, STATION, [37.3131188, 126.8461477]], { padding: [40, 40] });
@@ -120,7 +124,7 @@ function renderDetail(r) {
     <div class="head">
       <span class="e">${emoji[r.category] || "🍽️"}</span>
       <div>
-        <h3>${r.name}</h3>
+        <h3>${r.name} <button class="fav ${favs.has(r.name) ? "on" : ""}" id="favBtn" aria-label="즐겨찾기">${favs.has(r.name) ? "★" : "☆"}</button></h3>
         <span class="badge">${r.category}</span><span class="badge">${priceLevel(r.price)}</span>
       </div>
     </div>
@@ -158,6 +162,13 @@ function renderDetail(r) {
       <a class="kakao" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵</a>
     </div>`;
 
+  $("favBtn").onclick = () => {
+    if (favs.has(r.name)) favs.delete(r.name); else favs.add(r.name);
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+    renderDetail(r);
+    renderList();
+  };
+
   $("copyBtn").onclick = () => {
     navigator.clipboard.writeText(r.address).then(() => ($("copyBtn").textContent = "복사됨 ✓"));
   };
@@ -176,7 +187,7 @@ function renderPlaceholder() {
 let currentFilter = "전체";
 
 function renderFilters() {
-  const cats = ["전체", ...new Set(restaurants.map((r) => r.category)), "1만원 이하"];
+  const cats = ["전체", ...new Set(restaurants.map((r) => r.category)), "1만원 이하", "⭐ 즐겨찾기"];
   const box = $("filters");
   box.innerHTML = "";
   cats.forEach((c) => {
@@ -193,6 +204,7 @@ function matches(r) {
   const q = $("search").value.trim().toLowerCase();
   if (q && ![r.name, r.menu, r.desc, ...(r.menus || [])].join(" ").toLowerCase().includes(q)) return false;
   if (currentFilter === "전체") return true;
+  if (currentFilter === "⭐ 즐겨찾기") return favs.has(r.name);
   if (currentFilter === "1만원 이하") return r.price <= 10000;
   return r.category === currentFilter;
 }
@@ -252,7 +264,7 @@ function renderList() {
     const near = distanceInfo(ERICA, [data.lat, data.lng]).walk <= distanceInfo(STATION, [data.lat, data.lng]).walk
       ? `🏫 캠퍼스 도보 ${distanceInfo(ERICA, [data.lat, data.lng]).walk}분`
       : `🚇 한대앞역 도보 ${distanceInfo(STATION, [data.lat, data.lng]).walk}분`;
-    li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}</div>
+    li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}${favs.has(data.name) ? " ⭐" : ""}</div>
       <div class="meta">${data.category} · ${data.menu}</div>
       <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>
       <div class="meta">${near}</div>`;
