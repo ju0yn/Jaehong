@@ -155,6 +155,8 @@ function renderRecords() {
   });
   list.querySelectorAll(".del").forEach((btn) => {
     btn.onclick = () => {
+      const r = records[Number(btn.dataset.i)];
+      if (!confirm(`'${r.subject}' ${fmt(r.ms)} 기록을 삭제할까요?`)) return;
       records.splice(Number(btn.dataset.i), 1);
       save();
     };
