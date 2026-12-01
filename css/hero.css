@@ -1,0 +1,26 @@
+/* ---------- 메인 히어로 ---------- */
+.hero {
+  min-height: 78vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: #fff; padding: 40px 20px;
+  /* images/campus.jpg 를 넣으면 캠퍼스 사진이 배경으로 나옵니다 */
+  background:
+    linear-gradient(rgba(10, 30, 60, .55), rgba(10, 30, 60, .55)),
+    url("../images/campus.jpg") center / cover no-repeat,
+    linear-gradient(135deg, #0e4a84, #3b82c4);
+}
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; }
+.hero p { font-size: 1.15rem; margin-top: 10px; opacity: .92; }
+.hero .btn { margin-top: 28px; }
+
+.btn {
+  display: inline-block; border: none; cursor: pointer;
+  padding: 12px 26px; border-radius: 999px;
+  background: var(--blue); color: #fff; font-size: 1rem; font-weight: 700;
+  transition: transform .15s, background .2s;
+}
+.btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+.btn.light { background: #fff; color: var(--blue); }
+.btn.gray { background: #cbd5e1; color: var(--text); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
