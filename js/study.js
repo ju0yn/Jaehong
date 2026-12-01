@@ -132,6 +132,22 @@ $("clearBtn").onclick = () => {
   }
 };
 
+// 공부 기록을 엑셀에서 열 수 있는 CSV 파일로 내려받기
+$("csvBtn").onclick = () => {
+  if (!records.length) return alert("내보낼 기록이 없어요.");
+  const esc = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const rows = [["날짜", "시각", "과목", "공부 시간(분)"]].concat(records.map((r) => {
+    const d = new Date(r.date);
+    return [d.toLocaleDateString("ko-KR"), d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }), r.subject, Math.round(r.ms / 60000)];
+  }));
+  const csv = "﻿" + rows.map((row) => row.map(esc).join(",")).join("\n"); // BOM: 엑셀에서 한글 안 깨지게
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `공부기록_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
 // 오늘 목표 시간 (분) — 브라우저에 기억해요
 const GOAL_KEY = "erica-study-goal";
 const goalInput = $("goalInput");
