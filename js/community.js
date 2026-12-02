@@ -79,7 +79,7 @@ function renderBoards(current) {
         <li><a href="#my/posts" class="${current === "my-posts" ? "on" : ""}">✍️ 내가 쓴 글<small>${myPosts().length}</small></a></li>
         <li><a href="#my/comments" class="${current === "my-comments" ? "on" : ""}">💬 댓글 단 글<small>${myCommented().length}</small></a></li>
         <li><a href="#my/scrap" class="${current === "my-scrap" ? "on" : ""}">⭐ 내 스크랩<small>${myScraps().length}</small></a></li>
-        ${S.admin ? `<li><a href="#admin" class="${current === "admin" ? "on" : ""}">🛡️ 신고 목록</a></li>` : ""}
+        ${S.admin ? `<li><a href="#admin" class="${current === "admin" ? "on" : ""}">🛡️ 신고·오류 목록</a></li>` : ""}
       </ul>
     </div>`;
 }
@@ -416,6 +416,26 @@ async function renderAdmin() {
     const b = e.target.closest("button[data-rid]");
     if (!b) return;
     await run(() => store.resolveReport(b.dataset.rid), "처리했어요").catch(() => {});
+    renderAdmin();
+  };
+  // 사이트 오류 신고 (미니게임 등에서 보낸 것)
+  if (!store.loadBugs) return;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="cm-head" style="margin-top:10px"><div><h2>🐞 오류 신고</h2><p>미니게임 등에서 방문자가 보낸 오류·건의예요. 고친 뒤 '해결'로 지워 주세요</p></div></div>
+    <ul class="cm-list" id="cmBugs"><li class="cm-empty">불러오는 중…</li></ul>`;
+  $("cmMain").append(...wrap.children);
+  const KIND = { stuck: "멈춤", text: "문장·오타", number: "숫자", button: "버튼", design: "화면", idea: "건의", etc: "기타" };
+  let bugs = [];
+  try { bugs = await store.loadBugs(); } catch (e) { $("cmBugs").innerHTML = `<li class="cm-empty">오류 신고를 불러오지 못했어요. (firestore.rules를 다시 게시했는지 확인해 주세요)</li>`; return; }
+  $("cmBugs").innerHTML = bugs.length ? bugs.map((r) => `
+    <li style="padding:14px 18px"><div class="t">[${KIND[r.kind] || r.kind}] ${esc(r.text)}</div>
+      ${r.context ? `<details><summary style="cursor:pointer;color:var(--muted);font-size:.85rem">상태·오류 기록 보기</summary><pre style="white-space:pre-wrap;font-size:.78rem;background:#f8fafc;padding:8px;border-radius:8px">${esc(r.context)}</pre></details>` : ""}
+      <div class="cm-meta"><span>${timeAgo(r.at)}</span><span>${esc(r.page)}</span><span title="${esc(r.ua)}">${/Mobile|Android|iPhone/.test(r.ua) ? "📱 모바일" : "💻 PC"}</span>
+        <button class="chip" data-bid="${r.id}">해결</button></div></li>`).join("") : `<li class="cm-empty">새 오류 신고가 없어요 🎉</li>`;
+  $("cmBugs").onclick = async (e) => {
+    const b = e.target.closest("button[data-bid]");
+    if (!b) return;
+    await run(() => store.resolveBug(b.dataset.bid), "해결로 표시했어요").catch(() => {});
     renderAdmin();
   };
 }
