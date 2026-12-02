@@ -41,7 +41,13 @@ Firebase Console → Firestore Database → Rules에서 저장소의 `firestore.
 3. Firestore에 `admins/{UID}` 문서를 생성합니다. 문서 내용은 빈 문서여도 됩니다.
 4. 다시 로그인하면 **관리자 문의함**이 표시됩니다.
 
-## 6. 확인
+## 6. Google 검색 그라운딩 (사이트에 없는 학교 정보)
+AI 비서는 `googleSearch` 도구를 켜 두어, 학사일정·장학금·셔틀처럼 사이트에 없는 ERICA 정보를 웹에서 찾아 답합니다. 콘솔에서 따로 켤 것은 없습니다.
+- 답변 아래에 **출처 링크**와 **Google 검색 추천**이 표시됩니다. 검색 추천 표시는 Gemini API의 그라운딩 사용 조건이므로 지우지 마세요.
+- 출처를 대화에 저장하려면 4번처럼 최신 `firestore.rules`를 **다시 게시**해야 합니다. 게시 전에는 답변만 저장되고 출처는 빠집니다.
+- 그라운딩에는 모델과 별도의 무료 요청 한도가 있습니다. 한도를 넘으면 검색 없이 한 번 더 답하고 상태 줄에 알려 줍니다.
+
+## 7. 확인
 - GitHub Pages 배포 후 페이지 오른쪽 아래에 🤖 버튼이 표시됩니다.
 - 익명 방문자가 질문하면 AI 답변이 채팅에 나타나고 대화가 Firestore에 저장됩니다.
 - 방문자가 관리자 상담을 요청하거나 AI가 사람의 확인이 필요하다고 판단하면 관리자 문의함에 표시됩니다.
@@ -56,7 +62,7 @@ Firebase Console → Firestore Database → Rules에서 저장소의 `firestore.
 
 ## 기술 구성
 - 브라우저: Firebase Web SDK 13.4.0
-- AI: Firebase AI Logic / Gemini Developer API / `gemini-3.6-flash`
+- AI: Firebase AI Logic / Gemini Developer API / `gemini-3.6-flash` + Grounding with Google Search
 - 대화 저장: Cloud Firestore
 - 방문자 인증: Firebase Anonymous Auth
 - 관리자 인증: Firebase Google Auth + 기존 `admins/{uid}` 문서
