@@ -6,7 +6,7 @@
   <meta name="description" content="과목별 공부 시간을 재고 기록하는 ERICA LIFE 공부 타이머">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>공부 타이머 | ERICA LIFE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261202b">
+  <link rel="stylesheet" href="css/style.css?v=20261202d">
 </head>
 <body>
   <nav class="nav">
@@ -40,8 +40,8 @@
 
         <div class="timer-controls">
           <button class="btn" id="startBtn">▶ 시작</button>
-          <button class="btn gray" id="pauseBtn" disabled>⏸ 일시정지</button>
-          <button class="btn light" id="stopBtn" disabled style="border:2px solid var(--blue)">⏹ 종료 & 저장</button>
+          <button class="btn gray" id="pauseBtn" disabled>⏸️ 일시정지</button>
+          <button class="btn light" id="stopBtn" disabled style="border:2px solid var(--blue)">⏹️ 종료 & 저장</button>
         </div>
       </section>
 
@@ -59,7 +59,7 @@
     </div>
 
     <section class="card" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="card-head">
         <h3>📅 최근 7일</h3>
         <span class="streak" id="streak"></span>
       </div>
@@ -67,7 +67,7 @@
     </section>
 
     <section class="card" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="card-head">
         <h3>📝 공부 기록</h3>
         <div>
           <button class="chip" id="csvBtn">⬇️ CSV 내보내기</button>
@@ -79,7 +79,7 @@
   </main>
 
   <footer>© ERICA LIFE</footer>
-  <script src="js/study.js"></script>
-  <script src="js/common.js"></script>
+  <script src="js/study.js?v=20261202d"></script>
+  <script src="js/common.js?v=20261202d"></script>
 </body>
 </html>
