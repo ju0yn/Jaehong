@@ -53,6 +53,13 @@
 .tt-nowline { position: absolute; left: 0; right: 0; height: 2px; background: #ef4444; z-index: 3; pointer-events: none; }
 .tt-nowline::before { content: ""; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
 
+.tt-empty {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  text-align: center; color: var(--muted); font-weight: 700; line-height: 1.5;
+  background: rgba(255, 255, 255, .9); padding: 18px 26px; border-radius: 14px; pointer-events: none;
+}
+.tt-empty small { font-weight: 400; }
+
 .tt-list { list-style: none; margin-top: 10px; }
 .tt-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid #eef2f7; font-size: .9rem; }
 .tt-list li[data-id] { cursor: pointer; border-radius: 8px; }

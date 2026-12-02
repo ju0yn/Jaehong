@@ -228,6 +228,9 @@ function render() {
     }
     html += `</div>`;
   });
+  if (!classes.length) {
+    html += `<div class="tt-empty">🗓️<br>아직 텅 빈 시간표예요.<br><small>수업을 추가해 보세요!</small></div>`;
+  }
   grid.innerHTML = html;
   renderList();
   renderSummary();
