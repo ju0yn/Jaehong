@@ -117,10 +117,23 @@
       setStatus("대화 내용을 불러오지 못했어요. 로그인 상태와 Firestore 규칙을 확인해 주세요.");
     });
   }
+  function nowKST() {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long",
+      hour: "numeric", minute: "2-digit", hour12: true
+    }).format(new Date());
+  }
   function todayKST() {
     return new Intl.DateTimeFormat("ko-KR", {
       timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long"
     }).format(new Date());
+  }
+  let ericaKB = "";
+  async function loadKnowledge() {
+    try {
+      const res = await fetch("data/erica-kb.md?v=" + new Date().toISOString().slice(0, 10), { cache: "no-store" });
+      if (res.ok) ericaKB = (await res.text()).slice(0, 20000);
+    } catch (error) { console.warn("ERICA assistant: 학교 정보 파일을 불러오지 못했어요.", error); }
   }
   function getSystemPrompt() {
     return `너는 한양대학교 ERICA 캠퍼스(경기도 안산시 상록구 한양대학로 55) 학생을 돕는 'ERICA LIFE 비서'야.
@@ -128,14 +141,17 @@
 
 [답변 범위]
 - 학사(수강신청, 학사일정, 휴학·복학, 졸업요건, 성적), 장학금, 등록금, 셔틀·통학, 학식·식당, 기숙사, 도서관, 동아리, 학과, 건물·시설 위치, 행사, 주변 생활 정보 등 ERICA 학교생활에 관한 질문이면 이 사이트에 없는 내용이라도 답해.
+- 학교 정보는 먼저 아래 [ERICA 학교생활 지식]에서 찾아 그대로 정확히 답해. 셔틀 시간을 물으면 [현재 시각]과 요일을 기준으로 다음 출발 2~3대를 계산해서 알려 주고, 학기 중·계절학기·주말 중 어느 시간표인지도 판단해.
 ${USE_GOOGLE_SEARCH
   ? '- 최신이거나 사이트에 없는 학교 정보는 반드시 Google 검색 도구로 찾아서 답해. 검색어에는 "한양대 ERICA" 또는 "한양대학교 에리카"를 넣어 서울캠퍼스 정보와 섞이지 않게 해.'
-  : '- 사이트에 없는 학교 정보는 네가 아는 범위에서 답하되, 학교 정보는 해마다 바뀌니 확실하지 않은 날짜·금액·시간은 단정하지 말고 "확인이 필요해요"라고 밝혀. 대신 어디서 확인하면 되는지(한양대 ERICA 홈페이지 공지, 한양인 포털, 학과 사무실, 학사팀 등)를 구체적으로 알려 줘.'}
+  : '- 지식에 없는 학교 정보는 네가 아는 범위에서 답하되, 학교 정보는 해마다 바뀌니 확실하지 않은 날짜·금액·시간은 단정하지 말고 "확인이 필요해요"라고 밝혀. 대신 어디서 확인하면 되는지(한양대 ERICA 홈페이지 공지, 한양인 포털, 학과 사무실, 학사팀 등)를 구체적으로 알려 줘.'}
 - 출처는 한양대 공식 사이트(hanyang.ac.kr, erica.hanyang.ac.kr 등)와 학과·기관 공지를 가장 믿고, 블로그나 커뮤니티 글은 참고 수준으로만 써. 공식 출처와 다르면 공식 출처를 따라.
 - 날짜·금액·시간처럼 바뀌는 정보는 어느 학기·연도 기준인지 밝히고, 학교 공지에서 최종 확인하라고 한 줄 덧붙여.
 - 검색해도 확인되지 않으면 추측하지 말고 모른다고 말한 뒤 어디서 확인하면 되는지(예: 학과 사무실, 학사팀, 한양대 포털 공지) 알려 줘.
 - 서울캠퍼스와 ERICA가 다르게 운영되는 내용은 ERICA 기준으로 답하고, 차이가 있으면 짚어 줘.
-- 학교생활과 전혀 상관없는 질문에는 한두 문장으로 짧게 답하고 ERICA 생활 질문을 하도록 자연스럽게 안내해.
+- 학교생활과 상관없는 일반 질문(지금 몇 시인지, 날짜·요일 계산, 간단한 계산, 상식, 단어 뜻, 번역, 과목 공부 질문, 간단한 추천 등)에도 일반 AI 비서처럼 바로 친절하게 답해. 학교 이야기로 돌리지 마.
+- 현재 시각은 매 질문 앞의 [현재 시각]을 기준으로 답해. 지금 몇 시냐고 물으면 그 시각을 그대로 알려 줘.
+- 실시간 날씨, 주가, 뉴스처럼 네가 볼 수 없는 정보는 볼 수 없다고 짧게 말하고 확인 방법을 알려 줘.
 
 [답변 방식]
 - 자연스럽고 친절한 한국어로, 핵심부터 간결하게 답해. 채팅창이 작으니 보통 3~6문장 안에서 끝내.
@@ -153,6 +169,9 @@ ${USE_GOOGLE_SEARCH
 - 모르는 일반 정보나 실시간 정보에는 붙이지 말고, 확인할 곳을 안내해.
 
 너는 학교 공식 직원이 아니며 ERICA LIFE는 학생 개인 프로젝트야. 학번·성적 같은 개인정보는 묻지 마.
+
+[ERICA 학교생활 지식]
+${ericaKB || "(불러오지 못함)"}
 
 [ERICA LIFE 사이트 기능]
 - 공부 타이머: 과목별 공부 시간, 목표·달성률, 최근 7일 그래프, 연속 공부, 뽀모도로, CSV 내보내기.
@@ -260,7 +279,9 @@ ${USE_GOOGLE_SEARCH
     if (docs.length) docs.pop(); // 방금 저장한 현재 질문은 sendMessage로 전달
     const history = normalizeHistory(docs);
     const menu = await menuContext(question);
-    const prompt = menu ? menu + "\n\n[오늘 날짜] " + todayKST() + "\n[질문] " + question : question;
+    const prompt = "[현재 시각] " + nowKST() + " (한국 시간)\n"
+      + (menu ? menu + "\n" : "")
+      + "[질문] " + question;
     let result = null, searched = true, lastError = null;
     for (const name of MODEL_CHAIN) {
       const models = modelCache[name] || (modelCache[name] = makeModels(name));
@@ -583,6 +604,7 @@ ${USE_GOOGLE_SEARCH
       });
     }
 
+    await loadKnowledge();
     {
       const ai = aiModule.getAI(app, { backend: new aiModule.GoogleAIBackend() });
       makeModels = (name) => {
