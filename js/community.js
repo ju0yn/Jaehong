@@ -98,7 +98,8 @@ function postItem(p, showBoard) {
       </div>
     </a></li>`;
 }
-const listHtml = (list, empty) => list.length ? list.map((p) => postItem(p, view.kind !== "b")).join("") : `<li class="cm-empty">${empty}</li>`;
+const listHtml = (list, empty) => list.length ? list.map((p) => postItem(p, view.kind !== "b")).join("")
+  : `<li class="cm-empty">${S.ready ? empty : "불러오는 중…"}</li>`;
 
 // 검색창 (모든 게시판의 제목·내용)
 function searchBar(q) {
@@ -485,6 +486,9 @@ function refresh() {
 function start(s) {
   store = s;
   S = store.state;
+  if (isCloud()) {
+    document.querySelector(".cm-notice").innerHTML = "📢 <b>모든 방문자에게 공개되는 게시판이에요.</b> 글을 읽는 건 누구나, 쓰는 건 구글 로그인 후에 할 수 있어요. 익명 글은 누가 썼는지 다른 사람이 알 수 없어요. 비방·개인정보·광고 글은 신고해 주세요.";
+  }
   store.onChange(refresh);
   window.addEventListener("hashchange", route);
   route();
