@@ -385,7 +385,7 @@ function renderSummary() {
 }
 
 // ---------- 이미지(PNG)로 저장: 화면과 상관없이 캔버스에 새로 그려요 ----------
-const FONT = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const FONT = '"Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif';
 
 // 글자를 칸 너비에 맞게 여러 줄로 자르기 (한글은 글자 단위)
 function wrapText(ctx, text, maxW, maxLines) {
@@ -486,7 +486,7 @@ function exportPng() {
     a.download = "ERICA_시간표.png";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast("🖼 시간표 이미지를 저장했어요");
+    toast("🖼️ 시간표 이미지를 저장했어요");
   });
 }
 $("ttPng").addEventListener("click", exportPng);
@@ -495,7 +495,7 @@ $("ttPng").addEventListener("click", exportPng);
 function renderList() {
   const list = $("ttList");
   if (!classes.length) {
-    list.innerHTML = `<li class="empty">아직 수업이 없어요. 왼쪽에서 추가해 보세요.</li>`;
+    list.innerHTML = `<li class="empty">아직 수업이 없어요. '➕ 수업 추가'에서 넣어 보세요.</li>`;
     return;
   }
   // 첫 수업 칸(요일·시간)이 빠른 순서
@@ -506,7 +506,7 @@ function renderList() {
     <li data-id="${c.id}" tabindex="0" title="눌러서 고치기">
       <span><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>
         <small style="color:var(--muted)">· ${c.slots.map(slotText).join(" / ")}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
-      <span>${c.credit}학점</span>
+      <span class="tt-credit">${c.credit}학점</span>
     </li>`).join("");
 }
 
