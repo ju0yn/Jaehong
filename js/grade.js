@@ -11,8 +11,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 let data = load();
 let current = data.semesters[0].id;
 
-function blankRow() { return { id: Date.now() + Math.random(), name: "", credit: 3, grade: "A+", major: false }; }
-function blankSemester(name) { return { id: Date.now() + Math.random(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
+// 겹치지 않는 정수 ID (같은 밀리초에 여러 개 만들어도 안전)
+let seq = 0;
+const uid = () => Date.now() * 100 + (seq++ % 100);
+
+function blankRow() { return { id: uid(), name: "", credit: 3, grade: "A+", major: false }; }
+function blankSemester(name) { return { id: uid(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
 
 function load() {
   try {
@@ -44,11 +48,11 @@ function calc(rows) {
 }
 const fmt = (g) => (g === null ? "-" : (Math.floor(g * 100) / 100).toFixed(2));
 
-const sem = () => data.semesters.find((s) => s.id === current);
+const sem = () => data.semesters.find((s) => String(s.id) === String(current));
 
 function renderTabs() {
   $("grTabs").innerHTML = data.semesters.map((s) =>
-    `<button class="${s.id === current ? "on" : ""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
+    `<button class="${String(s.id) === String(current) ? "on" : ""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
     + `<button class="add" id="grAddSem">➕ 학기 추가</button>`;
 }
 
@@ -160,7 +164,7 @@ $("grTabs").addEventListener("click", (e) => {
     data.semesters.push(s);
     current = s.id;
   } else {
-    current = Number(b.dataset.id);
+    current = b.dataset.id;
   }
   save();
   renderAll();
@@ -178,7 +182,7 @@ $("grRenameSem").addEventListener("click", () => {
 $("grDelSem").addEventListener("click", () => {
   if (data.semesters.length === 1) { alert("학기가 하나뿐이라 지울 수 없어요."); return; }
   if (!confirm(`'${sem().name}' 성적을 모두 지울까요?`)) return;
-  data.semesters = data.semesters.filter((s) => s.id !== current);
+  data.semesters = data.semesters.filter((s) => String(s.id) !== String(current));
   current = data.semesters[data.semesters.length - 1].id;
   save();
   renderAll();
