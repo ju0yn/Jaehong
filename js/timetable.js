@@ -267,6 +267,7 @@ function renderSummary() {
   $("ttSummary").innerHTML = classes.length
     ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
       + (clashCount ? ` · <b style="color:#dc2626">⚠️ 겹치는 수업 ${clashCount}개</b>` : "")
+      + ` · <a href="grade.html" style="color:var(--blue);text-decoration:underline">🧮 학점 계산기로 →</a>`
     : "수업을 추가하면 총 학점이 계산돼요.";
 }
 
