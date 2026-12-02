@@ -10,6 +10,7 @@ rules_version = '2';
 //  4. 공감은 한 사람이 한 번만, 공감 수는 공감 표시와 함께 ±1만
 //  5. 도배 방지: 글·댓글은 10초에 하나까지
 //  6. 글자 수·게시판 이름 등 형식 확인
+//  (아래에 공부 탭 '같이 공부하기'와 AI 비서 규칙도 함께 있어요)
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -148,6 +149,63 @@ service cloud.firestore {
         && text(request.resource.data.reason, 200)
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
+    }
+
+    // ---------- 공부 탭: 같이 공부하기 (열품타 같은 공부방) ----------
+    // 방 문서 하나에 들어온 사람들의 자리(people.{uid})를 모아 둬요.
+    //  - 구글로 로그인한 사람만 (AI 비서의 익명 로그인은 안 돼요)
+    //  - 각자 자기 자리만 앉고·바꾸고·비울 수 있어요. 정원을 넘으면 못 앉아요.
+    //  - 방장은 다른 사람 자리를 '비우기'만 할 수 있고(내용은 못 바꿈), 방을 없앨 수 있어요.
+    //  - 방 이름은 초대 코드(영어 대문자·숫자 6자리). 비공개 방은 목록 조회에 안 나와요.
+    function google() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function seatOk(p) {
+      return p is map
+        && p.keys().hasOnly(['nick', 'subject', 'msg', 'base', 'run', 'at', 'seen'])
+        && text(p.nick, 10)
+        && p.subject is string && p.subject.size() <= 30
+        && p.msg is string && p.msg.size() <= 40
+        && p.base is number && p.base >= 0 && p.base <= 172800000
+        && p.run is bool
+        && p.at == request.time
+        && p.seen == request.time;
+    }
+    function roomInfoOk(d) {
+      return text(d.name, 20)
+        && d.desc is string && d.desc.size() <= 60
+        && d.tag in ['시험기간', '전공', '자격증', '토익·어학', '과제', '공시·취준', '새벽', '자유']
+        && d.max is int && d.max >= 2 && d.max <= 50
+        && d.public is bool;
+    }
+
+    match /studyRooms/{rid} {
+      allow get: if true;
+      allow list: if resource.data.public == true;
+
+      allow create: if google()
+        && rid.matches('^[A-Z2-9]{6}$')
+        && request.resource.data.keys().hasOnly(['name', 'desc', 'tag', 'max', 'public', 'owner', 'createdAt', 'people'])
+        && roomInfoOk(request.resource.data)
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.people is map
+        && request.resource.data.people.keys().hasOnly([request.auth.uid])
+        && seatOk(request.resource.data.people[request.auth.uid])
+        && rateOk();
+
+      allow update: if google() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['people']) && (
+        // 내 자리: 앉기·상태 바꾸기·비우기
+        (request.resource.data.people.diff(resource.data.people).affectedKeys().hasOnly([request.auth.uid])
+          && (!(request.auth.uid in request.resource.data.people)
+              || (seatOk(request.resource.data.people[request.auth.uid])
+                  && (request.auth.uid in resource.data.people
+                      || request.resource.data.people.size() <= resource.data.max))))
+        // 방장: 다른 사람 자리 비우기만
+        || (resource.data.owner == request.auth.uid
+          && request.resource.data.people.diff(resource.data.people).addedKeys().size() == 0
+          && request.resource.data.people.diff(resource.data.people).changedKeys().size() == 0)
+      );
+
+      allow delete: if google() && (resource.data.owner == request.auth.uid || isAdmin());
     }
 
     // ---------- ERICA LIFE AI 비서 ----------
