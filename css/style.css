@@ -4,11 +4,11 @@
 /* 모든 스타일을 모아서 불러오는 파일 */
 @import url("base.css?v=20261202d");
 @import url("nav.css?v=20261202n");
-@import url("hero.css?v=20261202d");
+@import url("hero.css?v=20261203a");
 @import url("layout.css?v=20261202d");
 @import url("study.css?v=20261202p");
 @import url("food.css?v=20261202p");
-@import url("game.css?v=20261202d");
+@import url("game.css?v=20261203a");
 @import url("about.css?v=20261202d");
 @import url("timetable.css?v=20261202d");
 @import url("grade.css?v=20261202d");
