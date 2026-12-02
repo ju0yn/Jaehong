@@ -400,10 +400,10 @@ const QUIET_DAYS = [
 ];
 
 // ---------------- 이번 턴 이벤트 고르기 ----------------
-// 같은 질문이 지겹지 않게: 한 번 나온 이벤트는 기본 18턴(6년) 쉬고, 한 인생에서 기본 3번까지만 나와요
+// 같은 질문이 지겹지 않게: 한 번 나온 이벤트는 기본 18턴 쉬고, 한 인생에서 기본 2번까지만 나와요
 // (출산·프로포즈처럼 자주 나와야 하는 이벤트는 cooldown, max 로 따로 정해요)
 const COOLDOWN_TURNS = 18;
-const MAX_PER_LIFE = 3;
+const MAX_PER_LIFE = 2;
 function canHappen(e) {
   if (e.once && S.seen[e.id]) return false;
   const last = S.lastTurn[e.id];
@@ -413,15 +413,24 @@ function canHappen(e) {
   return !e.when || e.when(S);
 }
 
-// 1년 = 3턴. 대학생은 1학기·여름방학·2학기, 그 외에는 봄·여름·가을겨울
+// 1년에 몇 번 선택할까: 대학 시절은 길고 촘촘하게, 졸업 뒤로 갈수록 시간이 빨리 흘러요
+//   대학 4턴(1학기·여름방학·2학기·겨울방학) · 군대 3턴 · 사회생활 2턴(상반기·하반기) · 은퇴 후 1턴
+const SLOT_NAMES = {
+  univ: ["📘 1학기", "🏖️ 여름방학", "📗 2학기", "⛄ 겨울방학"],
+  military: ["🌸 봄", "☀️ 여름", "🍂 가을·겨울"],
+  retired: ["🍃 한 해"],
+  other: ["🌸 상반기", "🍂 하반기"],
+};
+function turnsPerYear() { return (SLOT_NAMES[S.phase] || SLOT_NAMES.other).length; }
 function slotName() {
-  return S.phase === "univ" ? ["📘 1학기", "🏖️ 여름방학", "📗 2학기"][S.slot] : ["🌸 봄", "☀️ 여름", "🍂 가을·겨울"][S.slot];
+  const names = SLOT_NAMES[S.phase] || SLOT_NAMES.other;
+  return names[Math.min(S.slot, names.length - 1)];
 }
 
-// 한 턴 진행: 3번째 턴이 끝나면 1년이 지나요
+// 한 턴 진행: 그해 마지막 턴이 끝나면 1년이 지나요
 function advanceTurn() {
   S.turn++;
-  if (S.slot < 2) { S.slot++; return []; }
+  if (S.slot + 1 < turnsPerYear()) { S.slot++; return []; }
   S.slot = 0;
   return endYear();
 }
@@ -729,7 +738,7 @@ function playTurn() {
   renderLog();
   const ev = nextEvent();
   const text = typeof ev.text === "function" ? ev.text(S) : ev.text;
-  const dots = [0, 1, 2].map((k) => `<i class="${k < S.slot ? "done" : k === S.slot ? "now" : ""}"></i>`).join("");
+  const dots = Array.from({ length: turnsPerYear() }, (_, k) => k).map((k) => `<i class="${k < S.slot ? "done" : k === S.slot ? "now" : ""}"></i>`).join("");
   $("screen").innerHTML = `
     <div class="turn-head"><div class="stage">${S.age}살 · ${slotName()}</div><div class="dots">${dots}</div></div>
     <div class="event-title">${ev.title}</div>
@@ -754,7 +763,7 @@ function showResult(r) {
     <div class="result-msg ${r.rare ? "rare" : ""}">${r.p === undefined ? "📝" : r.ok ? "✅" : r.good ? "🎉" : "❌"} ${r.msg}</div>
     ${deltaChips(r.delta)}
     <div style="text-align:center;margin-top:18px">
-      <button class="btn" id="nextBtn">${S.slot < 2 ? "다음 ▶" : "1년 보내기 ⏩"}</button>
+      <button class="btn" id="nextBtn">${S.slot + 1 < turnsPerYear() ? "다음 ▶" : "1년 보내기 ⏩"}</button>
     </div>`;
   $("nextBtn").onclick = () => {
     const notes = advanceTurn();
