@@ -113,10 +113,31 @@ function renderPost(id) {
       </div>
       <h1>${esc(p.title)}</h1>
       <div class="cm-body">${esc(p.body)}</div>
-      <div class="cm-meta"><span class="like">♥ ${likesOf(p)}</span><span class="cmt">💬 ${p.comments.length}</span></div>
+      <div class="cm-actions">
+        <button class="like ${db.liked.includes(p.id) ? "on" : ""}" id="cmLike" aria-pressed="${db.liked.includes(p.id)}">♥ 공감 ${likesOf(p)}</button>
+        <button class="scrap ${db.scrapped.includes(p.id) ? "on" : ""}" id="cmScrap" aria-pressed="${db.scrapped.includes(p.id)}">⭐ 스크랩</button>
+        <span class="cm-meta" style="margin:0 0 0 4px"><span class="cmt">💬 ${p.comments.length}</span></span>
+      </div>
     </article>
     <ul class="cm-comments">${renderComments(p)}</ul>`;
+  // 공감은 한 번만, 다시 누르면 취소 / 스크랩은 내 활동에서 모아 봐요
+  $("cmLike").onclick = () => {
+    toggle(db.liked, p.id);
+    if (db.liked.includes(p.id)) toast("♥ 공감했어요");
+    saveCommunity(db);
+    renderPost(p.id);
+  };
+  $("cmScrap").onclick = () => {
+    toggle(db.scrapped, p.id);
+    toast(db.scrapped.includes(p.id) ? "⭐ 스크랩했어요" : "스크랩을 취소했어요");
+    saveCommunity(db);
+    renderPost(p.id);
+  };
   renderBoards(b.id);
+}
+function toggle(arr, id) {
+  const i = arr.indexOf(id);
+  if (i === -1) arr.push(id); else arr.splice(i, 1);
 }
 
 // ---------- 글쓰기 ----------
