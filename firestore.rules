@@ -1,0 +1,153 @@
+rules_version = '2';
+
+// ERICA LIFE 커뮤니티(에리카 광장) 보안 규칙
+// Firebase 콘솔 → Firestore Database → 규칙 탭에 이 파일 내용을 통째로 붙여 넣고 '게시'를 누르세요.
+//
+// 지키는 것
+//  1. 글·댓글을 읽는 건 누구나, 쓰는 건 로그인한 사람만
+//  2. 익명 보호: 글·댓글에 계정 ID를 저장하지 않고 "uid|글id"의 SHA-256 값(who)만 저장 → 그 값이 진짜인지 여기서 확인
+//  3. 내 글·댓글만 지울 수 있음 (관리자는 모두)
+//  4. 공감은 한 사람이 한 번만, 공감 수는 공감 표시와 함께 ±1만
+//  5. 도배 방지: 글·댓글은 10초에 하나까지
+//  6. 글자 수·게시판 이름 등 형식 확인
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // 이 글에서 나를 나타내는 값 (community-cloud.js 와 같은 방식)
+    function who(postId) { return hashing.sha256(request.auth.uid + '|' + postId).toHexString(); }
+    function userPath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function postPath(postId) { return /databases/$(database)/documents/posts/$(postId); }
+    function text(s, max) { return s is string && s.size() > 0 && s.size() <= max; }
+    function nickOk(d) { return d.nick is string && d.nick.size() <= 10 && (d.anon == false || d.nick == ''); }
+
+    // 이번 쓰기에서 users/{내 uid}.lastWrite 를 '지금'으로 바꿨는지
+    function stamped() { return getAfter(userPath()).data.lastWrite == request.time; }
+    // 도배 방지: 직전 글·댓글에서 10초가 지났는지
+    function rateOk() {
+      return stamped()
+        && (!exists(userPath()) || !('lastWrite' in get(userPath()).data)
+            || get(userPath()).data.lastWrite < request.time - duration.value(10, 's'));
+    }
+
+    // ---------- 내 정보 (나만 읽고 씀) ----------
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nick', 'lastWrite'])
+        && (!('nick' in request.resource.data) || (request.resource.data.nick is string && request.resource.data.nick.size() <= 10))
+        && (!('lastWrite' in request.resource.data)
+            || request.resource.data.lastWrite == request.time
+            || (resource != null && 'lastWrite' in resource.data && request.resource.data.lastWrite == resource.data.lastWrite));
+
+      // 스크랩, 내가 쓴 글, 댓글 단 글 목록
+      match /{list}/{postId} {
+        allow read, write: if signedIn() && request.auth.uid == uid && list in ['scraps', 'myposts', 'mycomments'];
+      }
+    }
+
+    // ---------- 관리자 명단 (콘솔에서 직접 추가) ----------
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- 글 ----------
+    match /posts/{postId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['board', 'title', 'body', 'anon', 'nick', 'who', 'createdAt', 'likeCount', 'commentCount', 'deleted'])
+        && request.resource.data.board in ['free', 'secret', 'fresh', 'info', 'class', 'food', 'market', 'club']
+        && text(request.resource.data.title, 60)
+        && text(request.resource.data.body, 2000)
+        && request.resource.data.anon is bool
+        && (request.resource.data.board != 'secret' || request.resource.data.anon == true)
+        && nickOk(request.resource.data)
+        && request.resource.data.who == who(postId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.deleted == false
+        && rateOk();
+
+      allow update: if signedIn() && (
+        // 공감 +1 / -1 (likes/{내 who} 문서를 같이 만들거나 지울 때만)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likeCount'])
+          && ((request.resource.data.likeCount == resource.data.likeCount + 1
+                && !exists(/databases/$(database)/documents/posts/$(postId)/likes/$(who(postId)))
+                && existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(who(postId))))
+            || (request.resource.data.likeCount == resource.data.likeCount - 1
+                && exists(/databases/$(database)/documents/posts/$(postId)/likes/$(who(postId)))
+                && !existsAfter(/databases/$(database)/documents/posts/$(postId)/likes/$(who(postId))))))
+        // 댓글 수 +1 / -1 (댓글을 쓰거나 지울 때 함께)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentCount'])
+          && (request.resource.data.commentCount == resource.data.commentCount + 1
+              || request.resource.data.commentCount == resource.data.commentCount - 1)
+          && request.resource.data.commentCount >= 0
+          && stamped())
+        // 삭제 (글쓴이 또는 관리자): 내용을 비우고 deleted = true
+        || ((resource.data.who == who(postId) || isAdmin())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'deleted'])
+          && request.resource.data.deleted == true
+          && request.resource.data.title == ''
+          && request.resource.data.body == '')
+      );
+
+      allow delete: if isAdmin();
+
+      // 공감 표시: 문서 id가 곧 나의 who 값 → 한 사람이 한 번만
+      match /likes/{w} {
+        allow read: if signedIn() && w == who(postId);
+        allow create: if signedIn() && w == who(postId)
+          && request.resource.data.keys().size() == 0
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount + 1;
+        allow delete: if signedIn() && w == who(postId)
+          && getAfter(postPath(postId)).data.likeCount == get(postPath(postId)).data.likeCount - 1;
+      }
+
+      // 댓글
+      match /comments/{cid} {
+        allow read: if true;
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['body', 'anon', 'nick', 'who', 'parent', 'createdAt', 'deleted'])
+          && text(request.resource.data.body, 500)
+          && request.resource.data.anon is bool
+          && (get(postPath(postId)).data.board != 'secret' || request.resource.data.anon == true)
+          && nickOk(request.resource.data)
+          && request.resource.data.who == who(postId)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.deleted == false
+          && get(postPath(postId)).data.deleted == false
+          && (request.resource.data.parent == null
+              || (request.resource.data.parent is string
+                  && exists(/databases/$(database)/documents/posts/$(postId)/comments/$(request.resource.data.parent))
+                  && get(/databases/$(database)/documents/posts/$(postId)/comments/$(request.resource.data.parent)).data.parent == null))
+          && getAfter(postPath(postId)).data.commentCount == get(postPath(postId)).data.commentCount + 1
+          && rateOk();
+
+        // 답글이 달린 댓글 지우기: 내용만 비우기
+        allow update: if signedIn() && (resource.data.who == who(postId) || isAdmin())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body', 'deleted'])
+          && request.resource.data.deleted == true
+          && request.resource.data.body == '';
+
+        allow delete: if signedIn() && (resource.data.who == who(postId) || isAdmin())
+          && getAfter(postPath(postId)).data.commentCount == get(postPath(postId)).data.commentCount - 1;
+      }
+    }
+
+    // ---------- 신고 (누구나 로그인하면 신고, 관리자만 확인) ----------
+    match /reports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['postId', 'commentId', 'reason', 'createdAt'])
+        && request.resource.data.postId is string
+        && (request.resource.data.commentId == null || request.resource.data.commentId is string)
+        && text(request.resource.data.reason, 200)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+  }
+}
