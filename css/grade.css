@@ -10,6 +10,7 @@
   padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
   cursor: pointer; font-family: inherit; font-size: .9rem;
 }
+.gr-tabs button { max-width: 100%; overflow-wrap: anywhere; }
 .gr-tabs button.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
 .gr-tabs .add { border-style: dashed; color: var(--blue); }
 
