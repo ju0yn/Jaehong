@@ -44,7 +44,7 @@ document.querySelectorAll("footer").forEach((f) => {
   document.head.appendChild(css);
 
   const config = document.createElement("script");
-  config.src = "js/firebase-config.js?v=20261202a";
+  config.src = "js/firebase-config.js?v=20261202b";
   config.onload = () => {
     const assistant = document.createElement("script");
     assistant.src = "js/assistant.js?v=20261202c";
