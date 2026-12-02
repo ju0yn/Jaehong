@@ -74,6 +74,18 @@
   .tt-layout > .card:last-child { order: -1; }   /* 좁은 화면에서는 시간표를 먼저 */
 }
 
+/* 인쇄: 시간표와 수업 목록만 깔끔하게 */
+@media print {
+  .nav, footer, .to-top, .toast, .tt-form, .tt-tools, .page-sub, #ttList + *, .chip, label.chip { display: none !important; }
+  body { background: #fff; }
+  .container { padding: 0; max-width: none; }
+  .card { box-shadow: none; padding: 0; }
+  .tt-layout { grid-template-columns: 1fr; }
+  .tt-block, .tt-head.today { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tt-nowline, .tt-empty { display: none; }
+  .tt-block.now { box-shadow: none; }
+}
+
 /* 폰: 한 화면에 월~금이 다 들어오게 칸을 좁혀요 */
 @media (max-width: 640px) {
   .tt-layout > .card { padding: 16px 10px; }
