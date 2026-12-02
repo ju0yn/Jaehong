@@ -71,6 +71,7 @@ function renderStats() {
   const now = calc(sem().rows);
   $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
   renderChart();
+  renderDist();
   if (typeof renderGoal === "function") renderGoal();
 }
 
@@ -86,6 +87,23 @@ function renderChart() {
       <div class="bar-v" style="height:${c.gpa === null ? 0 : (c.gpa / 4.5) * 100}%">${c.gpa === null ? "" : `<em>${fmt(c.gpa)}</em>`}</div>
       <small>${esc(c.name.replace("학년 ", "-").replace("학기", ""))}</small>
     </div>`).join("");
+}
+
+// A·B·C·D·F·P 비율 (학점 수로 계산)
+const DIST = [["A", "#0e4a84"], ["B", "#2563eb"], ["C", "#0891b2"], ["D", "#d97706"], ["F", "#dc2626"], ["P", "#94a3b8"]];
+function renderDist() {
+  const count = {};
+  data.semesters.flatMap((s) => s.rows).forEach((r) => {
+    const cr = Number(r.credit) || 0;
+    if (!r.name.trim() || !cr || r.grade === "NP") return;
+    const k = r.grade[0];
+    count[k] = (count[k] || 0) + cr;
+  });
+  const total = Object.values(count).reduce((a, b) => a + b, 0);
+  $("grDist").innerHTML = total ? DIST.filter(([k]) => count[k]).map(([k, color]) =>
+    `<span style="width:${(count[k] / total) * 100}%;background:${color}" title="${k}: ${count[k]}학점">${Math.round((count[k] / total) * 100)}%</span>`).join("") : "";
+  $("grLegend").innerHTML = total ? DIST.filter(([k]) => count[k]).map(([k, color]) =>
+    `<span><i style="background:${color}"></i>${k} ${count[k]}학점</span>`).join("") : "과목명을 입력한 과목만 계산돼요.";
 }
 
 function renderAll() { renderTabs(); renderRows(); renderStats(); }
