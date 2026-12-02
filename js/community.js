@@ -94,10 +94,11 @@ function renderComments(p) {
   const top = p.comments.filter((c) => !c.parent);
   const item = (c, reply) => `
     <li class="${reply ? "reply" : ""}" data-cid="${c.id}">
-      <div class="who ${c.who === p.who ? "writer" : ""}">${names[c.who]}</div>
-      <div class="txt">${esc(c.body)}</div>
+      <div class="who ${c.who === p.who ? "writer" : ""}">${c.deleted ? "(삭제됨)" : names[c.who]}</div>
+      <div class="txt">${c.deleted ? `<span style="color:var(--muted)">삭제된 댓글이에요.</span>` : esc(c.body)}</div>
       <div class="row"><span>${timeAgo(c.at)}</span>
-        ${!reply ? `<button data-act="reply">답글</button>` : ""}
+        ${!reply && !c.deleted ? `<button data-act="reply">답글</button>` : ""}
+        ${c.mine && !c.deleted ? `<button data-act="del">삭제</button>` : ""}
       </div>
     </li>`;
   return top.map((c) => item(c, false) + p.comments.filter((r) => r.parent === c.id).map((r) => item(r, true)).join("")).join("");
@@ -120,6 +121,7 @@ function renderPost(id) {
         <button class="like ${db.liked.includes(p.id) ? "on" : ""}" id="cmLike" aria-pressed="${db.liked.includes(p.id)}">♥ 공감 ${likesOf(p)}</button>
         <button class="scrap ${db.scrapped.includes(p.id) ? "on" : ""}" id="cmScrap" aria-pressed="${db.scrapped.includes(p.id)}">⭐ 스크랩</button>
         <span class="cm-meta" style="margin:0 0 0 4px"><span class="cmt">💬 ${p.comments.length}</span></span>
+        ${p.mine ? `<button class="del" id="cmDel">🗑 삭제</button>` : ""}
       </div>
     </article>
     <ul class="cm-comments">${renderComments(p)}</ul>
@@ -150,6 +152,16 @@ function renderPost(id) {
     const btn = e.target.closest("button[data-act]");
     if (!btn) return;
     const cid = btn.closest("li").dataset.cid;
+    if (btn.dataset.act === "del") {
+      if (!confirm("댓글을 삭제할까요?")) return;
+      const c = p.comments.find((x) => x.id === cid);
+      // 답글이 달린 댓글은 자리만 남기고 내용만 지워요 (대화 흐름 유지)
+      if (p.comments.some((x) => x.parent === cid)) { c.deleted = true; c.body = ""; }
+      else p.comments = p.comments.filter((x) => x.id !== cid);
+      saveCommunity(db);
+      renderPost(p.id);
+      return;
+    }
     if (btn.dataset.act === "reply") {
       replyTo = cid;
       $("cmReplying").hidden = false;
@@ -157,6 +169,15 @@ function renderPost(id) {
       $("cmCText").focus();
     }
   });
+  if (p.mine) $("cmDel").onclick = () => {
+    if (!confirm("이 글을 삭제할까요? 댓글도 함께 사라져요.")) return;
+    db.posts = db.posts.filter((x) => x.id !== p.id);
+    db.liked = db.liked.filter((x) => x !== p.id);
+    db.scrapped = db.scrapped.filter((x) => x !== p.id);
+    saveCommunity(db);
+    toast("🗑 글을 삭제했어요");
+    location.hash = `#b/${p.board}`;
+  };
   $("cmReplyCancel").onclick = () => {
     replyTo = null;
     $("cmReplying").hidden = true;
