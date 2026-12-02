@@ -145,21 +145,29 @@ function render() {
   const hours = END_HOUR - START_HOUR;
   const grid = $("ttGrid");
   const clashes = clashIds();
+  const now = new Date();
+  const todayIdx = (now.getDay() + 6) % 7;            // 월=0 … 일=6
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   grid.style.gridTemplateColumns = `44px repeat(${showDays.length}, minmax(90px, 1fr))`;
 
-  let html = `<div></div>` + showDays.map((d) => `<div class="tt-head">${d}</div>`).join("");
+  let html = `<div></div>` + showDays.map((d, i) => `<div class="tt-head${i === todayIdx ? " today" : ""}">${d}</div>`).join("");
   html += `<div class="tt-times">` +
     Array.from({ length: hours }, (_, i) => `<div>${START_HOUR + i}</div>`).join("") + `</div>`;
 
   showDays.forEach((_, di) => {
-    html += `<div class="tt-col" style="height:calc(var(--hour) * ${hours})">`;
+    html += `<div class="tt-col${di === todayIdx ? " today" : ""}" style="height:calc(var(--hour) * ${hours})">`;
     classes.filter((c) => c.days.includes(di)).forEach((c) => {
       const top = (toMin(c.start) - START_HOUR * 60) / 60;
       const len = (toMin(c.end) - toMin(c.start)) / 60;
-      html += `<button class="tt-block${clashes.has(c.id) ? " clash" : ""}" data-id="${c.id}"
+      const isNow = di === todayIdx && nowMin >= toMin(c.start) && nowMin < toMin(c.end);
+      html += `<button class="tt-block${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
         style="top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
         <b>${esc(c.name)}</b>${esc(c.room)}<br><small>${c.start}~${c.end}</small></button>`;
     });
+    // 오늘 칸에 지금 시각을 빨간 선으로
+    if (di === todayIdx && nowMin >= START_HOUR * 60 && nowMin <= END_HOUR * 60) {
+      html += `<div class="tt-nowline" style="top:calc(var(--hour) * ${(nowMin - START_HOUR * 60) / 60})"></div>`;
+    }
     html += `</div>`;
   });
   grid.innerHTML = html;
@@ -204,3 +212,4 @@ $("ttClear").addEventListener("click", () => {
 
 resetForm();
 render();
+setInterval(render, 60 * 1000);   // 1분마다 현재 시각 선 갱신
