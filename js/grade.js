@@ -167,14 +167,11 @@ function renderGoal() {
 renderAll();
 });
 
-// 학기 탭을 두 번 누르면 이름 바꾸기 (예: 계절학기)
-$("grTabs").addEventListener("dblclick", (e) => {
-  const b = e.target.closest("button");
-  if (!b || b.id === "grAddSem") return;
-  const s = data.semesters.find((x) => String(x.id) === b.dataset.id);
-  const name = prompt("학기 이름을 바꿔요", s.name);
+// 학기 이름 바꾸기 (예: 여름 계절학기)
+$("grRenameSem").addEventListener("click", () => {
+  const name = prompt("학기 이름을 바꿔요", sem().name);
   if (!name || !name.trim()) return;
-  s.name = name.trim().slice(0, 20);
+  sem().name = name.trim().slice(0, 20);
   save();
   renderAll();
 });
