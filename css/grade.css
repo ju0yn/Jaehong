@@ -13,7 +13,7 @@
 .gr-tabs button.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
 .gr-tabs .add { border-style: dashed; color: var(--blue); }
 
-.gr-table { width: 100%; border-collapse: collapse; }
+.gr-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .gr-table th { text-align: left; font-size: .82rem; color: var(--muted); font-weight: 700; padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
 .gr-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 .gr-table input, .gr-table select { padding: 7px 10px; font-size: .92rem; }
@@ -46,6 +46,10 @@
 .gr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
 
 @media (max-width: 640px) {
-  .gr-table .c-major { width: 40px; }
-  .gr-table th:nth-child(4) { font-size: .7rem; }
+  .gr-table th, .gr-table td { padding: 5px 2px; }
+  .gr-table input, .gr-table select { padding: 7px 6px; font-size: .88rem; }
+  .gr-table .c-credit { width: 54px; }
+  .gr-table .c-grade { width: 76px; }
+  .gr-table .c-major { width: 34px; }
+  .gr-table .c-del { width: 26px; }
 }
