@@ -129,10 +129,22 @@ $("ttGrid").addEventListener("click", (e) => {
   if (b) startEdit(Number(b.dataset.id));
 });
 
+// 같은 요일에 시간이 겹치는 수업 찾기
+function clashIds() {
+  const ids = new Set();
+  classes.forEach((a, i) => classes.slice(i + 1).forEach((b) => {
+    const sameDay = a.days.some((d) => b.days.includes(d));
+    const overlap = toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+    if (sameDay && overlap) { ids.add(a.id); ids.add(b.id); }
+  }));
+  return ids;
+}
+
 function render() {
   const showDays = DAYS.slice(0, 5);
   const hours = END_HOUR - START_HOUR;
   const grid = $("ttGrid");
+  const clashes = clashIds();
   grid.style.gridTemplateColumns = `44px repeat(${showDays.length}, minmax(90px, 1fr))`;
 
   let html = `<div></div>` + showDays.map((d) => `<div class="tt-head">${d}</div>`).join("");
@@ -144,7 +156,7 @@ function render() {
     classes.filter((c) => c.days.includes(di)).forEach((c) => {
       const top = (toMin(c.start) - START_HOUR * 60) / 60;
       const len = (toMin(c.end) - toMin(c.start)) / 60;
-      html += `<button class="tt-block" data-id="${c.id}"
+      html += `<button class="tt-block${clashes.has(c.id) ? " clash" : ""}" data-id="${c.id}"
         style="top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
         <b>${esc(c.name)}</b>${esc(c.room)}<br><small>${c.start}~${c.end}</small></button>`;
     });
@@ -158,9 +170,11 @@ function render() {
 // 총 학점과 일주일 수업 시간
 function renderSummary() {
   const credits = classes.reduce((sum, c) => sum + c.credit, 0);
+  const clashCount = clashIds().size;
   const minutes = classes.reduce((sum, c) => sum + (toMin(c.end) - toMin(c.start)) * c.days.length, 0);
   $("ttSummary").innerHTML = classes.length
     ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
+      + (clashCount ? ` · <b style="color:#dc2626">⚠️ 시간 겹침 ${clashCount}개</b>` : "")
     : "수업을 추가하면 총 학점이 계산돼요.";
 }
 
