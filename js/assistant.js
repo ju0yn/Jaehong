@@ -28,9 +28,17 @@
       <button type="button" data-admin-queue hidden>관리자 문의함</button>
     </div>
     <div class="ai-admin"></div>
+    <div class="ai-suggest" hidden></div>
     <form class="ai-compose"><textarea rows="1" maxlength="1200" placeholder="예) 이번 학기 수강신청 언제야?" aria-label="질문 입력"></textarea><button type="submit">전송</button></form>
     <div class="ai-privacy">대화 내용은 답변 및 상담 목적으로 저장됩니다. 개인정보·학번 등 민감한 정보는 입력하지 마세요.</div>`;
-  document.body.append(launcher, panel);
+  // ai.html(큰 화면)에서는 페이지 안에 채팅을 펼치고, 다른 페이지에서는 오른쪽 아래 작은 위젯으로 띄움
+  const pageSlot = document.getElementById("ai-page");
+  if (pageSlot) {
+    panel.classList.add("ai-panel--page", "open");
+    pageSlot.append(panel);
+  } else {
+    document.body.append(launcher, panel);
+  }
 
   const $ = (selector) => panel.querySelector(selector);
   const messages = $(".ai-messages");
@@ -39,6 +47,18 @@
   const input = form.querySelector("textarea");
   const send = form.querySelector("button");
   const adminArea = $(".ai-admin");
+  const suggest = $(".ai-suggest");
+  if (pageSlot) {
+    ["지금 셔틀 언제 와?", "오늘 점심 학식 뭐야?", "내일 학식 알려줘", "계절학기 환불 기간", "도서관 몇 시까지 해?", "국가장학금 언제까지 신청해?", "지금 몇 시야?"]
+      .forEach((text) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = text;
+        chip.addEventListener("click", () => sendQuestion(text));
+        suggest.append(chip);
+      });
+    suggest.hidden = false;
+  }
   let auth, db, fs, authSdk, aiModel, makeModels;
   // 앞 모델이 붐비거나(500/503) 한도를 넘으면 다음 모델로 넘어감
   const MODEL_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
@@ -366,7 +386,11 @@ ${ericaKB || "(불러오지 못함)"}
   }
   async function sendQuestion(value, requestHuman = false) {
     const question = value.trim();
-    if (sending || !question || !auth || !auth.currentUser) return;
+    if (sending || !question) return;
+    if (!auth || !auth.currentUser) {
+      setStatus("아직 채팅에 연결되지 않았어요. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
     sending = true;
     send.disabled = true;
     setStatus("답변을 준비하고 있어요…");
