@@ -40,16 +40,21 @@ document.querySelectorAll("footer").forEach((f) => {
 (function () {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "css/assistant.css?v=20261202n";
+  css.href = "css/assistant.css?v=20261203a";
   document.head.appendChild(css);
 
   const config = document.createElement("script");
   config.src = "js/firebase-config.js?v=20261202c";
   config.onload = () => {
-    const assistant = document.createElement("script");
-    assistant.src = "js/assistant.js?v=20261202o";
-    assistant.defer = true;
-    document.body.appendChild(assistant);
+    // 도우미(마크다운·내 기록·사이트 기능) → 비서 순서로 불러와요
+    const tools = document.createElement("script");
+    tools.src = "js/assistant-tools.js?v=20261203a";
+    tools.onload = () => {
+      const assistant = document.createElement("script");
+      assistant.src = "js/assistant.js?v=20261203a";
+      document.body.appendChild(assistant);
+    };
+    document.body.appendChild(tools);
   };
   config.onerror = () => console.warn("ERICA LIFE AI: Firebase 설정을 불러오지 못했습니다.");
   document.body.appendChild(config);
