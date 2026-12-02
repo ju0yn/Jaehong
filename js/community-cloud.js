@@ -159,7 +159,7 @@ async function init() {
       const b = writeBatch(db);
       b.set(ref, { board, title, body, anon, nick: anon ? "" : state.nick, who: await whoFor(ref.id),
         createdAt: serverTimestamp(), likeCount: 0, commentCount: 0, deleted: false });
-      b.set(userRef(), { lastWrite: serverTimestamp() }, { merge: true });   // 도배 방지용 (규칙이 확인해요)
+      b.set(userRef(), { lastWrite: serverTimestamp() }, { merge: true });   // 마지막으로 쓴 시각 (게시판은 연달아 써도 막지 않아요)
       b.set(doc(db, "users", state.user.uid, "myposts", ref.id), { at: serverTimestamp() });
       await b.commit();
       return ref.id;

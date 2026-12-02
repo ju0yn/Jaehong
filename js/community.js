@@ -56,7 +56,7 @@ async function run(task, okMsg) {
   } catch (e) {
     console.error(e);
     const code = String((e && e.code) || e);
-    toast(code.includes("permission") ? "⚠️ 잠시 후 다시 시도해 주세요 (너무 빨리 연달아 쓰면 막혀요)" : "⚠️ 저장하지 못했어요. 인터넷 연결을 확인해 주세요");
+    toast(code.includes("permission") ? "⚠️ 저장할 권한이 없어요. 로그인 상태를 확인해 주세요" : "⚠️ 저장하지 못했어요. 인터넷 연결을 확인해 주세요");
     throw e;
   }
 }
