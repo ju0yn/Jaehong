@@ -4,8 +4,10 @@
 const TT_KEY = "ericaTimetable";
 const DAYS = ["월", "화", "수", "목", "금", "토"];
 const COLORS = ["#0e4a84", "#2563eb", "#0891b2", "#059669", "#65a30d", "#d97706", "#dc2626", "#db2777", "#7c3aed", "#475569"];
-const START_HOUR = 9;   // 시간표 맨 위
-const END_HOUR = 21;    // 시간표 맨 아래
+const MIN_HOUR = 8;     // 넣을 수 있는 가장 이른 시각
+const MAX_HOUR = 23;    // 넣을 수 있는 가장 늦은 시각
+const BASE_START = 9;   // 기본으로 보여주는 범위 (수업이 벗어나면 자동으로 늘어나요)
+const BASE_END = 18;
 
 let classes = load();
 let pickedColor = COLORS[0];
@@ -58,7 +60,7 @@ function check(c) {
   if (!c.days.length) return "요일을 하나 이상 골라 주세요.";
   if (!c.start || !c.end) return "시간을 입력해 주세요.";
   if (toMin(c.end) <= toMin(c.start)) return "끝 시간이 시작 시간보다 늦어야 해요.";
-  if (toMin(c.start) < START_HOUR * 60 || toMin(c.end) > END_HOUR * 60) return `${START_HOUR}시~${END_HOUR}시 사이 수업만 넣을 수 있어요.`;
+  if (toMin(c.start) < MIN_HOUR * 60 || toMin(c.end) > MAX_HOUR * 60) return `${MIN_HOUR}시~${MAX_HOUR}시 사이 수업만 넣을 수 있어요.`;
   return "";
 }
 
@@ -141,7 +143,18 @@ function clashIds() {
   return ids;
 }
 
+// 보여줄 시간 범위: 기본 9~18시, 수업이 더 이르거나 늦으면 그만큼 늘려요
+function hourRange() {
+  let start = BASE_START, end = BASE_END;
+  classes.forEach((c) => {
+    start = Math.min(start, Math.floor(toMin(c.start) / 60));
+    end = Math.max(end, Math.ceil(toMin(c.end) / 60));
+  });
+  return [start, end];
+}
+
 function render() {
+  const [START_HOUR, END_HOUR] = hourRange();
   // 토요일 수업이 있거나 '토요일도 보기'를 켜면 6일 표시
   const hasSat = classes.some((c) => c.days.includes(5));
   const showDays = DAYS.slice(0, $("ttSat").checked || hasSat ? 6 : 5);
