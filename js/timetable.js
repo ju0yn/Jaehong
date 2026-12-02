@@ -152,6 +152,16 @@ function render() {
   });
   grid.innerHTML = html;
   renderList();
+  renderSummary();
+}
+
+// 총 학점과 일주일 수업 시간
+function renderSummary() {
+  const credits = classes.reduce((sum, c) => sum + c.credit, 0);
+  const minutes = classes.reduce((sum, c) => sum + (toMin(c.end) - toMin(c.start)) * c.days.length, 0);
+  $("ttSummary").innerHTML = classes.length
+    ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
+    : "수업을 추가하면 총 학점이 계산돼요.";
 }
 
 // 아래쪽 수업 목록 (요일·시간 순)
