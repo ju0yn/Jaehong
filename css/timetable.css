@@ -11,7 +11,8 @@
 }
 .tt-days input:checked + span { background: var(--blue); color: #fff; }
 .tt-days input:focus-visible + span { outline: 3px solid #f59e0b; outline-offset: 2px; }
-.tt-time { display: flex; gap: 8px; align-items: center; }
+.tt-time { display: flex; gap: 6px; align-items: center; }
+.tt-time input { flex: 1; min-width: 0; padding: 10px 8px; }
 .tt-colors { display: flex; gap: 8px; flex-wrap: wrap; }
 .tt-colors button {
   width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
