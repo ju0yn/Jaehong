@@ -22,6 +22,8 @@
 .category-wide .icon { font-size: 3.2rem; flex: none; }
 .category-wide h3 { font-size: 1.4rem; margin-bottom: 4px; }
 .category-wide p { opacity: .9; font-size: .97rem; }
+/* 한글이 단어 중간에서 잘리지 않게 (단과대/학 → 단과대학) */
+.category-wide h3, .category-wide p, .category h3, .category p { word-break: keep-all; overflow-wrap: anywhere; }
 .category-wide .go { margin-left: auto; flex: none; background: rgba(255, 255, 255, .18); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; white-space: nowrap; }
 @media (max-width: 640px) {
   .category-wide { flex-direction: column; text-align: center; gap: 10px; padding: 22px 18px; }
