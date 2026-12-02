@@ -44,7 +44,7 @@
   let sending = false, humanMode = false;
 
   function setStatus(message) { status.textContent = message; }
-  function bubble(role, value) {
+  function bubble(role, value, extra) {
     const el = document.createElement("div");
     el.className = "ai-bubble " + role;
     const label = document.createElement("span");
@@ -53,8 +53,40 @@
     const body = document.createElement("span");
     body.textContent = value;
     el.append(label, body);
+    if (role === "assistant" && extra) appendGrounding(el, extra);
     messages.append(el);
     messages.scrollTop = messages.scrollHeight;
+  }
+  // 검색 출처 링크 (https 주소만 표시)
+  function appendGrounding(el, extra) {
+    const sources = Array.isArray(extra.sources) ? extra.sources : [];
+    const safe = sources.filter((item) => item && typeof item.uri === "string" && /^https:\/\//.test(item.uri)).slice(0, 5);
+    if (safe.length) {
+      const box = document.createElement("div");
+      box.className = "ai-sources";
+      const title = document.createElement("span");
+      title.textContent = "출처";
+      box.append(title);
+      safe.forEach((item, index) => {
+        const link = document.createElement("a");
+        link.href = item.uri;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = (index + 1) + ". " + String(item.title || "출처").slice(0, 60);
+        box.append(link);
+      });
+      el.append(box);
+    }
+    // Google 검색 추천(사용 약관상 표시 필요). 스크립트가 실행되지 않는 샌드박스 iframe에 격리
+    if (typeof extra.searchHtml === "string" && extra.searchHtml) {
+      const frame = document.createElement("iframe");
+      frame.className = "ai-search-suggest";
+      frame.title = "Google 검색 추천";
+      frame.setAttribute("sandbox", "allow-popups allow-popups-to-escape-sandbox");
+      frame.srcdoc = '<!doctype html><meta charset="utf-8"><base target="_blank">'
+        + '<style>html,body{margin:0;background:transparent}</style>' + extra.searchHtml;
+      el.append(frame);
+    }
   }
   function showWelcome() {
     messages.innerHTML = "";
@@ -72,7 +104,7 @@
       if (!snap.size) showWelcome();
       snap.docs.forEach((doc) => {
         const item = doc.data();
-        if (["user", "assistant", "admin"].includes(item.role)) bubble(item.role, item.text || "");
+        if (["user", "assistant", "admin"].includes(item.role)) bubble(item.role, item.text || "", item);
       });
     }, (error) => {
       console.error("ERICA assistant conversation listener", error);
@@ -226,9 +258,19 @@
       const ai = await requestAI(question);
       const handoff = ai.text.includes("[[HUMAN_HANDOFF]]");
       const answer = (ai.text.replace(/\[\[HUMAN_HANDOFF\]\]/g, "").trim() || "관리자에게 확인을 요청했어요.").slice(0, 2000);
-      await fs.addDoc(fs.collection(db, "assistantConversations", ownerUid, "messages"), {
-        role: "assistant", text: answer, handoff, createdAt: fs.serverTimestamp()
-      });
+      const messagesRef = fs.collection(db, "assistantConversations", ownerUid, "messages");
+      const base = { role: "assistant", text: answer, handoff, createdAt: fs.serverTimestamp() };
+      const grounding = {};
+      if (ai.sources.length) grounding.sources = ai.sources;
+      if (ai.searchHtml) grounding.searchHtml = ai.searchHtml;
+      try {
+        await fs.addDoc(messagesRef, { ...base, ...grounding });
+      } catch (error) {
+        // 새 Firestore 규칙을 아직 게시하지 않았다면 출처 없이 답변만 저장
+        if (!Object.keys(grounding).length || !/permission/i.test(String(error && (error.code || error.message)))) throw error;
+        console.warn("ERICA assistant: 출처 저장 권한이 없어 답변만 저장합니다. firestore.rules를 다시 게시해 주세요.", error);
+        await fs.addDoc(messagesRef, base);
+      }
       await fs.setDoc(state.ref, {
         status: handoff ? "waiting" : "ai",
         humanMode: handoff,
@@ -236,7 +278,9 @@
         lastPreview: answer.slice(0, 100)
       }, { merge: true });
       humanMode = handoff;
-      setStatus(handoff ? "정확한 안내를 위해 관리자에게 전달했어요." : "AI가 답변했어요 · 더 궁금한 점을 물어보세요.");
+      setStatus(handoff ? "정확한 안내를 위해 관리자에게 전달했어요."
+        : ai.searched ? "AI가 답변했어요 · 중요한 내용은 학교 공지에서 한 번 더 확인해 주세요."
+        : "검색 한도로 검색 없이 답했어요 · 최신 정보는 학교 공지를 확인해 주세요.");
     } catch (error) {
       console.error("ERICA assistant send", error);
       setStatus(error.message || "전송하지 못했어요. 잠시 후 다시 시도해 주세요.");

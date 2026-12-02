@@ -44,3 +44,9 @@
   .ai-launcher { right: 16px; bottom: 16px; width: 56px; height: 56px; }
   .ai-panel { right: 8px; bottom: 82px; width: calc(100vw - 16px); height: min(620px, calc(100dvh - 98px)); border-radius: 17px; }
 }
+/* 검색 출처와 Google 검색 추천 */
+.ai-sources { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed #dbe4ef; white-space: normal; }
+.ai-sources span { font-size: .68rem; color: #64748b; font-weight: 700; }
+.ai-sources a { color: #0e4a84; font-size: .74rem; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-sources a:hover { text-decoration: underline; }
+.ai-search-suggest { display: block; width: 100%; height: 58px; margin-top: 6px; border: 0; background: transparent; }
