@@ -143,7 +143,8 @@ ${USE_GOOGLE_SEARCH
 - 출처 링크는 화면에 따로 표시되니 본문에 URL을 길게 적지 마.
 
 [실시간 정보]
-- 질문에 [학식 데이터]가 붙어 있으면 그 데이터만으로 정확하게 답해. 식당 이름, 위치, 메뉴, 가격, 운영 시간을 알려 주고, 출처는 HY-SQUARE(ERICA 복지포털)라고 짧게 밝혀. 데이터 날짜가 오늘이 아니면 그 사실을 먼저 알려 줘. 영어 메뉴명은 빼고 한국어로 말해.
+- 질문에 [학식 데이터]가 붙어 있으면 그 데이터만으로 정확하게 답해. 날짜(요일)를 먼저 밝히고, 식당 이름, 위치, 메뉴, 가격, 필요하면 운영 시간을 알려 줘. 출처는 HY-SQUARE(ERICA 복지포털)라고 짧게 밝혀. 영어 메뉴명은 빼고 한국어로 말해.
+- 데이터에 "등록된 식단 없음"이나 "식단 정보 없음"이라고 되어 있으면 지어내지 말고, 그날 식단이 아직 HY-SQUARE에 올라오지 않았거나 운영하지 않는 날이라고 알려 줘.
 - 오늘 학식 메뉴, 오늘 셔틀 운행, 지금 열린 식당처럼 실시간 정보는 네가 직접 볼 수 없어. 모른다고만 하지 말고 확인하는 곳을 알려 줘. 학식 메뉴는 한양대 ERICA 홈페이지의 식단(학생식당·교직원식당·창의인재원 식당) 메뉴나 학교 앱, 셔틀은 홈페이지 셔틀버스 안내에서 확인하라고 해. 대략적인 운영 방식이나 위치처럼 네가 아는 일반 정보가 있으면 함께 말해 줘.
 
 [관리자 연결]
@@ -176,23 +177,70 @@ ${USE_GOOGLE_SEARCH
     while (result.length && result[0].role !== "user") result.shift();
     return result.slice(-12);
   }
-  // GitHub Actions가 하루 몇 번 HY-SQUARE에서 가져와 저장한 오늘 학식(data/menu-today.json)
+  // 학식 데이터(data/menu-week.json): HY-SQUARE 식당별 주간메뉴(이번 주·다음 주)
   const FOOD_WORDS = /학식|식단|메뉴|밥|조식|중식|석식|아침|점심|저녁|식당|천원|먹|배고/;
+  const DAY_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const addDays = (ymd, n) => new Date(Date.parse(ymd + "T00:00:00Z") + n * 86400e3).toISOString().slice(0, 10);
+  const weekday = (ymd) => new Date(ymd + "T00:00:00Z").getUTCDay();
+  // 질문에서 어느 날짜(들)의 식단을 묻는지 계산 (최대 7일)
+  function menuDates(question) {
+    const today = kstToday();
+    const q = question.replace(/\s+/g, " ");
+    const nextWeek = /다음\s?주|담주|차주/.test(q);
+    const md = q.match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || q.match(/(?:^|[^\d])(\d{1,2})[./](\d{1,2})(?:[^\d]|$)/);
+    if (md) {
+      let year = Number(today.slice(0, 4));
+      const month = Number(md[1]), day = Number(md[2]);
+      if (month < Number(today.slice(5, 7)) - 6) year += 1; // 12월에 1월을 물으면 내년
+      return [year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0")];
+    }
+    const rel = [[/글피/, 3], [/내일\s?모레|모레/, 2], [/내일/, 1], [/그저께|그제/, -2], [/어제/, -1], [/오늘/, 0]];
+    for (const [re, n] of rel) if (re.test(q)) return [addDays(today, n)];
+    const wd = q.match(/([월화수목금토일])\s?(?:요일|욜)/);
+    if (wd) {
+      const target = DAY_NAMES.indexOf(wd[1]);
+      const mondayBased = (d) => (d + 6) % 7; // 월요일 시작 주
+      let diff = mondayBased(target) - mondayBased(weekday(today));
+      if (nextWeek) diff += 7;
+      else if (diff < 0) diff += 7; // 지난 요일이면 다음 주 그 요일
+      return [addDays(today, diff)];
+    }
+    if (nextWeek) {
+      const monday = addDays(today, 7 - mondayOffset(today));
+      return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+    }
+    if (/이번\s?주|주간|일주일|이번주/.test(q)) {
+      const monday = addDays(today, -mondayOffset(today));
+      return Array.from({ length: 7 }, (_, i) => addDays(monday, i)).filter((d) => d >= today);
+    }
+    return [today];
+  }
+  function mondayOffset(ymd) { return (weekday(ymd) + 6) % 7; }
   async function menuContext(question) {
     if (!FOOD_WORDS.test(question)) return "";
     try {
-      const res = await fetch("data/menu-today.json?t=" + Date.now(), { cache: "no-store" });
+      const res = await fetch("data/menu-week.json?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) return "";
       const data = await res.json();
-      const items = Array.isArray(data.items) ? data.items.slice(0, 40) : [];
-      if (!items.length) return "";
-      const lines = items.map((m) => [
-        m.meal, m.place + (m.location ? "(" + m.location + ")" : ""),
-        m.name + (m.sides ? " — " + m.sides : ""),
-        m.price ? Number(m.price).toLocaleString("ko-KR") + "원" : "",
-        m.soldOut ? "품절" : "", m.hours ? "운영 " + m.hours : ""
-      ].filter(Boolean).join(" | "));
-      return "[학식 데이터 · " + (data.date || "날짜 미상") + " · 출처 HY-SQUARE life.hanyang.ac.kr]\n" + lines.join("\n");
+      const days = data.days || {};
+      const dates = menuDates(question).slice(0, 7);
+      const blocks = dates.map((d) => {
+        const label = d + "(" + DAY_NAMES[weekday(d)] + ")";
+        const items = Array.isArray(days[d]) ? days[d].slice(0, 30) : [];
+        if (!items.length) {
+          const known = data.from && data.to && d >= data.from && d <= data.to;
+          return "■ " + label + ": " + (known ? "등록된 식단 없음(운영하지 않거나 아직 게시 전)" : "저장된 범위(" + data.from + "~" + data.to + ") 밖이라 식단 정보 없음");
+        }
+        return "■ " + label + "\n" + items.map((m) => [
+          m.meal, m.place + (m.location ? "(" + m.location + ")" : ""),
+          m.name + (m.sides ? " — " + m.sides : ""),
+          m.price ? Number(m.price).toLocaleString("ko-KR") + "원" : ""
+        ].filter(Boolean).join(" | ")).join("\n");
+      });
+      const hours = Object.entries(data.places || {}).map(([name, p]) => "- " + name + "(" + p.location + "): " + p.hours).join("\n");
+      return "[학식 데이터 · 출처 HY-SQUARE life.hanyang.ac.kr · 오늘 " + kstToday() + "(" + DAY_NAMES[weekday(kstToday())] + ")]\n"
+        + blocks.join("\n") + (hours ? "\n[식당 운영 시간]\n" + hours : "");
     } catch (error) {
       console.warn("ERICA assistant: 학식 데이터를 불러오지 못했어요.", error);
       return "";
