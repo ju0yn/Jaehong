@@ -74,7 +74,9 @@ function renderStats() {
   const major = calc(data.semesters.flatMap((s) => s.rows).filter((r) => r.major));
   $("grMajor").textContent = fmt(major.gpa);
   const now = calc(sem().rows);
-  $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
+  $("grSemGpa").innerHTML = now.gpa === null && !now.earned
+    ? `<span style="color:var(--muted);font-weight:400">과목명과 성적을 넣으면 이번 학기 평점이 나와요</span>`
+    : `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
   renderChart();
   renderDist();
   renderGoal();
