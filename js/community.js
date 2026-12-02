@@ -33,6 +33,10 @@ function writerName(p) {
   return p.anon ? "익명" : esc(p.nick || "닉네임 없음");
 }
 
+// 공감이 이만큼 넘으면 HOT 게시물
+const HOT_LIKES = 10;
+const isHot = (p) => likesOf(p) >= HOT_LIKES;
+
 // ---------- 왼쪽 게시판 목록 ----------
 function renderBoards(current) {
   const count = (id) => db.posts.filter((p) => p.board === id).length;
@@ -41,6 +45,13 @@ function renderBoards(current) {
       <h4>게시판</h4>
       <ul>${BOARDS.map((b) => `
         <li><a href="#b/${b.id}" class="${current === b.id ? "on" : ""}">${b.icon} ${b.name}<small>${count(b.id)}</small></a></li>`).join("")}
+      </ul>
+    </div>
+    <hr>
+    <div class="cm-board-group">
+      <h4>모아 보기</h4>
+      <ul>
+        <li><a href="#hot" class="${current === "hot" ? "on" : ""}">🔥 HOT 게시판<small>${db.posts.filter(isHot).length}</small></a></li>
       </ul>
     </div>`;
 }
@@ -58,6 +69,7 @@ function postItem(p, showBoard) {
         <span>${writerName(p)}</span>
         <span class="like">♥ ${likesOf(p)}</span>
         <span class="cmt">💬 ${p.comments.length}</span>
+        ${isHot(p) ? `<span class="hot">HOT</span>` : ""}
         ${p.sample ? `<span>· 예시 글</span>` : ""}
       </div>
     </a></li>`;
@@ -74,6 +86,18 @@ function renderBoard(boardId) {
     <ul class="cm-list">${list.length ? list.map((p) => postItem(p, false)).join("") :
       `<li class="cm-empty">아직 글이 없어요. 첫 글을 남겨 보세요!</li>`}</ul>`;
   renderBoards(b.id);
+}
+
+// 여러 게시판 글을 한 목록으로 (HOT, 검색, 내 활동에서 같이 써요)
+function renderMixed(key, title, desc, list, empty) {
+  $("cmMain").innerHTML = `
+    <div class="cm-head"><div><h2>${title}</h2><p>${desc}</p></div></div>
+    <ul class="cm-list">${list.length ? list.map((p) => postItem(p, true)).join("") : `<li class="cm-empty">${empty}</li>`}</ul>`;
+  renderBoards(key);
+}
+function renderHot() {
+  const list = db.posts.filter(isHot).sort((a, b) => b.at - a.at);
+  renderMixed("hot", "🔥 HOT 게시판", `공감 ${HOT_LIKES}개 이상 받은 글이 모여요`, list, "아직 HOT 게시물이 없어요.");
 }
 
 // ---------- 글 보기 ----------
@@ -252,6 +276,7 @@ function route() {
   const [kind, arg] = location.hash.slice(1).split("/");
   if (kind === "p") renderPost(arg);
   else if (kind === "write") renderWrite(arg);
+  else if (kind === "hot") renderHot();
   else renderBoard(arg || "free");
   window.scrollTo({ top: 0 });
 }
