@@ -55,6 +55,16 @@
       <h3>📈 학기별 평점</h3>
       <div class="gr-chart" id="grChart"></div>
     </section>
+
+    <section class="card" style="margin-top:20px">
+      <h3>🎯 목표 평점 계산</h3>
+      <p class="page-sub" style="margin:4px 0 12px">졸업할 때 원하는 평점과 앞으로 들을 학점을 넣으면, 남은 학기에 받아야 할 평균을 알려줘요.</p>
+      <div class="gr-goal">
+        <label>목표 평점 <input id="grGoal" type="number" min="0" max="4.5" step="0.01" placeholder="예: 3.8"></label>
+        <label>앞으로 들을 학점 <input id="grLeft" type="number" min="1" max="200" step="1" placeholder="예: 60"></label>
+      </div>
+      <div class="gr-goal-out" id="grGoalOut"></div>
+    </section>
   </main>
 
   <footer>© ERICA LIFE</footer>

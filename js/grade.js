@@ -71,6 +71,7 @@ function renderStats() {
   const now = calc(sem().rows);
   $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
   renderChart();
+  if (typeof renderGoal === "function") renderGoal();
 }
 
 // 학기별 평점 막대그래프
@@ -131,7 +132,21 @@ $("grTabs").addEventListener("click", (e) => {
     current = Number(b.dataset.id);
   }
   save();
-  renderAll();
+  // 목표 평점에 필요한 남은 학기 평균
+function renderGoal() {
+  const goal = Number($("grGoal").value);
+  const left = Number($("grLeft").value);
+  const out = $("grGoalOut");
+  if (!goal || !left) { out.textContent = ""; return; }
+  const all = calc(data.semesters.flatMap((s) => s.rows));
+  const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
+  if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;
+  else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
+  else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
+}
+["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
+
+renderAll();
 });
 
 $("grDelSem").addEventListener("click", () => {
@@ -140,7 +155,35 @@ $("grDelSem").addEventListener("click", () => {
   data.semesters = data.semesters.filter((s) => s.id !== current);
   current = data.semesters[data.semesters.length - 1].id;
   save();
-  renderAll();
+  // 목표 평점에 필요한 남은 학기 평균
+function renderGoal() {
+  const goal = Number($("grGoal").value);
+  const left = Number($("grLeft").value);
+  const out = $("grGoalOut");
+  if (!goal || !left) { out.textContent = ""; return; }
+  const all = calc(data.semesters.flatMap((s) => s.rows));
+  const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
+  if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;
+  else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
+  else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
+}
+["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
+
+renderAll();
 });
+
+// 목표 평점에 필요한 남은 학기 평균
+function renderGoal() {
+  const goal = Number($("grGoal").value);
+  const left = Number($("grLeft").value);
+  const out = $("grGoalOut");
+  if (!goal || !left) { out.textContent = ""; return; }
+  const all = calc(data.semesters.flatMap((s) => s.rows));
+  const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
+  if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;
+  else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
+  else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
+}
+["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
 
 renderAll();
