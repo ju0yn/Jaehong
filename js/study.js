@@ -40,13 +40,17 @@ pomoToggle.checked = localStorage.getItem("erica-study-pomo") === "1";
 pomoToggle.onchange = () => localStorage.setItem("erica-study-pomo", pomoToggle.checked ? "1" : "0");
 let lastPomo = 0;
 let audio = null;
+// 아이폰은 기본으로 '벨소리 무음 스위치'를 켜면 웹 소리(Web Audio)도 꺼져요.
+// '미디어 재생'이라고 알려 주면(iOS 17+) 유튜브처럼 무음 모드에서도 들려요.
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* 지원 안 하는 브라우저 */ }
 function audioCtx() {
   if (!audio) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     audio = new AC();
   }
-  if (audio.state === "suspended") audio.resume().catch(() => {});
+  // suspended(아직 안 깨움)·interrupted(전화·다른 앱 때문에 멈춤) 모두 다시 깨워요
+  if (audio.state !== "running" && audio.state !== "closed") audio.resume().catch(() => {});
   return audio;
 }
 // 브라우저는 사용자가 한 번이라도 누른 뒤에만 소리를 허락해요 → 첫 클릭·키 입력 때 미리 준비

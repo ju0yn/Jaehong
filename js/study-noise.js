@@ -16,14 +16,16 @@
     { id: "brown", icon: "🟤", name: "브라운" },
   ];
 
-  let saved = { vol: {}, on: [], master: 0.7, follow: false };
+  let saved = { vol: {}, on: [], master: 0.8, follow: false };
   try { saved = Object.assign(saved, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* 기본값 */ }
   const store = () => localStorage.setItem(KEY, JSON.stringify(saved));
-  const volOf = (id) => (saved.vol[id] ?? 0.6);
+  const volOf = (id) => (saved.vol[id] ?? 0.7);
 
   // ---------------- 소리 만들기 ----------------
   // 버퍼 끝과 처음을 겹쳐 섞어서(크로스페이드) 반복 재생할 때 '틱' 소리가 나지 않게 해요.
   const SECONDS = 16;
+  // 소리마다 크기가 들쭉날쭉하지 않게 평균 크기(RMS)를 맞추고, 너무 튀는 소리는 눌러 줘요
+  const TARGET_RMS = 0.2;
   function makeBuffer(ctx, fill) {
     const rate = ctx.sampleRate;
     const n = SECONDS * rate;
@@ -38,6 +40,10 @@
         const w = i / fade;
         out[i] = raw[i] * w + raw[n + i] * (1 - w);
       }
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += out[i] * out[i];
+      const k = TARGET_RMS / Math.max(1e-6, Math.sqrt(sum / n));
+      for (let i = 0; i < n; i++) out[i] = Math.tanh(out[i] * k * 1.1) / 1.1;   // 부드럽게 눌러서 찢어지는 소리 방지
     }
     return buf;
   }
@@ -132,6 +138,42 @@
   const playing = {};   // id -> { src, gain }
 
   function ctx() { return T.audio(); }
+
+  // 아이폰 무음 스위치 대책 (iOS 16 이하): 소리 없는 <audio>를 같이 틀어 두면
+  // 휴대폰이 '미디어 재생 중'으로 바뀌어서 Web Audio 소리도 무음 모드에서 들려요.
+  let keepAlive = null;
+  function silentWav() {
+    const rate = 8000, n = rate;   // 1초짜리 무음
+    const buf = new ArrayBuffer(44 + n);
+    const v = new DataView(buf);
+    const str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+  }
+  function keepAudioAwake(on) {
+    if (on) {
+      if (!keepAlive) {
+        keepAlive = new Audio(silentWav());
+        keepAlive.loop = true;
+        keepAlive.setAttribute("playsinline", "");
+      }
+      keepAlive.play().catch(() => {});
+    } else if (keepAlive) keepAlive.pause();
+  }
+  // 소리가 정말 나는 상태인지 확인하고, 막혀 있으면 이유를 알려 줘요
+  function checkAudible() {
+    setTimeout(() => {
+      const c = ctx();
+      if (!anyPlaying()) return;
+      if (!c || c.state !== "running") {
+        T.toast("🔇 브라우저가 소리를 막고 있어요. 화면을 한 번 더 누르거나 휴대폰 볼륨·무음 모드를 확인해 주세요");
+        $("noiseNow").textContent = "🔇 소리 막힘 — 다시 눌러 주세요";
+      }
+    }, 700);
+  }
   function masterNode() {
     const c = ctx();
     if (!c) return null;
@@ -179,6 +221,7 @@
     </div>`).join("");
 
   function renderState() {
+    keepAudioAwake(anyPlaying());
     grid.querySelectorAll(".noise").forEach((el) => {
       const on = !!playing[el.dataset.id];
       el.classList.toggle("on", on);
@@ -196,6 +239,7 @@
       saved.on = Object.keys(playing);
       store();
       renderState();
+      checkAudible();
     };
     el.querySelector("input").oninput = (e) => {
       saved.vol[id] = Number(e.target.value);
@@ -211,6 +255,7 @@
     saved.on = Object.keys(playing);
     store();
     renderState();
+    checkAudible();
   }
   // 모두 끄기 (켜 두었던 조합은 기억해서 다음에 그대로 다시 켤 수 있어요)
   function stopAll() {
@@ -236,6 +281,9 @@
     if (e.detail.type === "start" && !anyPlaying()) resumeMix();
     if ((e.detail.type === "pause" || e.detail.type === "stop") && anyPlaying()) stopAll();
   });
+
+  // 다른 앱에 다녀오거나 전화가 끝나면 멈춘 소리를 다시 깨워요
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && anyPlaying()) { ctx(); keepAudioAwake(true); } });
 
   renderState();
 })();
