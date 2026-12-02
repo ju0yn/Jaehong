@@ -38,8 +38,11 @@
         <div id="ttSlots"></div>
         <button type="button" class="chip tt-addslot" id="ttAddSlot">➕ 다른 요일·시간 추가</button>
 
-        <label for="ttProf">교수님</label>
-        <input id="ttProf" placeholder="선택 입력" maxlength="20">
+        <label class="tt-extra-toggle"><input type="checkbox" id="ttExtra"> 📍 강의실·교수님도 입력하기 <small>(선택)</small></label>
+        <div class="tt-extra">
+          <label for="ttProf">교수님 <small>(선택)</small></label>
+          <input id="ttProf" placeholder="예: 홍길동" maxlength="20">
+        </div>
 
         <label for="ttCredit">학점</label>
         <input id="ttCredit" type="number" min="0" max="6" step="0.5" value="3">

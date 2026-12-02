@@ -119,6 +119,17 @@ $("ttSlots").addEventListener("click", (e) => {
   drawSlots(slots);
 });
 
+// 강의실·교수님은 원할 때만 입력 (설정 기억, 이미 적어 둔 수업을 고칠 땐 자동으로 펼침)
+function setExtra(on) {
+  $("ttExtra").checked = on;
+  document.querySelector(".tt-form").classList.toggle("with-extra", on);
+}
+try { setExtra(localStorage.getItem(TT_KEY + "Extra") === "1"); } catch (e) { setExtra(false); }
+$("ttExtra").addEventListener("change", () => {
+  setExtra($("ttExtra").checked);
+  try { localStorage.setItem(TT_KEY + "Extra", $("ttExtra").checked ? "1" : "0"); } catch (e) { /* 무시 */ }
+});
+
 // 색상 버튼 만들기
 $("ttColors").innerHTML = COLORS.map((c, i) =>
   `<button type="button" style="background:${c}" data-color="${c}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}"></button>`).join("")
@@ -253,6 +264,7 @@ function startEdit(id) {
   $("ttDelete").hidden = false;
   $("ttName").value = c.name;
   drawSlots(c.slots);
+  if (c.prof || c.slots.some((s) => s.room)) setExtra(true);
   $("ttProf").value = c.prof;
   $("ttCredit").value = c.credit;
   pickedColor = c.color;

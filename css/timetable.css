@@ -9,6 +9,13 @@
 .tt-slot .tt-time { margin-top: 8px; }
 .tt-slot .tt-time input { font-size: .9rem; padding: 8px 6px; }
 .tt-slot .s-room { margin-top: 8px; padding: 8px 12px; font-size: .92rem; }
+.tt-extra-toggle { display: flex !important; align-items: center; gap: 8px; margin-top: 14px !important; padding: 10px 12px; border-radius: 10px; background: var(--sky); cursor: pointer; font-weight: 700; }
+.tt-extra-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+.tt-extra-toggle small, .tt-extra label small { color: var(--muted); font-weight: 400; }
+.tt-extra label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
+/* 선택 입력을 끄면 강의실·교수님 칸을 숨겨요 */
+.tt-form:not(.with-extra) .tt-extra,
+.tt-form:not(.with-extra) .s-room { display: none; }
 .tt-addslot { width: 100%; border-style: dashed; color: var(--blue); }
 .tt-addslot:disabled { opacity: .5; cursor: not-allowed; }
 .tt-days { display: flex; gap: 6px; flex-wrap: wrap; }
