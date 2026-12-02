@@ -80,7 +80,8 @@ function resetForm() {
   paintColorButtons();
 }
 
-$("ttSave").addEventListener("click", () => {
+$("ttSave").addEventListener("click", saveForm);
+function saveForm() {
   const c = readForm();
   const err = check(c);
   $("ttMsg").textContent = err;
@@ -94,6 +95,17 @@ $("ttSave").addEventListener("click", () => {
   save();
   resetForm();
   render();
+}
+
+// 입력 칸에서 Enter → 저장, Esc → 고치기 취소
+document.querySelector(".tt-form").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.isComposing && e.target.tagName === "INPUT" && e.target.type !== "checkbox") {
+    e.preventDefault();
+    saveForm();
+  } else if (e.key === "Escape" && editingId) {
+    $("ttMsg").textContent = "";
+    resetForm();
+  }
 });
 
 $("ttSat").addEventListener("change", render);
