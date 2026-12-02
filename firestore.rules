@@ -10,6 +10,7 @@ rules_version = '2';
 //  4. 공감은 한 사람이 한 번만, 공감 수는 공감 표시와 함께 ±1만
 //  5. 도배 방지: 글·댓글은 10초에 하나까지
 //  6. 글자 수·게시판 이름 등 형식 확인
+//  7. HOT 게시판 올리기·내리기는 관리자만
 //  (아래에 공부 탭 '같이 공부하기'와 AI 비서 규칙도 함께 있어요)
 
 service cloud.firestore {
@@ -88,6 +89,11 @@ service cloud.firestore {
               || request.resource.data.commentCount == resource.data.commentCount - 1)
           && request.resource.data.commentCount >= 0
           && stamped())
+        // 관리자: HOT 게시판에 올리기(hot = true) / 내리기(hot = false)
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hot', 'hotAt'])
+          && request.resource.data.hot is bool
+          && request.resource.data.hotAt == request.time)
         // 삭제 (글쓴이 또는 관리자): 내용을 비우고 deleted = true
         || ((resource.data.who == who(postId) || isAdmin())
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'deleted'])
