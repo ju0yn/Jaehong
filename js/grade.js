@@ -70,6 +70,21 @@ function renderStats() {
   $("grMajor").textContent = fmt(major.gpa);
   const now = calc(sem().rows);
   $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
+  renderChart();
+}
+
+// 학기별 평점 막대그래프
+function renderChart() {
+  const cols = data.semesters.map((s) => ({ name: s.name, gpa: calc(s.rows).gpa }));
+  if (!cols.some((c) => c.gpa !== null)) {
+    $("grChart").innerHTML = `<p class="empty" style="width:100%">성적을 넣으면 그래프가 그려져요.</p>`;
+    return;
+  }
+  $("grChart").innerHTML = cols.map((c) => `
+    <div class="col">
+      <div class="bar-v" style="height:${c.gpa === null ? 0 : (c.gpa / 4.5) * 100}%">${c.gpa === null ? "" : `<em>${fmt(c.gpa)}</em>`}</div>
+      <small>${esc(c.name.replace("학년 ", "-").replace("학기", ""))}</small>
+    </div>`).join("");
 }
 
 function renderAll() { renderTabs(); renderRows(); renderStats(); }
