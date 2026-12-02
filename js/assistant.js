@@ -16,10 +16,10 @@
   panel.innerHTML = `
     <header class="ai-head">
       <div class="ai-mark">🦁</div>
-      <div class="ai-heading"><strong>ERICA LIFE 비서</strong><small>AI가 먼저 답하고, 필요하면 관리자가 도와드려요</small></div>
+      <div class="ai-heading"><strong>ERICA LIFE 비서</strong><small>ERICA 학교생활 무엇이든 · 필요하면 검색해서 답해요</small></div>
       <button type="button" data-close aria-label="닫기">×</button>
     </header>
-    <div class="ai-messages" aria-live="polite"><div class="ai-bubble assistant"><span class="ai-role">ERICA AI</span>안녕하세요! ERICA LIFE 비서예요 😊\n사이트 이용이나 캠퍼스 생활에 관해 궁금한 점을 물어보세요.</div></div>
+    <div class="ai-messages" aria-live="polite"><div class="ai-bubble assistant"><span class="ai-role">ERICA AI</span>안녕하세요! ERICA LIFE 비서예요 😊\n수강신청, 셔틀, 학식, 장학금처럼 ERICA 생활에 관한 건 무엇이든 물어보세요.</div></div>
     <div class="ai-status">채팅 연결을 준비하고 있어요…</div>
     <div class="ai-tools">
       <button type="button" data-human>관리자에게 문의하기</button>
@@ -27,7 +27,7 @@
       <button type="button" data-admin-queue hidden>관리자 문의함</button>
     </div>
     <div class="ai-admin"></div>
-    <form class="ai-compose"><textarea rows="1" maxlength="1200" placeholder="궁금한 내용을 입력하세요." aria-label="질문 입력"></textarea><button type="submit">전송</button></form>
+    <form class="ai-compose"><textarea rows="1" maxlength="1200" placeholder="예) 이번 학기 수강신청 언제야?" aria-label="질문 입력"></textarea><button type="submit">전송</button></form>
     <div class="ai-privacy">대화 내용은 답변 및 상담 목적으로 저장됩니다. 개인정보·학번 등 민감한 정보는 입력하지 마세요.</div>`;
   document.body.append(launcher, panel);
 
@@ -38,7 +38,7 @@
   const input = form.querySelector("textarea");
   const send = form.querySelector("button");
   const adminArea = $(".ai-admin");
-  let auth, db, fs, authSdk, aiModel;
+  let auth, db, fs, authSdk, aiModel, plainModel;
   let user = null, isAdmin = false, selectedOwner = null;
   let conversationOwner = null, stopMessages = null, stopQueue = null;
   let sending = false, humanMode = false;
@@ -58,7 +58,7 @@
   }
   function showWelcome() {
     messages.innerHTML = "";
-    bubble("assistant", "안녕하세요! ERICA LIFE 비서예요 😊\n궁금한 점을 편하게 물어보세요.");
+    bubble("assistant", "안녕하세요! ERICA LIFE 비서예요 😊\n수강신청, 셔틀, 학식, 장학금처럼 ERICA 생활에 관한 건 무엇이든 물어보세요.");
   }
   function listenConversation(ownerUid) {
     if (stopMessages) stopMessages();
@@ -79,13 +79,36 @@
       setStatus("대화 내용을 불러오지 못했어요. 로그인 상태와 Firestore 규칙을 확인해 주세요.");
     });
   }
+  function todayKST() {
+    return new Intl.DateTimeFormat("ko-KR", {
+      timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long"
+    }).format(new Date());
+  }
   function getSystemPrompt() {
-    return `너는 한양대학교 ERICA 학생 생활 안내 사이트 'ERICA LIFE'의 AI 비서야.
-항상 자연스럽고 친절한 한국어로 간결하게 답해.
-확인되지 않은 학사 일정, 등록금, 수강신청, 장학금, 학교 공식 정책, 실시간 영업정보는 추측하지 말고 모른다고 밝혀.
-사용자가 관리자/사람 상담을 요청하거나, 개인별 행정 판단 또는 최신 공식 정보가 필요하거나 답을 확신할 수 없으면 답변 끝에 정확히 [[HUMAN_HANDOFF]]를 붙여.
-너는 학교 공식 직원이 아니며 ERICA LIFE는 학생 개인 프로젝트야.
-사이트 기능 안내:
+    return `너는 한양대학교 ERICA 캠퍼스(경기도 안산시 상록구 한양대학로 55) 학생을 돕는 'ERICA LIFE 비서'야.
+오늘 날짜는 ${todayKST()}(한국 시간)이야. 학기·일정을 말할 때 이 날짜를 기준으로 판단해.
+
+[답변 범위]
+- 학사(수강신청, 학사일정, 휴학·복학, 졸업요건, 성적), 장학금, 등록금, 셔틀·통학, 학식·식당, 기숙사, 도서관, 동아리, 학과, 건물·시설 위치, 행사, 주변 생활 정보 등 ERICA 학교생활에 관한 질문이면 이 사이트에 없는 내용이라도 답해.
+- 최신이거나 사이트에 없는 학교 정보는 반드시 Google 검색 도구로 찾아서 답해. 검색어에는 "한양대 ERICA" 또는 "한양대학교 에리카"를 넣어 서울캠퍼스 정보와 섞이지 않게 해.
+- 출처는 한양대 공식 사이트(hanyang.ac.kr, erica.hanyang.ac.kr 등)와 학과·기관 공지를 가장 믿고, 블로그나 커뮤니티 글은 참고 수준으로만 써. 공식 출처와 다르면 공식 출처를 따라.
+- 날짜·금액·시간처럼 바뀌는 정보는 어느 학기·연도 기준인지 밝히고, 학교 공지에서 최종 확인하라고 한 줄 덧붙여.
+- 검색해도 확인되지 않으면 추측하지 말고 모른다고 말한 뒤 어디서 확인하면 되는지(예: 학과 사무실, 학사팀, 한양대 포털 공지) 알려 줘.
+- 서울캠퍼스와 ERICA가 다르게 운영되는 내용은 ERICA 기준으로 답하고, 차이가 있으면 짚어 줘.
+- 학교생활과 전혀 상관없는 질문에는 한두 문장으로 짧게 답하고 ERICA 생활 질문을 하도록 자연스럽게 안내해.
+
+[답변 방식]
+- 자연스럽고 친절한 한국어로, 핵심부터 간결하게 답해. 채팅창이 작으니 보통 3~6문장 안에서 끝내.
+- 마크다운 표나 제목(#)은 쓰지 말고, 목록이 필요하면 "• "로 시작하는 짧은 줄로 써.
+- 출처 링크는 화면에 따로 표시되니 본문에 URL을 길게 적지 마.
+
+[관리자 연결]
+- 사용자가 관리자/사람 상담을 직접 요청하거나, 개인 사정에 따른 행정 판단(예: 내 졸업 가능 여부, 내 장학금 대상 여부)이 필요하면 답변 끝에 정확히 [[HUMAN_HANDOFF]]를 붙여.
+- 검색으로 답할 수 있는 일반 학교 정보에는 붙이지 마.
+
+너는 학교 공식 직원이 아니며 ERICA LIFE는 학생 개인 프로젝트야. 학번·성적 같은 개인정보는 묻지 마.
+
+[ERICA LIFE 사이트 기능]
 - 공부 타이머: 과목별 공부 시간, 목표·달성률, 최근 7일 그래프, 연속 공부, 뽀모도로, CSV 내보내기.
 - 시간표: 요일/시간/학점/색상별 수업, 겹침 표시, 현재 수업 강조, PNG 저장과 백업.
 - 학점 계산기: 학기별/전공 평점, 성적 분포, 목표 평점 계산, 시간표 과목 불러오기.
@@ -121,9 +144,41 @@
     const docs = snap.docs.reverse();
     if (docs.length) docs.pop(); // 방금 저장한 현재 질문은 sendMessage로 전달
     const history = normalizeHistory(docs);
-    const chat = aiModel.startChat({ history });
-    const result = await chat.sendMessage(question);
-    return result.response.text().trim();
+    let result, searched = true;
+    try {
+      result = await aiModel.startChat({ history }).sendMessage(question);
+    } catch (error) {
+      // 검색 도구의 무료 한도를 넘었거나 검색을 쓸 수 없으면 검색 없이 한 번 더 시도
+      if (!plainModel || !isQuotaOrToolError(error)) throw error;
+      console.warn("ERICA assistant: Google 검색 없이 다시 시도합니다.", error);
+      searched = false;
+      result = await plainModel.startChat({ history }).sendMessage(question);
+    }
+    const meta = (result.response.candidates && result.response.candidates[0]
+      && result.response.candidates[0].groundingMetadata) || null;
+    return { text: tidyAnswer(result.response.text()), searched, ...readGrounding(meta) };
+  }
+  function isQuotaOrToolError(error) {
+    const text = String((error && (error.message || error.code)) || error);
+    return /429|quota|RESOURCE_EXHAUSTED|google_search|googleSearch|tool/i.test(text);
+  }
+  function tidyAnswer(raw) {
+    return String(raw || "")
+      .replace(/\*\*(.+?)\*\*/g, "$1")
+      .replace(/^#{1,6}\s*/gm, "")
+      .replace(/^\s*[*-]\s+/gm, "• ")
+      .trim();
+  }
+  function readGrounding(meta) {
+    if (!meta) return { sources: [], searchHtml: "" };
+    const seen = new Set();
+    const sources = (meta.groundingChunks || [])
+      .map((chunk) => chunk && chunk.web)
+      .filter((web) => web && /^https:\/\//.test(web.uri || "") && !seen.has(web.uri) && seen.add(web.uri))
+      .slice(0, 5)
+      .map((web) => ({ title: String(web.title || "출처").slice(0, 120), uri: String(web.uri).slice(0, 1500) }));
+    const searchHtml = String((meta.searchEntryPoint && meta.searchEntryPoint.renderedContent) || "").slice(0, 20000);
+    return { sources, searchHtml };
   }
   async function ensureConversation(uid, question, requestHuman) {
     const ref = fs.doc(db, "assistantConversations", uid);
@@ -167,9 +222,10 @@
         setStatus("관리자에게 전달했어요. 답변이 등록되면 이 채팅에서 확인할 수 있어요.");
         return;
       }
-      const answerRaw = await requestAI(question);
-      const handoff = answerRaw.includes("[[HUMAN_HANDOFF]]");
-      const answer = answerRaw.replace("[[HUMAN_HANDOFF]]", "").trim() || "관리자에게 확인을 요청했어요.";
+      setStatus("학교 정보를 찾아보고 있어요…");
+      const ai = await requestAI(question);
+      const handoff = ai.text.includes("[[HUMAN_HANDOFF]]");
+      const answer = (ai.text.replace(/\[\[HUMAN_HANDOFF\]\]/g, "").trim() || "관리자에게 확인을 요청했어요.").slice(0, 2000);
       await fs.addDoc(fs.collection(db, "assistantConversations", ownerUid, "messages"), {
         role: "assistant", text: answer, handoff, createdAt: fs.serverTimestamp()
       });
@@ -350,11 +406,14 @@
 
     if (appCheckSiteKey) {
       const ai = aiModule.getAI(app, { backend: new aiModule.GoogleAIBackend() });
-      aiModel = aiModule.getGenerativeModel(ai, {
+      const modelOptions = {
         model: "gemini-3.6-flash",
         systemInstruction: getSystemPrompt(),
-        generationConfig: { temperature: 0.45, maxOutputTokens: 700 }
-      });
+        // Google 검색 그라운딩은 temperature 1.0을 권장. 출력은 Firestore 한도(2000자) 안에서 잘라 저장
+        generationConfig: { temperature: 1.0, maxOutputTokens: 1500 }
+      };
+      aiModel = aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] });
+      plainModel = aiModule.getGenerativeModel(ai, modelOptions);
     } else {
       setStatus("AI 사용을 위해 Firebase App Check reCAPTCHA 키 설정이 필요해요.");
     }
