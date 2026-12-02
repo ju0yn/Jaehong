@@ -64,25 +64,9 @@
       </a>
     </div>
 
-    <!-- 오늘의 추천 맛집: 날짜마다 바뀌어요 -->
-    <a href="food.html" class="card today-pick" id="todayPick"></a>
   </main>
 
   <footer>© ERICA LIFE · 학생 개인 프로젝트</footer>
-  <script src="js/food-data.js"></script>
-  <script>
-    // 날짜를 숫자로 바꿔 매일 다른 가게를 골라요 (같은 날엔 같은 가게)
-    (function () {
-      const d = new Date();
-      const seed = d.getFullYear() * 400 + (d.getMonth() + 1) * 31 + d.getDate();
-      const r = restaurants[seed % restaurants.length];
-      document.getElementById("todayPick").innerHTML = `
-        <div class="tp-label">🍽️ 오늘의 추천 맛집</div>
-        <div class="tp-name">${r.name}</div>
-        <div class="tp-meta">${r.menu} · <b>${r.price.toLocaleString()}원</b> · ${r.desc}</div>
-        <div class="tp-go">지도에서 보기 →</div>`;
-    })();
-  </script>
   <script src="js/common.js"></script>
 </body>
 </html>
