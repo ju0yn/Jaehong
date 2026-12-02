@@ -120,6 +120,18 @@ $("grRows").addEventListener("input", (e) => {
   renderStats();
 });
 
+// 학점 칸은 입력을 마치면 0~6 사이, 0.5 단위로 맞춰요
+$("grRows").addEventListener("change", (e) => {
+  if (e.target.dataset.k !== "credit") return;
+  let v = Math.round((Number(e.target.value) || 0) * 2) / 2;
+  v = Math.min(6, Math.max(0, v));
+  e.target.value = v;
+  const tr = e.target.closest("tr");
+  sem().rows.find((r) => String(r.id) === tr.dataset.id).credit = v;
+  save();
+  renderStats();
+});
+
 $("grRows").addEventListener("click", (e) => {
   if (!e.target.classList.contains("del")) return;
   const id = e.target.closest("tr").dataset.id;
