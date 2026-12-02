@@ -105,6 +105,7 @@ function startTimer() {
   pauseBtn.disabled = false;
   stopBtn.disabled = false;
   saveRunning();
+  emitTimer("start");
 }
 
 function pauseTimer() {
@@ -116,6 +117,7 @@ function pauseTimer() {
   pauseBtn.disabled = true;
   saveRunning();
   render();
+  emitTimer("pause");
 }
 
 startBtn.onclick = startTimer;
@@ -141,6 +143,7 @@ stopBtn.onclick = () => {
   stopBtn.disabled = true;
   saveRunning();
   render();
+  emitTimer("stop");
 };
 
 // 단축키: 과목 입력칸에서 Enter = 시작, 스페이스바 = 시작/일시정지
@@ -170,6 +173,26 @@ document.addEventListener("keydown", (e) => {
   stopBtn.disabled = false;
   lastPomo = Math.floor(current() / POMO_MS); // 새로고침 직후 알림이 바로 울리지 않게
 })();
+
+// ---------- 다른 기능(알람·백색소음·같이 공부하기)이 타이머를 읽고 쓰는 창구 ----------
+function todaySavedMs() {
+  const today = new Date().toDateString();
+  return records.filter((r) => new Date(r.date).toDateString() === today).reduce((a, r) => a + r.ms, 0);
+}
+function emitTimer(type) {
+  document.dispatchEvent(new CustomEvent("studytimer", { detail: { type } }));
+}
+window.StudyTimer = {
+  get running() { return !!startedAt; },
+  get elapsed() { return current(); },                     // 이번 공부의 누적 시간(ms)
+  get subject() { return subjectInput.value.trim(); },
+  get active() { return !!startedAt || elapsed > 0; },      // 시작했거나 일시정지 중
+  todayMs: () => todaySavedMs() + current(),               // 오늘 저장한 기록 + 지금 재는 시간
+  pause: () => { if (startedAt) pauseTimer(); },
+  audio: audioCtx,                                         // 모든 소리가 같이 쓰는 오디오
+  toast,
+  baseTitle: BASE_TITLE,
+};
 
 $("clearBtn").onclick = () => {
   if (confirm("모든 공부 기록을 삭제할까요?")) {
