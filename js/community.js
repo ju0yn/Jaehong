@@ -86,6 +86,7 @@ function renderBoard(boardId) {
       <div><h2>${b.icon} ${b.name}</h2><p>${b.desc}</p></div>
       <a href="#write/${b.id}" class="btn">✏️ 글쓰기</a>
     </div>
+    ${searchBar("")}
     <ul class="cm-list">${list.length ? list.map((p) => postItem(p, false)).join("") :
       `<li class="cm-empty">아직 글이 없어요. 첫 글을 남겨 보세요!</li>`}</ul>`;
   renderBoards(b.id);
@@ -112,6 +113,20 @@ function renderMy(what) {
 function renderHot() {
   const list = db.posts.filter(isHot).sort((a, b) => b.at - a.at);
   renderMixed("hot", "🔥 HOT 게시판", `공감 ${HOT_LIKES}개 이상 받은 글이 모여요`, list, "아직 HOT 게시물이 없어요.");
+}
+
+// ---------- 검색 (제목·내용, 모든 게시판) ----------
+function searchBar(q) {
+  return `<form class="cm-search" onsubmit="event.preventDefault(); const q=this.q.value.trim(); if(q) location.hash='#search/'+encodeURIComponent(q);">
+    <input name="q" value="${esc(q)}" placeholder="🔍 전체 게시판에서 검색" aria-label="글 검색" maxlength="30">
+    <button class="chip" type="submit">검색</button></form>`;
+}
+function renderSearch(q) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (p) => words.every((w) => (p.title + " " + p.body).toLowerCase().includes(w));
+  const list = db.posts.filter(hit).sort((a, b) => b.at - a.at);
+  renderMixed("search", `🔍 '${esc(q)}' 검색 결과`, `${list.length}개의 글을 찾았어요`, list, "검색 결과가 없어요. 다른 단어로 찾아보세요.");
+  $("cmMain").querySelector(".cm-head").insertAdjacentHTML("afterend", searchBar(q));
 }
 
 // ---------- 글 보기 ----------
@@ -292,6 +307,7 @@ function route() {
   else if (kind === "write") renderWrite(arg);
   else if (kind === "hot") renderHot();
   else if (kind === "my") renderMy(arg);
+  else if (kind === "search") renderSearch(decodeURIComponent(arg || ""));
   else renderBoard(arg || "free");
   window.scrollTo({ top: 0 });
 }
