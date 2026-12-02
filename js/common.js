@@ -47,7 +47,7 @@ document.querySelectorAll("footer").forEach((f) => {
   config.src = "js/firebase-config.js?v=20261202c";
   config.onload = () => {
     const assistant = document.createElement("script");
-    assistant.src = "js/assistant.js?v=20261202g";
+    assistant.src = "js/assistant.js?v=20261202h";
     assistant.defer = true;
     document.body.appendChild(assistant);
   };

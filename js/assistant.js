@@ -183,7 +183,7 @@
     for (const name of MODEL_CHAIN) {
       const models = modelCache[name] || (modelCache[name] = makeModels(name));
       try {
-        result = await models.grounded.startChat({ history }).sendMessage(question);
+        result = await withTimeout(models.grounded.startChat({ history }).sendMessage(question), 30000);
         searched = true;
         break;
       } catch (error) {
@@ -191,7 +191,7 @@
         if (isQuotaOrToolError(error)) {
           // 검색 도구 한도 초과 등: 같은 모델로 검색 없이 한 번 더
           try {
-            result = await models.plain.startChat({ history }).sendMessage(question);
+            result = await withTimeout(models.plain.startChat({ history }).sendMessage(question), 25000);
             searched = false;
             break;
           } catch (plainError) { lastError = plainError; }
@@ -210,6 +210,10 @@
   function isQuotaOrToolError(error) {
     const text = String((error && (error.message || error.code)) || error);
     return /429|quota|RESOURCE_EXHAUSTED|google_search|googleSearch|tool/i.test(text);
+  }
+  // 응답이 너무 오래 걸리면 기다리지 않고 다음 모델로 넘어감
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout 504")), ms))]);
   }
   function isRetryableError(error) {
     const text = String((error && (error.message || error.code)) || error);
