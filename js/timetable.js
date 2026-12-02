@@ -91,6 +91,7 @@ $("ttSave").addEventListener("click", () => {
   render();
 });
 
+$("ttSat").addEventListener("change", render);
 $("ttCancel").addEventListener("click", () => { $("ttMsg").textContent = ""; resetForm(); });
 
 $("ttDelete").addEventListener("click", () => {
@@ -141,7 +142,9 @@ function clashIds() {
 }
 
 function render() {
-  const showDays = DAYS.slice(0, 5);
+  // 토요일 수업이 있거나 '토요일도 보기'를 켜면 6일 표시
+  const hasSat = classes.some((c) => c.days.includes(5));
+  const showDays = DAYS.slice(0, $("ttSat").checked || hasSat ? 6 : 5);
   const hours = END_HOUR - START_HOUR;
   const grid = $("ttGrid");
   const clashes = clashIds();
