@@ -253,12 +253,22 @@ function renderList() {
   }
   const sorted = [...classes].sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || toMin(a.start) - toMin(b.start));
   list.innerHTML = sorted.map((c) => `
-    <li>
+    <li data-id="${c.id}" tabindex="0" title="눌러서 고치기">
       <span><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>
         <small style="color:var(--muted)">· ${c.days.map((d) => DAYS[d]).join("")} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
       <span>${c.credit}학점</span>
     </li>`).join("");
 }
+
+// 목록에서 눌러도 고치기 (모바일에서 작은 칸 누르기 어려울 때)
+function editFromList(e) {
+  const li = e.target.closest("li[data-id]");
+  if (!li) return;
+  startEdit(Number(li.dataset.id));
+  document.querySelector(".tt-form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("ttList").addEventListener("click", editFromList);
+$("ttList").addEventListener("keydown", (e) => { if (e.key === "Enter") editFromList(e); });
 
 $("ttClear").addEventListener("click", () => {
   if (!classes.length || !confirm("시간표의 수업을 모두 지울까요?")) return;

@@ -55,6 +55,8 @@
 
 .tt-list { list-style: none; margin-top: 10px; }
 .tt-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid #eef2f7; font-size: .9rem; }
+.tt-list li[data-id] { cursor: pointer; border-radius: 8px; }
+.tt-list li[data-id]:hover { background: #f8fbff; }
 .tt-list .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
 @media (max-width: 860px) {
