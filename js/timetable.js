@@ -211,9 +211,11 @@ function render() {
       const top = (toMin(c.start) - START_HOUR * 60) / 60;
       const len = (toMin(c.end) - toMin(c.start)) / 60;
       const isNow = di === todayIdx && nowMin >= toMin(c.start) && nowMin < toMin(c.end);
-      html += `<button class="tt-block${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
+      const short = len < 1 ? " short" : "";   // 1시간 안 되는 수업은 과목명만
+      html += `<button class="tt-block${short}${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
+        title="${esc(c.name)} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}"
         style="top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
-        <b>${esc(c.name)}</b>${esc(c.room)}<br><small>${c.start}~${c.end}</small></button>`;
+        <b>${esc(c.name)}</b><span class="tt-room">${esc(c.room)}</span><small>${c.start}~${c.end}</small></button>`;
     });
     // 오늘 칸에 지금 시각을 빨간 선으로
     if (di === todayIdx && nowMin >= START_HOUR * 60 && nowMin <= END_HOUR * 60) {
