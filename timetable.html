@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="수업을 넣어 나만의 주간 시간표를 만드는 ERICA LIFE 시간표">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>시간표 | ERICA LIFE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="logo">🦁 ERICA LIFE</a>
+    <ul>
+      <li><a href="study.html">📚 공부</a></li>
+      <li><a href="timetable.html" class="active" aria-current="page">🗓️ 시간표</a></li>
+      <li><a href="grade.html">🧮 학점</a></li>
+      <li><a href="todo.html">✅ 할 일</a></li>
+      <li><a href="money.html">💸 가계부</a></li>
+      <li><a href="food.html">🍚 맛집</a></li>
+      <li><a href="game.html">🎮 미니게임</a></li>
+      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">🗓️ 내 시간표</h1>
+    <p class="page-sub">수업을 추가하면 주간 시간표가 만들어져요. 수업 칸을 누르면 고치거나 지울 수 있어요.</p>
+
+    <div class="tt-layout">
+      <section class="card tt-form">
+        <h3 id="formTitle" style="margin-bottom:10px">➕ 수업 추가</h3>
+        <label for="ttName">과목명</label>
+        <input id="ttName" placeholder="예: 일반화학및실험1" maxlength="30">
+
+        <label>요일</label>
+        <div class="tt-days" id="ttDays"></div>
+
+        <label>시간</label>
+        <div class="tt-time">
+          <input id="ttStart" type="time" value="09:00" step="300" aria-label="시작 시간">
+          <span>~</span>
+          <input id="ttEnd" type="time" value="10:30" step="300" aria-label="끝 시간">
+        </div>
+
+        <label for="ttRoom">강의실</label>
+        <input id="ttRoom" placeholder="예: 제3공학관 301" maxlength="30">
+
+        <label for="ttProf">교수님</label>
+        <input id="ttProf" placeholder="선택 입력" maxlength="20">
+
+        <label for="ttCredit">학점</label>
+        <input id="ttCredit" type="number" min="0" max="6" step="0.5" value="3">
+
+        <label>색상</label>
+        <div class="tt-colors" id="ttColors"></div>
+
+        <button class="btn" id="ttSave">시간표에 넣기</button>
+        <button class="btn gray tt-cancel" id="ttCancel" hidden>취소</button>
+        <div class="tt-msg" id="ttMsg" role="status"></div>
+      </section>
+
+      <section class="card">
+        <div class="tt-toolbar">
+          <div class="tt-summary" id="ttSummary"></div>
+        </div>
+        <div class="tt-grid" id="ttGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>© ERICA LIFE</footer>
+  <script src="js/timetable.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>
