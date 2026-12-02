@@ -242,6 +242,7 @@ function renderPost(id) {
     if (db.liked.includes(p.id)) toast("♥ 공감했어요");
     saveCommunity(db);
     renderPost(p.id);
+    renderSide();
   };
   $("cmScrap").onclick = () => {
     toggle(db.scrapped, p.id);
