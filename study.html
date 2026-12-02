@@ -6,7 +6,7 @@
   <meta name="description" content="과목별 공부 시간을 재고 기록하는 ERICA LIFE 공부 타이머">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>공부 타이머 | ERICA LIFE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261202n">
+  <link rel="stylesheet" href="css/style.css?v=20261202p">
 </head>
 <body>
   <nav class="nav">
@@ -27,7 +27,7 @@
 
   <main class="container">
     <h1 class="page-title">📚 공부 타이머</h1>
-    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다.
+    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다. 알람·백색소음을 켜고, 공부방에서 다른 사람들과 같이 공부할 수도 있어요.
       <br><small>⌨️ 단축키: 과목 입력 후 <kbd>Enter</kbd> 시작 · <kbd>Space</kbd> 시작/일시정지</small></p>
 
     <div class="grid-2">
@@ -61,6 +61,72 @@
       </section>
     </div>
 
+    <div class="grid-2" style="margin-top:20px">
+      <section class="card alarm-card" aria-labelledby="alarmTitle">
+        <div class="card-head">
+          <h3 id="alarmTitle">⏰ 알람</h3>
+          <div class="seg" id="alarmTabs" role="group" aria-label="알람 종류">
+            <button data-mode="after">공부 N분 뒤</button>
+            <button data-mode="at">시각 지정</button>
+          </div>
+        </div>
+        <div class="alarm-form" id="alarmAfter">
+          <div class="row">
+            <input id="alarmMin" type="number" min="1" max="720" step="1" value="50" aria-label="몇 분 뒤">
+            <span class="unit">분 공부하면</span>
+            <button class="btn small" id="alarmAddAfter">추가</button>
+          </div>
+          <div class="presets">빠른 추가
+            <button class="chip" data-min="25">25분</button>
+            <button class="chip" data-min="50">50분</button>
+            <button class="chip" data-min="90">90분</button>
+            <button class="chip" data-min="120">2시간</button>
+          </div>
+        </div>
+        <div class="alarm-form" id="alarmAt" hidden>
+          <div class="row">
+            <input id="alarmTime" type="time" value="23:00" aria-label="알람 시각">
+            <select id="alarmRepeat" aria-label="반복">
+              <option value="once">한 번만</option>
+              <option value="daily">매일</option>
+            </select>
+            <button class="btn small" id="alarmAddAt">추가</button>
+          </div>
+        </div>
+        <ul class="alarm-list" id="alarmList"></ul>
+        <div class="alarm-opts">
+          <label>🔈 소리
+            <select id="alarmSound">
+              <option value="beep">삐삐삐</option>
+              <option value="chime">차임벨</option>
+              <option value="soft">부드러운 화음</option>
+              <option value="bell">맑은 종소리</option>
+            </select>
+          </label>
+          <button class="chip" id="alarmTest">미리 듣기</button>
+          <label class="check"><input type="checkbox" id="alarmPause"> 'N분 뒤' 알람이 울리면 타이머 일시정지</label>
+          <button class="chip" id="alarmNotify"></button>
+        </div>
+        <small class="hint">이 페이지를 열어 두어야 울려요. 다른 탭에 있어도 괜찮아요.</small>
+      </section>
+
+      <section class="card noise-card" aria-labelledby="noiseTitle">
+        <div class="card-head">
+          <h3 id="noiseTitle">🎧 백색소음</h3>
+          <span class="noise-now" id="noiseNow"></span>
+        </div>
+        <p class="hint">누르면 켜지고, 여러 개를 섞을 수 있어요. 슬라이더로 소리마다 크기를 맞춰요.</p>
+        <div class="noise-grid" id="noiseGrid"></div>
+        <div class="noise-foot">
+          <button class="btn" id="noisePlay">▶ 빗소리로 시작</button>
+          <label class="master">전체 볼륨 <input type="range" id="noiseMaster" min="0" max="1" step="0.01" aria-label="전체 볼륨"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="noiseFollow"> 타이머를 시작하면 켜고, 멈추면 끄기</label>
+      </section>
+    </div>
+
+    <section class="card room-card" id="roomBox" style="margin-top:20px" aria-live="polite"></section>
+
     <section class="card" style="margin-top:20px">
       <div class="card-head">
         <h3>📅 최근 7일</h3>
@@ -81,8 +147,24 @@
     </section>
   </main>
 
+  <div class="alarm-ring" id="alarmRing" role="alertdialog" aria-modal="true" aria-labelledby="alarmRingText" hidden>
+    <div class="alarm-box">
+      <div class="bell">⏰</div>
+      <b id="alarmRingText"></b>
+      <small id="alarmRingSub"></small>
+      <div class="timer-controls">
+        <button class="btn" id="alarmStop">알람 끄기</button>
+        <button class="btn gray" id="alarmSnooze">😴 5분 뒤 다시</button>
+      </div>
+    </div>
+  </div>
+
   <footer>© ERICA LIFE</footer>
-  <script src="js/study.js?v=20261202d"></script>
+  <script src="js/study.js?v=20261202p"></script>
+  <script src="js/study-alarm.js?v=20261202p"></script>
+  <script src="js/study-noise.js?v=20261202p"></script>
+  <script src="js/firebase-config.js?v=20261202d"></script>
+  <script type="module" src="js/study-room.js?v=20261202p"></script>
   <script src="js/common.js?v=20261202o"></script>
 </body>
 </html>
