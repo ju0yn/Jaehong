@@ -52,16 +52,16 @@ const sem = () => data.semesters.find((s) => String(s.id) === String(current));
 
 function renderTabs() {
   $("grTabs").innerHTML = data.semesters.map((s) =>
-    `<button class="${String(s.id) === String(current) ? "on" : ""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
+    `<button class="${String(s.id) === String(current) ? "on" : ""}" data-id="${s.id}" aria-pressed="${String(s.id) === String(current)}">${esc(s.name)}</button>`).join("")
     + `<button class="add" id="grAddSem">➕ 학기 추가</button>`;
 }
 
 function renderRows() {
   $("grRows").innerHTML = sem().rows.map((r) => `
     <tr data-id="${r.id}">
-      <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30"></td>
-      <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}"></td>
-      <td class="c-grade"><select data-k="grade">${GRADES.map((g) => `<option value="${g}"${g === r.grade ? " selected" : ""}>${g || "미정"}</option>`).join("")}</select></td>
+      <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30" aria-label="과목명"></td>
+      <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}" aria-label="학점"></td>
+      <td class="c-grade"><select data-k="grade" aria-label="성적">${GRADES.map((g) => `<option value="${g}"${g === r.grade ? " selected" : ""}>${g || "미정"}</option>`).join("")}</select></td>
       <td class="c-major"><input data-k="major" type="checkbox"${r.major ? " checked" : ""} aria-label="전공 과목"></td>
       <td class="c-del"><button class="del" aria-label="과목 지우기">✕</button></td>
     </tr>`).join("");
