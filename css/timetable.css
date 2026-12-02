@@ -14,11 +14,13 @@
 .tt-days input:focus-visible + span { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .tt-time { display: flex; gap: 6px; align-items: center; }
 .tt-time input { flex: 1; min-width: 0; padding: 10px 8px; }
-.tt-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.tt-colors { display: grid; grid-template-columns: repeat(auto-fill, 28px); gap: 7px; }
 .tt-colors button {
-  width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+  width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1px #e2e8f0; transition: transform .12s;
 }
-.tt-colors button.on { border-color: var(--text); }
+.tt-colors button:hover { transform: scale(1.12); }
+.tt-colors button.on { box-shadow: 0 0 0 2px var(--text); }
 .tt-form .btn { width: 100%; margin-top: 16px; }
 .tt-form .tt-cancel { margin-top: 8px; }
 .tt-form [hidden] { display: none; }   /* .btn의 display보다 우선 */
