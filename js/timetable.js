@@ -401,6 +401,54 @@ function editFromList(e) {
 $("ttList").addEventListener("click", editFromList);
 $("ttList").addEventListener("keydown", (e) => { if (e.key === "Enter") editFromList(e); });
 
+// 백업 파일(JSON) 저장·불러오기: 다른 기기로 옮기거나 학기가 바뀔 때
+$("ttExport").addEventListener("click", () => {
+  if (!classes.length) { toast("저장할 수업이 없어요"); return; }
+  const blob = new Blob([JSON.stringify(classes, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ERICA_시간표.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+$("ttImport").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const list = JSON.parse(reader.result);
+      if (!Array.isArray(list)) throw new Error();
+      // 형식이 맞는 수업만 골라 기본값을 채워요
+      const clean = list.filter((c) => c && c.name && Array.isArray(c.days) && TIME_RE.test(c.start) && TIME_RE.test(c.end))
+        .map((c, i) => ({
+          id: Date.now() + i,
+          name: String(c.name).slice(0, 30),
+          days: [...new Set(c.days.map(Number).filter((d) => d >= 0 && d <= 5))].sort((a, b) => a - b),
+          start: c.start, end: c.end,
+          room: String(c.room || "").slice(0, 30),
+          prof: String(c.prof || "").slice(0, 20),
+          credit: Math.min(6, Math.max(0, Number(c.credit) || 0)),
+          color: COLORS.includes(c.color) ? c.color : COLORS[i % COLORS.length],
+        }))
+        .filter((c) => c.days.length && !check(c));
+      if (!clean.length) throw new Error();
+      if (!confirm(`백업에서 수업 ${clean.length}개를 불러와 지금 시간표를 바꿀까요?`)) return;
+      classes = clean;
+      save();
+      resetForm();
+      render();
+      toast(`⬆️ 수업 ${clean.length}개를 불러왔어요`);
+    } catch (err) {
+      alert("ERICA LIFE 시간표 백업 파일이 아니에요.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+});
+
 $("ttClear").addEventListener("click", () => {
   if (!classes.length || !confirm("시간표의 수업을 모두 지울까요?")) return;
   classes = [];

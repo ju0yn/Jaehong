@@ -73,9 +73,13 @@
     </div>
 
     <section class="card" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <h3>📋 이번 학기 수업 목록</h3>
-        <button class="chip" id="ttClear">전체 삭제</button>
+        <div>
+          <button class="chip" id="ttExport">⬇️ 백업 파일 저장</button>
+          <label class="chip" style="cursor:pointer">⬆️ 백업 불러오기<input type="file" id="ttImport" accept=".json,application/json" hidden></label>
+          <button class="chip" id="ttClear">전체 삭제</button>
+        </div>
       </div>
       <ul class="tt-list" id="ttList"></ul>
     </section>
