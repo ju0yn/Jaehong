@@ -195,7 +195,9 @@ function resetForm() {
   $("ttName").value = "";
   $("ttProf").value = "";
   drawSlots([{ days: [], start: "09:00", end: "10:30", room: "" }]);
-  pickedColor = COLORS[classes.length % COLORS.length];
+  // 아직 안 쓴 색을 먼저 골라 줘요 (다 썼으면 순서대로)
+  const used = new Set(classes.map((c) => c.color));
+  pickedColor = COLORS.find((c) => !used.has(c)) || COLORS[classes.length % COLORS.length];
   paintColorButtons();
 }
 
