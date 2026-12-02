@@ -14,6 +14,8 @@ if (cfg) {
     console.error("Firebase 연결 실패", e);
     const main = document.getElementById("cmMain");
     if (main) main.innerHTML = `<div class="cm-empty">⚠️ 서버에 연결하지 못했어요. 새로고침해 주세요.</div>`;
+    const notice = document.querySelector(".cm-notice");
+    if (notice) notice.textContent = "⚠️ 지금은 에리카 광장 서버에 연결할 수 없어요. 학교·회사 와이파이에서 막혀 있을 수도 있어요.";
   });
 }
 
@@ -147,6 +149,8 @@ async function init() {
     async setNick(n) {
       needUser();
       await setDoc(userRef(), { nick: n }, { merge: true });
+      state.nick = n;   // 서버 알림을 기다리지 않고 바로 반영 (바로 이어서 쓰는 글에 닉네임이 빠지지 않게)
+      emit();
     },
     async addPost({ board, title, body, anon }) {
       needUser();

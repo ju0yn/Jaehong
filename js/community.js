@@ -442,7 +442,11 @@ function parseHash() {
   if (kind === "write") return { kind: "write", board: board(arg) };
   if (kind === "hot") return { kind: "hot" };
   if (kind === "my") return { kind: "my", arg };
-  if (kind === "search") return { kind: "search", q: decodeURIComponent(arg || "") };
+  if (kind === "search") {
+    let q = arg || "";
+    try { q = decodeURIComponent(q); } catch (e) { /* 잘못된 %가 섞인 주소는 그대로 검색 */ }
+    return { kind: "search", q };
+  }
   if (kind === "admin") return { kind: "admin" };
   return { kind: "b", board: board(arg || "free") };
 }
@@ -486,9 +490,9 @@ function refresh() {
 function start(s) {
   store = s;
   S = store.state;
-  if (isCloud()) {
-    document.querySelector(".cm-notice").innerHTML = "📢 <b>모든 방문자에게 공개되는 게시판이에요.</b> 글을 읽는 건 누구나, 쓰는 건 구글 로그인 후에 할 수 있어요. 익명 글은 누가 썼는지 다른 사람이 알 수 없어요. 비방·개인정보·광고 글은 신고해 주세요.";
-  }
+  document.querySelector(".cm-notice").innerHTML = isCloud()
+    ? "📢 <b>모든 방문자에게 공개되는 게시판이에요.</b> 글을 읽는 건 누구나, 쓰는 건 구글 로그인 후에 할 수 있어요. 익명 글은 누가 썼는지 다른 사람이 알 수 없어요. 비방·개인정보·광고 글은 신고해 주세요."
+    : "🛠️ <b>체험 모드예요.</b> 서버 설정이 없어서 글·댓글·공감이 <b>이 브라우저에만 저장</b>되고, 다른 사람에게는 보이지 않아요. 미리 들어 있는 글은 화면 구성을 보여 주기 위한 <b>예시 글</b>이에요.";
   store.onChange(refresh);
   window.addEventListener("hashchange", route);
   route();
@@ -498,7 +502,9 @@ if (window.FIREBASE_CONFIG) {
   $("cmMain").innerHTML = `<div class="cm-empty">커뮤니티를 불러오는 중…</div>`;
   window.addEventListener("cm-cloud-ready", (e) => start(e.detail), { once: true });
   setTimeout(() => {
-    if (!store) $("cmMain").innerHTML = `<div class="cm-empty">⚠️ 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>`;
+    if (store) return;
+    $("cmMain").innerHTML = `<div class="cm-empty">⚠️ 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>`;
+    document.querySelector(".cm-notice").textContent = "⚠️ 지금은 에리카 광장 서버에 연결할 수 없어요. 학교·회사 와이파이에서 막혀 있을 수도 있어요.";
   }, 10000);
 } else {
   start(createLocalStore());
