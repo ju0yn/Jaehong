@@ -164,7 +164,7 @@ EVENTS.push(
   mk("lab_paper", "univ", "📄 학부생의 첫 논문", "연구실에서 쓴 결과로 학회 포스터 발표를 하게 됐다.", [
     ["밤새 포스터를 다듬는다", (S) => clampP(0.35 + S.smart / 250), { spec: 15, smart: 3 }, "우수 포스터상! 🏅 대학원 입시에 큰 도움이 될 것이다.", { spec: 6 }, "상은 못 받았지만 질문을 많이 받았다."],
     ["선배에게 발표를 맡긴다", { spec: 3, happy: 2 }, "이름은 올라갔다."],
-  ], { kind: "story", arc: true, once: true, when: (S) => inUniv(S) && S.labExp && S.seen.lab_oops, after: (S) => { S.f.paper = true; } }),
+  ], { kind: "story", arc: true, once: true, when: (S) => inUniv(S) && S.labExp && (S.seen.lab_oops || S.univYear >= 2), after: (S) => { S.f.paper = true; } }),
 
   mk("cc_dilemma", "univ", "💑 CC의 시험기간", (S) => `${pName(S)}에게서 카톡이 왔다.`, [
     ["잠깐 나간다", { happy: 8, gpa: -0.05 }, "벤치에서 10분. 그 10분이 시험보다 기억에 남았다."],

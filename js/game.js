@@ -593,8 +593,8 @@ function endYear() {
   // 나이에 따른 건강 변화
   if (S.age >= 40) S.health -= 1;
   if (S.age >= 60) S.health -= 1;
-  if (S.age >= 75) S.health -= 2;
-  if (S.age >= 85) S.health -= 2;
+  if (S.age >= 75) S.health -= 1;
+  // (예전엔 75살 -2, 85살 -2를 더 깎아서 90살을 넘기는 인생이 거의 없었어요)
   if (S.money < -5000) { S.happy -= 4; notes.push("빚 때문에 마음이 무겁다."); }
   apply({});
 
