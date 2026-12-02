@@ -1,0 +1,139 @@
+{
+  "source": "https://life.hanyang.ac.kr/theme/pages/home.php",
+  "fetchedAt": "2026-12-02T12:55:47.753Z",
+  "date": "2026-12-02",
+  "items": [
+    {
+      "date": "2026-12-02",
+      "place": "학생식당",
+      "location": "학생복지관 2층",
+      "meal": "조식",
+      "name": "[천원의 아침밥] 순살감자탕 Spicy Pork Soup with Potato",
+      "sides": "쌀밥/연두부찜&양념장/도시락김/치커리유자청무침/깍두기",
+      "price": 1000,
+      "soldOut": false,
+      "hours": "조식 08:30~09:40 (학기중) / 중식 11:30~13:30"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창의인재원식당",
+      "location": "창의관 1층",
+      "meal": "조식",
+      "name": "[천원의 아침밥] 순살감자탕 Boneless Pork Bone Soup",
+      "sides": "쌀밥/야채샐러드*드레싱/깍두기/삶은계란*소금/시리얼*우유",
+      "price": 1000,
+      "soldOut": false,
+      "hours": "조식: 07:40~09:00 / 중식: 11:30~13:20 / 석식: 17:10~18:40"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창의인재원식당",
+      "location": "창의관 1층",
+      "meal": "조식",
+      "name": "[천원의 아침밥] 함박스테이크참치김밥 Hamburg Steak & Tuna Gimbap",
+      "sides": "이오유산균음료",
+      "price": 1000,
+      "soldOut": false,
+      "hours": "조식: 07:40~09:00 / 중식: 11:30~13:20 / 석식: 17:10~18:40"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "학생식당",
+      "location": "학생복지관 2층",
+      "meal": "중식",
+      "name": "참치김치덮밥&계란후라이 Spicy Stir-fried Tuna and Kimchi with Rice",
+      "sides": "김말이튀김/깍두기/요구르트",
+      "price": 4500,
+      "soldOut": false,
+      "hours": "조식 08:30~09:40 (학기중) / 중식 11:30~13:30"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "학생식당",
+      "location": "학생복지관 2층",
+      "meal": "중식",
+      "name": "제주고기국수 Jeju-style Noodle Soup",
+      "sides": "쌀밥/메밀전병/매운양념꼬치어묵/깍두기",
+      "price": 6500,
+      "soldOut": false,
+      "hours": "조식 08:30~09:40 (학기중) / 중식 11:30~13:30"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "교직원식당",
+      "location": "학생복지관 3층",
+      "meal": "중식",
+      "name": "아라비아따스파게티 Arrabbiata Spaghetti",
+      "sides": "피쉬앤칩스/꼬치어묵국/단무지무침/배추김치/후리가케양념밥/그린샐러드",
+      "price": 6500,
+      "soldOut": false,
+      "hours": "중식 11:30~13:30 (평일운영)"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "교직원식당",
+      "location": "학생복지관 3층",
+      "meal": "중식",
+      "name": "얼큰돼지국밥&소면사리 Spicy Pork Soup with Thin Noodles",
+      "sides": "연두부&양념장/배추김치/쌀밥",
+      "price": 5500,
+      "soldOut": false,
+      "hours": "중식 11:30~13:30 (평일운영)"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창업보육센터식당",
+      "location": "창업보육센터 지하1층",
+      "meal": "중식",
+      "name": "중화해물쟁반짜장면 Black Bean Sauce Noodles",
+      "sides": "햄야채볶음밥/등심탕수육*후르츠소스/대파계란탕/반달단무지/배추김치/양배추샐러드+드레싱",
+      "price": 6500,
+      "soldOut": false,
+      "hours": "중식 11:30~13:30 / 석식 17:00~19:00 (18:30배식대마감)"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창의인재원식당",
+      "location": "창의관 1층",
+      "meal": "중식",
+      "name": "따끈한 잔치국수 Warm Korean Noodle Soup",
+      "sides": "추가밥/마카로니샐러드/배추김치/요구르트",
+      "price": 4500,
+      "soldOut": false,
+      "hours": "조식: 07:40~09:00 / 중식: 11:30~13:20 / 석식: 17:10~18:40"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창의인재원식당",
+      "location": "창의관 1층",
+      "meal": "중식",
+      "name": "춘천닭갈비 Korean Spicy Chicken Stir-fry",
+      "sides": "추가밥/파장국/마카로니샐러드/배추김치/요구르트",
+      "price": 4500,
+      "soldOut": false,
+      "hours": "조식: 07:40~09:00 / 중식: 11:30~13:20 / 석식: 17:10~18:40"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창업보육센터식당",
+      "location": "창업보육센터 지하1층",
+      "meal": "석식",
+      "name": "고추장제육볶음 Spicy Gochujang Pork Stir-Fry",
+      "sides": "온두부검은깨찜*양념장/쫑상추겉절이/무채국/배추김치/쌀밥/양배추샐러드+드레싱",
+      "price": 6500,
+      "soldOut": false,
+      "hours": "중식 11:30~13:30 / 석식 17:00~19:00 (18:30배식대마감)"
+    },
+    {
+      "date": "2026-12-02",
+      "place": "창의인재원식당",
+      "location": "창의관 1층",
+      "meal": "석식",
+      "name": "돼지고기불고기덮밥 Pork Bulgogi Rice Bowl",
+      "sides": "무채맑은국/야채고로케/배추김치/쥬시쿨",
+      "price": 4500,
+      "soldOut": false,
+      "hours": "조식: 07:40~09:00 / 중식: 11:30~13:20 / 석식: 17:10~18:40"
+    }
+  ]
+}
