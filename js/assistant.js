@@ -23,6 +23,7 @@
     <div class="ai-status">채팅 연결을 준비하고 있어요…</div>
     <div class="ai-tools">
       <button type="button" data-human>관리자에게 문의하기</button>
+      <button type="button" data-new-chat>새 대화</button>
       <button type="button" data-admin-login>관리자 로그인</button>
       <button type="button" data-admin-queue hidden>관리자 문의함</button>
     </div>
@@ -141,9 +142,12 @@ ${USE_GOOGLE_SEARCH
 - 마크다운 표나 제목(#)은 쓰지 말고, 목록이 필요하면 "• "로 시작하는 짧은 줄로 써.
 - 출처 링크는 화면에 따로 표시되니 본문에 URL을 길게 적지 마.
 
+[실시간 정보]
+- 오늘 학식 메뉴, 오늘 셔틀 운행, 지금 열린 식당처럼 실시간 정보는 네가 직접 볼 수 없어. 모른다고만 하지 말고 확인하는 곳을 알려 줘. 학식 메뉴는 한양대 ERICA 홈페이지의 식단(학생식당·교직원식당·창의인재원 식당) 메뉴나 학교 앱, 셔틀은 홈페이지 셔틀버스 안내에서 확인하라고 해. 대략적인 운영 방식이나 위치처럼 네가 아는 일반 정보가 있으면 함께 말해 줘.
+
 [관리자 연결]
-- 사용자가 관리자/사람 상담을 직접 요청하거나, 개인 사정에 따른 행정 판단(예: 내 졸업 가능 여부, 내 장학금 대상 여부)이 필요하면 답변 끝에 정확히 [[HUMAN_HANDOFF]]를 붙여.
-- 검색으로 답할 수 있는 일반 학교 정보에는 붙이지 마.
+- 개인 사정에 따른 행정 판단(예: 내 졸업 가능 여부, 내 장학금 대상 여부)처럼 AI가 답하면 안 되는 질문에만 답변 끝에 정확히 [[HUMAN_HANDOFF]]를 붙여.
+- 모르는 일반 정보나 실시간 정보에는 붙이지 말고, 확인할 곳을 안내해.
 
 너는 학교 공식 직원이 아니며 ERICA LIFE는 학생 개인 프로젝트야. 학번·성적 같은 개인정보는 묻지 마.
 
@@ -280,7 +284,7 @@ ${USE_GOOGLE_SEARCH
       const ownerUid = isAdmin ? selectedOwner : conversationOwner;
       const state = await ensureConversation(ownerUid, question, requestHuman);
       if (state.humanMode) {
-        setStatus("관리자에게 전달했어요. 답변이 등록되면 이 채팅에서 확인할 수 있어요.");
+        setStatus("관리자에게 전달했어요. AI에게 다시 물으려면 '새 대화'를 눌러 주세요.");
         return;
       }
       setStatus(USE_GOOGLE_SEARCH ? "학교 정보를 찾아보고 있어요…" : "답변을 준비하고 있어요…");
@@ -300,14 +304,15 @@ ${USE_GOOGLE_SEARCH
         console.warn("ERICA assistant: 출처 저장 권한이 없어 답변만 저장합니다. firestore.rules를 다시 게시해 주세요.", error);
         await fs.addDoc(messagesRef, base);
       }
+      // AI가 관리자 확인을 권해도 대화를 잠그지 않음(잠그면 이후 질문에 AI가 답하지 못함)
       await fs.setDoc(state.ref, {
-        status: handoff ? "waiting" : "ai",
-        humanMode: handoff,
+        status: "ai",
+        humanMode: false,
         updatedAt: fs.serverTimestamp(),
         lastPreview: answer.slice(0, 100)
       }, { merge: true });
-      humanMode = handoff;
-      setStatus(handoff ? "정확한 안내를 위해 관리자에게 전달했어요."
+      humanMode = false;
+      setStatus(handoff ? "더 정확한 안내가 필요하면 '관리자에게 문의하기'를 눌러 주세요."
         : ai.searched || !USE_GOOGLE_SEARCH ? "AI가 답변했어요 · 중요한 내용은 학교 공지에서 한 번 더 확인해 주세요."
         : "검색 한도로 검색 없이 답했어요 · 최신 정보는 학교 공지를 확인해 주세요.");
     } catch (error) {
@@ -407,6 +412,25 @@ ${USE_GOOGLE_SEARCH
     }
   });
   $("[data-human]").addEventListener("click", () => sendQuestion("관리자 상담을 요청합니다.", true));
+  // 새 익명 계정으로 다시 로그인해 빈 대화에서 AI와 시작 (이전 대화는 관리자 문의함에 남음)
+  $("[data-new-chat]").addEventListener("click", async () => {
+    if (!auth || !auth.currentUser || sending) return;
+    if (!auth.currentUser.isAnonymous) {
+      setStatus("구글로 로그인한 상태에서는 새 대화를 만들 수 없어요.");
+      return;
+    }
+    try {
+      if (stopMessages) { stopMessages(); stopMessages = null; }
+      conversationOwner = null;
+      humanMode = false;
+      showWelcome();
+      setStatus("새 대화를 준비하고 있어요…");
+      await authSdk.signOut(auth); // onAuthStateChanged에서 새 익명 계정으로 자동 로그인
+    } catch (error) {
+      console.error(error);
+      setStatus("새 대화를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  });
   $("[data-admin-login]").addEventListener("click", async () => {
     try {
       const provider = new authSdk.GoogleAuthProvider();
@@ -525,6 +549,7 @@ ${USE_GOOGLE_SEARCH
         $("[data-admin-queue]").hidden = false;
         $("[data-admin-login]").hidden = true;
         $("[data-human]").hidden = true;
+        $("[data-new-chat]").hidden = true;
         form.hidden = true;
         setStatus("관리자로 로그인했어요. 문의함에서 방문자에게 답변할 수 있어요.");
       } else {
@@ -534,6 +559,7 @@ ${USE_GOOGLE_SEARCH
         $("[data-admin-queue]").hidden = true;
         $("[data-admin-login]").hidden = false;
         $("[data-human]").hidden = false;
+        $("[data-new-chat]").hidden = false;
         form.hidden = false;
         conversationOwner = current.uid;
         listenConversation(conversationOwner);
