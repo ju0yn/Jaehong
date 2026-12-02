@@ -690,7 +690,7 @@ function renderProfile() {
       ${bar("✨ 매력", S.looks, "#ec4899")}
       ${bar("🤝 인맥", S.social, "#10b981")}
     </div>
-    ${S.dead ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
+    ${S.dead || AUTO ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
   if ($("giveupBtn")) $("giveupBtn").onclick = () => {
     if (confirm("지금 인생을 포기하고 처음 화면으로 돌아갈까요? (저장된 진행도 지워져요)")) { clearSave(); startScreen(); }
   };
@@ -710,6 +710,7 @@ function renderLog() {
 }
 
 function startScreen() {
+  stopAuto();
   S = null;
   $("profile").hidden = true;
   $("logWrap").hidden = true;
@@ -720,8 +721,13 @@ function startScreen() {
       <p>성별, 집안, 입학 나이는 운명이 정해요.<br>학과를 고르고, 매년 선택을 하며 마지막 순간까지 살아보세요.</p>
       <button class="btn" id="rollBtn">🎲 운명 뽑기</button>
       ${hasSave() ? `<button class="btn gray" id="continueBtn">▶ 이어하기 (${savedAge()}살)</button>` : ""}
+      <div class="auto-intro">
+        <button class="btn auto" id="autoBtn">⚡ 자동 인생 (30초)</button>
+        <small>학과도 선택도 전부 운에 맡겨요. 한 사람의 일생을 30초 안에 지켜보세요.</small>
+      </div>
     </div>
     ${hallOfFame()}`;
+  $("autoBtn").onclick = startAuto;
   $("rollBtn").onclick = () => { if (!hasSave() || confirm("저장된 인생이 사라져요. 새로 시작할까요?")) { clearSave(); rollScreen(); } };
   if ($("continueBtn")) $("continueBtn").onclick = () => { loadGame(); playTurn(); };
 }
@@ -858,10 +864,10 @@ function showResult(r) {
   };
 }
 
-function ending() {
+function ending(opts = {}) {
   const L = lifeSummary();
   saveRecord(L);
-  clearSave();
+  if (!opts.auto) clearSave(); // 자동 모드는 이어하던 인생을 건드리지 않아요
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -881,9 +887,11 @@ function ending() {
       <div class="badges">${L.badges.map((b) => `<span>${b}</span>`).join("") || "<span>평범하지만 소중한 인생</span>"}</div>
       <div class="odds">당신의 인생은 약 <b>${koreanNumber(L.odds)}</b>분의 1</div>
       ${legend ? '<p class="rare">🌍 지구 인구 80억 명 중에서도 다시 나오기 어려운 인생이에요!</p>' : ""}
-      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button><button class="btn" id="again">🔄 다시 태어나기</button></div>
+      ${opts.auto ? `<p class="muted">⚡ 자동 모드 · ${opts.sec}초 동안 ${S.turn}번의 선택 · ${S.dept.name}</p>` : ""}
+      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button>${opts.auto ? '<button class="btn auto" id="autoAgain">⚡ 한 번 더 자동</button>' : ""}<button class="btn" id="again">🔄 다시 태어나기</button></div>
     </div>`;
   $("again").onclick = startScreen;
+  if ($("autoAgain")) $("autoAgain").onclick = startAuto;
   $("shareBtn").onclick = () => {
     const text = `🦁 에리카에서 살아남기 — ${S.name}의 인생
 ${S.enrollAge}살 ${S.dept.name} 입학 → ${L.age}살까지
@@ -898,6 +906,102 @@ ${location.href}`;
 }
 
 
+// =====================================================================
+// ⚡ 자동 모드 — 모든 선택을 운에 맡기고 한 인생을 30초 안에 끝까지
+// =====================================================================
+let AUTO = null;
+const AUTO_DELAY = 170;      // 처음 화면을 보여주는 시간 (ms)
+// 한 턴을 보여주는 시간: 이야기가 많은 대학·군대 시절은 천천히, 그 뒤는 빠르게 (한 인생은 보통 90~140턴)
+const autoDelay = () => (["univ", "military"].includes(S.phase) ? 260 : 150);
+const AUTO_LIMIT = 27000;    // 27초가 지나면 남은 인생을 한 번에 끝내서 30초를 넘기지 않아요
+
+function startAuto() {
+  stopAuto();
+  rollLife();
+  S.name = (typedName.trim() || pick(NAMES)).slice(0, 10);
+  beginLife(Math.floor(Math.random() * DEPTS.length));
+  AUTO = { elapsed: 0, timer: null, paused: false, last: null };
+  $("screen").innerHTML = `
+    <div class="turn-head"><div class="stage">⚡ 자동 인생 진행 중</div><div class="auto-time" id="autoTime">0.0초</div></div>
+    <div class="auto-bar"><i id="autoBar"></i></div>
+    <div class="auto-now">
+      <div class="stage" id="autoStage"></div>
+      <div id="autoKind"></div>
+      <div class="event-title" id="autoTitle">🎒 입학</div>
+      <div class="auto-pick" id="autoPick">${esc(S.name)}의 인생이 시작됐다. ${S.enrollAge}살, ${S.dept.icon} ${S.dept.name}</div>
+      <div class="result-msg" id="autoMsg">운명에 모든 선택을 맡긴다...</div>
+    </div>
+    <div class="row-btns">
+      <button class="btn gray" id="autoStop">⏹ 그만두기</button>
+      <button class="btn gray" id="autoPause">⏸ 일시정지</button>
+      <button class="btn" id="autoRush">⏭ 결과 바로 보기</button>
+    </div>`;
+  $("autoStop").onclick = () => { stopAuto(); startScreen(); };
+  $("autoPause").onclick = () => {
+    AUTO.paused = !AUTO.paused;
+    $("autoPause").textContent = AUTO.paused ? "▶ 계속" : "⏸ 일시정지";
+    if (!AUTO.paused) autoTick();
+    else clearTimeout(AUTO.timer);
+  };
+  $("autoRush").onclick = () => { AUTO.rush = true; clearTimeout(AUTO.timer); autoTick(); };
+  renderProfile();
+  renderLog();
+  AUTO.timer = setTimeout(autoTick, AUTO_DELAY * 3);
+}
+
+function stopAuto() {
+  if (AUTO && AUTO.timer) clearTimeout(AUTO.timer);
+  AUTO = null;
+}
+
+// 한 턴: 이벤트 → 무작위 선택 → 결과 → 시간 흐름
+function autoStep() {
+  const ev = nextEvent();
+  const vis = visibleChoices(ev);
+  const { c, i } = pick(vis);
+  const stage = `${S.age}살 · ${slotName()}`;
+  const title = val(ev.title, ev);
+  const r = resolve(ev, i);
+  AUTO.last = { stage, title, label: val(c.label), r, kind: kindTag(ev) };
+  if (!S.dead) { const notes = advanceTurn(); (notes || []).forEach((n) => log(n)); }
+  if (!S.dead && S.age >= 120) die(S, "노환"); // 안전장치
+}
+
+function autoTick() {
+  if (!AUTO || AUTO.paused) return;
+  if (AUTO.rush || AUTO.elapsed >= AUTO_LIMIT) {
+    let guard = 0;
+    while (!S.dead && guard++ < 5000) autoStep();
+  } else {
+    autoStep();
+    AUTO.elapsed += AUTO.wait || AUTO_DELAY;
+  }
+  if (S.dead) {
+    const sec = (AUTO.elapsed / 1000).toFixed(1);
+    stopAuto();
+    renderProfile();
+    return ending({ auto: true, sec });
+  }
+  renderAuto();
+  AUTO.wait = autoDelay();
+  AUTO.timer = setTimeout(autoTick, AUTO.wait);
+}
+
+function renderAuto() {
+  const L = AUTO.last;
+  renderProfile();
+  renderLog();
+  $("autoTime").textContent = `${(AUTO.elapsed / 1000).toFixed(1)}초`;
+  $("autoBar").style.width = `${Math.min(100, (AUTO.elapsed / 30000) * 100)}%`;
+  if (!L) return;
+  $("autoStage").textContent = L.stage;
+  $("autoKind").innerHTML = L.kind;
+  $("autoTitle").textContent = L.title;
+  $("autoPick").textContent = `👉 ${L.label}`;
+  $("autoMsg").textContent = `${L.r.p === undefined ? "📝" : L.r.ok ? "✅" : L.r.good ? "🎉" : "❌"} ${L.r.msg}`;
+  $("autoMsg").className = `result-msg ${L.r.rare ? "rare" : ""}`;
+}
+
 // 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
 document.addEventListener("keydown", (e) => {
   if (!document.getElementById("screen") || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
@@ -905,7 +1009,7 @@ document.addEventListener("keydown", (e) => {
   const choices = document.querySelectorAll("#choices .choice, #deptGrid .choice");
   if (n >= 1 && n <= choices.length) { e.preventDefault(); choices[n - 1].click(); return; }
   if (e.key === "Enter" || e.code === "Space") {
-    const next = document.querySelector("#nextBtn, #accept, #rollBtn, #again");
+    const next = document.querySelector("#nextBtn, #accept, #autoRush, #rollBtn, #again");
     if (next) { e.preventDefault(); next.click(); }
   }
 });
