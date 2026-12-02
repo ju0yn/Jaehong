@@ -149,7 +149,6 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
     }
-  }
 
     // ---------- ERICA LIFE AI 비서 ----------
     // 익명 방문자는 자기 대화만 읽고 쓸 수 있으며, 관리자는 모든 문의를 확인합니다.
@@ -166,6 +165,7 @@ service cloud.firestore {
         && request.resource.data.ownerUid == ownerUid
         && request.resource.data.status in ['ai', 'waiting']
         && request.resource.data.humanMode is bool
+        && request.resource.data.status == (request.resource.data.humanMode ? 'waiting' : 'ai')
         && request.resource.data.lastVisitorAt == request.time
         && request.resource.data.updatedAt == request.time
         && request.resource.data.createdAt == request.time
