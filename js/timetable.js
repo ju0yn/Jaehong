@@ -9,6 +9,7 @@ const END_HOUR = 21;    // 시간표 맨 아래
 
 let classes = load();
 let pickedColor = COLORS[0];
+let editingId = null;   // 고치는 중인 수업 (없으면 null)
 
 function load() {
   try { return JSON.parse(localStorage.getItem(TT_KEY)) || []; } catch (e) { return []; }
@@ -62,6 +63,10 @@ function check(c) {
 }
 
 function resetForm() {
+  editingId = null;
+  $("formTitle").textContent = "➕ 수업 추가";
+  $("ttSave").textContent = "시간표에 넣기";
+  $("ttCancel").hidden = true;
   $("ttName").value = "";
   $("ttRoom").value = "";
   $("ttProf").value = "";
@@ -75,10 +80,42 @@ $("ttSave").addEventListener("click", () => {
   const err = check(c);
   $("ttMsg").textContent = err;
   if (err) return;
-  classes.push({ id: Date.now(), ...c });
+  if (editingId) {
+    classes = classes.map((x) => (x.id === editingId ? { ...x, ...c } : x));
+  } else {
+    classes.push({ id: Date.now(), ...c });
+  }
   save();
   resetForm();
   render();
+});
+
+$("ttCancel").addEventListener("click", () => { $("ttMsg").textContent = ""; resetForm(); });
+
+// 수업 칸을 누르면 폼으로 불러와서 고치기
+function startEdit(id) {
+  const c = classes.find((x) => x.id === id);
+  if (!c) return;
+  editingId = id;
+  $("formTitle").textContent = "✏️ 수업 고치기";
+  $("ttSave").textContent = "고친 내용 저장";
+  $("ttCancel").hidden = false;
+  $("ttName").value = c.name;
+  $("ttStart").value = c.start;
+  $("ttEnd").value = c.end;
+  $("ttRoom").value = c.room;
+  $("ttProf").value = c.prof;
+  $("ttCredit").value = c.credit;
+  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = c.days.includes(Number(i.value))));
+  pickedColor = c.color;
+  paintColorButtons();
+  $("ttMsg").textContent = "";
+  $("ttName").focus();
+}
+
+$("ttGrid").addEventListener("click", (e) => {
+  const b = e.target.closest(".tt-block");
+  if (b) startEdit(Number(b.dataset.id));
 });
 
 function render() {
