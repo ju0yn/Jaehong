@@ -261,7 +261,21 @@ $("grImport").addEventListener("change", (e) => {
         d.semesters.every((s) => s && s.name && Array.isArray(s.rows));
       if (!ok) throw new Error("형식이 달라요");
       if (!confirm("지금 성적을 백업 파일 내용으로 바꿀까요?")) return;
-      data = d;
+      // 빠진 값은 기본값으로 채우고, 모르는 성적은 '미정'으로
+      data = {
+        goal: d.goal,
+        semesters: d.semesters.map((s) => ({
+          id: s.id || uid(),
+          name: String(s.name).slice(0, 20),
+          rows: s.rows.map((r) => ({
+            id: (r && r.id) || uid(),
+            name: String((r && r.name) || "").slice(0, 30),
+            credit: Math.min(6, Math.max(0, Number(r && r.credit) || 0)),
+            grade: GRADES.includes(r && r.grade) ? r.grade : "",
+            major: !!(r && r.major),
+          })),
+        })),
+      };
       current = data.semesters[0].id;
       save();
       $("grGoal").value = (data.goal && data.goal.goal) || "";
