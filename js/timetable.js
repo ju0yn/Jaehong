@@ -193,6 +193,25 @@ function hourRange() {
   return [start, end];
 }
 
+// 한 요일에서 겹치는 수업은 칸을 나눠 나란히 놓아요 (lane: 몇 번째 줄, lanes: 몇 줄로 나눌지)
+function layoutDay(list) {
+  const sorted = [...list].sort((a, b) => toMin(a.start) - toMin(b.start) || toMin(b.end) - toMin(a.end));
+  const pos = new Map();
+  let group = [], laneEnds = [], groupEnd = -1;
+  const close = () => group.forEach((c) => (pos.get(c.id).lanes = laneEnds.length));
+  sorted.forEach((c) => {
+    const s = toMin(c.start), e = toMin(c.end);
+    if (s >= groupEnd) { close(); group = []; laneEnds = []; }   // 앞 묶음과 안 겹치면 새 묶음
+    let lane = laneEnds.findIndex((end) => end <= s);
+    if (lane === -1) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
+    pos.set(c.id, { lane, lanes: 1 });
+    group.push(c);
+    groupEnd = Math.max(groupEnd, e);
+  });
+  close();
+  return pos;
+}
+
 function render() {
   const [START_HOUR, END_HOUR] = hourRange();
   // 토요일 수업이 있거나 '토요일도 보기'를 켜면 6일 표시
@@ -212,14 +231,18 @@ function render() {
 
   showDays.forEach((_, di) => {
     html += `<div class="tt-col${di === todayIdx ? " today" : ""}" style="height:calc(var(--hour) * ${hours})">`;
-    classes.filter((c) => c.days.includes(di)).forEach((c) => {
+    const today = classes.filter((c) => c.days.includes(di));
+    const pos = layoutDay(today);
+    today.forEach((c) => {
+      const { lane, lanes } = pos.get(c.id);
+      const side = lanes > 1 ? `left:calc(${(lane / lanes) * 100}% + 2px);right:auto;width:calc(${100 / lanes}% - 4px);` : "";
       const top = (toMin(c.start) - START_HOUR * 60) / 60;
       const len = (toMin(c.end) - toMin(c.start)) / 60;
       const isNow = di === todayIdx && nowMin >= toMin(c.start) && nowMin < toMin(c.end);
       const short = len < 1 ? " short" : "";   // 1시간 안 되는 수업은 과목명만
       html += `<button class="tt-block${short}${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
         title="${esc(c.name)} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}"
-        style="top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
+        style="${side}top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
         <b>${esc(c.name)}</b><span class="tt-room">${esc(c.room)}</span><small>${c.start}~${c.end}</small></button>`;
     });
     // 오늘 칸에 지금 시각을 빨간 선으로
@@ -243,7 +266,7 @@ function renderSummary() {
   const minutes = classes.reduce((sum, c) => sum + (toMin(c.end) - toMin(c.start)) * c.days.length, 0);
   $("ttSummary").innerHTML = classes.length
     ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
-      + (clashCount ? ` · <b style="color:#dc2626">⚠️ 시간 겹침 ${clashCount}개</b>` : "")
+      + (clashCount ? ` · <b style="color:#dc2626">⚠️ 겹치는 수업 ${clashCount}개</b>` : "")
     : "수업을 추가하면 총 학점이 계산돼요.";
 }
 
