@@ -8,12 +8,12 @@ const GRADES = [...Object.keys(POINTS), "P", "NP"];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-let data = load();
-let current = data.semesters[0].id;
-
 // 겹치지 않는 정수 ID (같은 밀리초에 여러 개 만들어도 안전)
 let seq = 0;
 const uid = () => Date.now() * 100 + (seq++ % 100);
+
+let data = load();
+let current = data.semesters[0].id;
 
 function blankRow() { return { id: uid(), name: "", credit: 3, grade: "A+", major: false }; }
 function blankSemester(name) { return { id: uid(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
