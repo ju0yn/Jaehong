@@ -200,6 +200,12 @@ function renderGoal() {
   else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
   else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
 }
-["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
+// 목표 평점·남은 학점도 저장해 두기
+if (data.goal) { $("grGoal").value = data.goal.goal || ""; $("grLeft").value = data.goal.left || ""; }
+["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", () => {
+  data.goal = { goal: $("grGoal").value, left: $("grLeft").value };
+  save();
+  renderGoal();
+}));
 
 renderAll();
