@@ -70,6 +70,7 @@
 
 @media (max-width: 860px) {
   .tt-layout { grid-template-columns: 1fr; }
+  .tt-layout > .card:last-child { order: -1; }   /* 좁은 화면에서는 시간표를 먼저 */
 }
 
 /* 폰: 한 화면에 월~금이 다 들어오게 칸을 좁혀요 */
