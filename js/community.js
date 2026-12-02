@@ -52,6 +52,9 @@ function renderBoards(current) {
       <h4>모아 보기</h4>
       <ul>
         <li><a href="#hot" class="${current === "hot" ? "on" : ""}">🔥 HOT 게시판<small>${db.posts.filter(isHot).length}</small></a></li>
+        <li><a href="#my/posts" class="${current === "my-posts" ? "on" : ""}">✍️ 내가 쓴 글<small>${myPosts().length}</small></a></li>
+        <li><a href="#my/comments" class="${current === "my-comments" ? "on" : ""}">💬 댓글 단 글<small>${myCommented().length}</small></a></li>
+        <li><a href="#my/scrap" class="${current === "my-scrap" ? "on" : ""}">⭐ 내 스크랩<small>${db.scrapped.length}</small></a></li>
       </ul>
     </div>`;
 }
@@ -95,6 +98,17 @@ function renderMixed(key, title, desc, list, empty) {
     <ul class="cm-list">${list.length ? list.map((p) => postItem(p, true)).join("") : `<li class="cm-empty">${empty}</li>`}</ul>`;
   renderBoards(key);
 }
+// 내 활동
+const myPosts = () => db.posts.filter((p) => p.mine);
+const myCommented = () => db.posts.filter((p) => p.comments.some((c) => c.mine && !c.deleted));
+function renderMy(what) {
+  const newest = (a, b) => b.at - a.at;
+  if (what === "comments") renderMixed("my-comments", "💬 댓글 단 글", "내가 댓글이나 답글을 단 글", myCommented().sort(newest), "아직 댓글을 단 글이 없어요.");
+  else if (what === "scrap") renderMixed("my-scrap", "⭐ 내 스크랩", "나중에 다시 보려고 모아 둔 글",
+    db.scrapped.map(postOf).filter(Boolean).sort(newest), "글 아래 ⭐ 스크랩을 누르면 여기 모여요.");
+  else renderMixed("my-posts", "✍️ 내가 쓴 글", "익명으로 쓴 글도 나에게만 보여요", myPosts().sort(newest), "아직 쓴 글이 없어요.");
+}
+
 function renderHot() {
   const list = db.posts.filter(isHot).sort((a, b) => b.at - a.at);
   renderMixed("hot", "🔥 HOT 게시판", `공감 ${HOT_LIKES}개 이상 받은 글이 모여요`, list, "아직 HOT 게시물이 없어요.");
@@ -277,6 +291,7 @@ function route() {
   if (kind === "p") renderPost(arg);
   else if (kind === "write") renderWrite(arg);
   else if (kind === "hot") renderHot();
+  else if (kind === "my") renderMy(arg);
   else renderBoard(arg || "free");
   window.scrollTo({ top: 0 });
 }
