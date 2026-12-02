@@ -3,7 +3,7 @@
 
 const GR_KEY = "ericaGrades";
 const POINTS = { "A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0, "C+": 2.5, "C0": 2.0, "D+": 1.5, "D0": 1.0, "F": 0 };
-const GRADES = [...Object.keys(POINTS), "P", "NP"];
+const GRADES = ["", ...Object.keys(POINTS), "P", "NP"];   // "" = 성적 미정 (계산에서 빠짐)
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,7 +15,7 @@ const uid = () => Date.now() * 100 + (seq++ % 100);
 let data = load();
 let current = data.semesters[0].id;
 
-function blankRow() { return { id: uid(), name: "", credit: 3, grade: "A+", major: false }; }
+function blankRow() { return { id: uid(), name: "", credit: 3, grade: "", major: false }; }
 function blankSemester(name) { return { id: uid(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
 
 function load() {
@@ -61,7 +61,7 @@ function renderRows() {
     <tr data-id="${r.id}">
       <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30"></td>
       <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}"></td>
-      <td class="c-grade"><select data-k="grade">${GRADES.map((g) => `<option${g === r.grade ? " selected" : ""}>${g}</option>`).join("")}</select></td>
+      <td class="c-grade"><select data-k="grade">${GRADES.map((g) => `<option value="${g}"${g === r.grade ? " selected" : ""}>${g || "미정"}</option>`).join("")}</select></td>
       <td class="c-major"><input data-k="major" type="checkbox"${r.major ? " checked" : ""} aria-label="전공 과목"></td>
       <td class="c-del"><button class="del" aria-label="과목 지우기">✕</button></td>
     </tr>`).join("");
@@ -100,7 +100,7 @@ function renderDist() {
   const count = {};
   data.semesters.flatMap((s) => s.rows).forEach((r) => {
     const cr = Number(r.credit) || 0;
-    if (!r.name.trim() || !cr || r.grade === "NP") return;
+    if (!r.name.trim() || !cr || !r.grade || r.grade === "NP") return;
     const k = r.grade[0];
     count[k] = (count[k] || 0) + cr;
   });
