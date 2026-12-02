@@ -167,6 +167,18 @@ function renderGoal() {
 renderAll();
 });
 
+// 학기 탭을 두 번 누르면 이름 바꾸기 (예: 계절학기)
+$("grTabs").addEventListener("dblclick", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.id === "grAddSem") return;
+  const s = data.semesters.find((x) => String(x.id) === b.dataset.id);
+  const name = prompt("학기 이름을 바꿔요", s.name);
+  if (!name || !name.trim()) return;
+  s.name = name.trim().slice(0, 20);
+  save();
+  renderAll();
+});
+
 $("grDelSem").addEventListener("click", () => {
   if (data.semesters.length === 1) { alert("학기가 하나뿐이라 지울 수 없어요."); return; }
   if (!confirm(`'${sem().name}' 성적을 모두 지울까요?`)) return;
