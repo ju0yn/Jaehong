@@ -27,6 +27,16 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 const $ = (id) => document.getElementById(id);
 
+// 배경색이 밝으면 글자를 진하게, 어두우면 흰색으로
+function textOn(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45 ? "#1d2733" : "#ffffff";
+}
+
 // 화면 아래에 잠깐 뜨는 안내
 let toastTimer;
 function toast(msg) {
@@ -246,7 +256,7 @@ function render() {
       const short = len < 1 || lanes > 1 ? " short" : "";   // 짧거나 칸을 나눈 수업은 과목명만
       html += `<button class="tt-block${short}${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
         title="${esc(c.name)} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}"
-        style="${side}top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
+        style="${side}top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color};color:${textOn(c.color)}">
         <b>${esc(c.name)}</b><span class="tt-room">${esc(c.room)}</span><small>${c.start}~${c.end}</small></button>`;
     });
     // 오늘 칸에 지금 시각을 빨간 선으로
@@ -351,7 +361,7 @@ function exportPng() {
       const w = bw - 6, h = ((toMin(c.end) - toMin(c.start)) / 60) * HOUR_H - 4;
       ctx.fillStyle = c.color; roundRect(ctx, x, y, w, h, 8); ctx.fill();
       ctx.save(); roundRect(ctx, x, y, w, h, 8); ctx.clip();
-      ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillStyle = textOn(c.color); ctx.textAlign = "left"; ctx.textBaseline = "top";
       ctx.font = `800 13px ${FONT}`;
       const nameLines = wrapText(ctx, c.name, w - 12, Math.max(1, Math.floor((h - 8) / 17)));
       nameLines.forEach((l, i) => ctx.fillText(l, x + 6, y + 6 + i * 17));
