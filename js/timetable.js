@@ -70,9 +70,56 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-// 요일 버튼과 색상 버튼 만들기
-$("ttDays").innerHTML = DAYS.map((d, i) =>
-  `<label><input type="checkbox" value="${i}"><span>${d}</span></label>`).join("");
+// ---------- 요일·시간 묶음 입력 줄 ----------
+const MAX_SLOTS = 6;
+function slotRow(s, i) {
+  return `
+    <div class="tt-slot">
+      <div class="tt-slot-head"><span>${i + 1}번째 시간</span>
+        <button type="button" class="tt-slot-del" aria-label="${i + 1}번째 시간 지우기">✕ 지우기</button></div>
+      <div class="tt-days">${DAYS.map((d, di) =>
+        `<label><input type="checkbox" value="${di}"${s.days.includes(di) ? " checked" : ""}><span>${d}</span></label>`).join("")}</div>
+      <div class="tt-time">
+        <input type="time" class="s-start" value="${s.start}" step="300" aria-label="${i + 1}번째 시작 시간">
+        <span>~</span>
+        <input type="time" class="s-end" value="${s.end}" step="300" aria-label="${i + 1}번째 끝 시간">
+      </div>
+      <input class="s-room" value="${esc(s.room || "")}" placeholder="강의실 (선택) 예: 제3공학관 301" maxlength="30" aria-label="${i + 1}번째 강의실">
+    </div>`;
+}
+function readSlots() {
+  return [...document.querySelectorAll("#ttSlots .tt-slot")].map((row) => ({
+    days: [...row.querySelectorAll(".tt-days input:checked")].map((i) => Number(i.value)).sort((a, b) => a - b),
+    start: row.querySelector(".s-start").value,
+    end: row.querySelector(".s-end").value,
+    room: row.querySelector(".s-room").value.trim(),
+  }));
+}
+function drawSlots(slots) {
+  $("ttSlots").innerHTML = slots.map(slotRow).join("");
+  // 한 줄뿐이면 지우기 버튼 숨김
+  document.querySelectorAll(".tt-slot-del").forEach((b) => (b.hidden = slots.length === 1));
+  $("ttAddSlot").disabled = slots.length >= MAX_SLOTS;
+}
+$("ttAddSlot").addEventListener("click", () => {
+  const slots = readSlots();
+  const last = slots[slots.length - 1];
+  // 새 줄은 요일만 비우고 시간은 앞 줄과 같게 (보통 수업 길이가 같아서)
+  slots.push({ days: [], start: last.start, end: last.end, room: last.room });
+  drawSlots(slots);
+  const rows = document.querySelectorAll("#ttSlots .tt-slot");
+  rows[rows.length - 1].querySelector(".tt-days input").focus();
+});
+$("ttSlots").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("tt-slot-del")) return;
+  const rows = [...document.querySelectorAll("#ttSlots .tt-slot")];
+  const i = rows.indexOf(e.target.closest(".tt-slot"));
+  const slots = readSlots();
+  slots.splice(i, 1);
+  drawSlots(slots);
+});
+
+// 색상 버튼 만들기
 $("ttColors").innerHTML = COLORS.map((c, i) =>
   `<button type="button" style="background:${c}" data-color="${c}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}"></button>`).join("")
   + `<label class="tt-custom" title="원하는 색 직접 고르기"><input type="color" id="ttCustom" aria-label="원하는 색 직접 고르기"><span>+</span></label>`;
@@ -100,12 +147,11 @@ function paintColorButtons() {
 }
 
 function readForm() {
-  const days = [...document.querySelectorAll("#ttDays input:checked")].map((i) => Number(i.value)).sort((a, b) => a - b);
   // 학점은 0~6, 0.5 단위로 맞춰요
   const credit = Math.min(6, Math.max(0, Math.round((Number($("ttCredit").value) || 0) * 2) / 2));
   return {
     name: $("ttName").value.trim(),
-    slots: [{ days, start: $("ttStart").value, end: $("ttEnd").value, room: $("ttRoom").value.trim() }],
+    slots: readSlots(),
     prof: $("ttProf").value.trim(),
     credit,
     color: pickedColor,
@@ -136,9 +182,8 @@ function resetForm() {
   $("ttCancel").hidden = true;
   $("ttDelete").hidden = true;
   $("ttName").value = "";
-  $("ttRoom").value = "";
   $("ttProf").value = "";
-  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = false));
+  drawSlots([{ days: [], start: "09:00", end: "10:30", room: "" }]);
   pickedColor = COLORS[classes.length % COLORS.length];
   paintColorButtons();
 }
@@ -207,13 +252,9 @@ function startEdit(id) {
   $("ttCancel").hidden = false;
   $("ttDelete").hidden = false;
   $("ttName").value = c.name;
-  const s = c.slots[0];
-  $("ttStart").value = s.start;
-  $("ttEnd").value = s.end;
-  $("ttRoom").value = s.room;
+  drawSlots(c.slots);
   $("ttProf").value = c.prof;
   $("ttCredit").value = c.credit;
-  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = s.days.includes(Number(i.value))));
   pickedColor = c.color;
   paintColorButtons();
   $("ttMsg").textContent = "";
