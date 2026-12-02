@@ -300,6 +300,34 @@ function renderWrite(boardId) {
   $("wTitle").focus();
 }
 
+// ---------- 오른쪽: 내 정보, HOT, 최신 글 ----------
+function renderSide() {
+  const mini = (p) => `<li><a href="#p/${p.id}"><span class="t">${esc(p.title)}</span>
+    <small>${boardOf(p.board).name} · <span class="like">♥ ${likesOf(p)}</span> · 💬 ${p.comments.length}</small></a></li>`;
+  const hot = db.posts.filter(isHot).sort((a, b) => likesOf(b) - likesOf(a)).slice(0, 4);
+  const recent = [...db.posts].sort((a, b) => b.at - a.at).slice(0, 5);
+  $("cmSide").innerHTML = `
+    <div class="card">
+      <div class="cm-me"><div class="cm-avatar">🦁</div>
+        <div><b>${db.nick ? esc(db.nick) : "닉네임 없음"}</b><small>익명 글은 닉네임이 보이지 않아요</small></div></div>
+      <button class="chip" id="cmNick" style="margin-top:10px;width:100%">${db.nick ? "닉네임 바꾸기" : "닉네임 정하기"}</button>
+      <div class="cm-me-links">
+        <a href="#my/posts">✍️ 내 글</a><a href="#my/comments">💬 댓글</a><a href="#my/scrap">⭐ 스크랩</a>
+      </div>
+    </div>
+    <div class="card"><h4>🔥 HOT 게시물 <a href="#hot">더 보기</a></h4>
+      <ul class="cm-mini">${hot.length ? hot.map(mini).join("") : `<li><small>아직 없어요</small></li>`}</ul></div>
+    <div class="card"><h4>🕒 최신 글</h4><ul class="cm-mini">${recent.map(mini).join("")}</ul></div>`;
+  $("cmNick").onclick = () => {
+    const n = (prompt("닉네임 (최대 10자)", db.nick) || "").trim().slice(0, 10);
+    if (!n) return;
+    db.nick = n;
+    saveCommunity(db);
+    toast("닉네임을 바꿨어요");
+    renderSide();
+  };
+}
+
 // ---------- 주소에 따라 화면 고르기 ----------
 function route() {
   const [kind, arg] = location.hash.slice(1).split("/");
@@ -309,6 +337,7 @@ function route() {
   else if (kind === "my") renderMy(arg);
   else if (kind === "search") renderSearch(decodeURIComponent(arg || ""));
   else renderBoard(arg || "free");
+  renderSide();
   window.scrollTo({ top: 0 });
 }
 window.addEventListener("hashchange", route);
