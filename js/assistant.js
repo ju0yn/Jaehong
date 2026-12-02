@@ -831,7 +831,8 @@ ${ericaKB || "(불러오지 못함)"}
       const state = await ensureConversation(ownerUid, stored, requestHuman);
       await answer(ownerUid, q, { files, state });
     } catch (error) {
-      console.error("ERICA assistant send", error);
+      // '너무 빨리 보냄'처럼 사용자에게 안내만 하면 되는 건 오류로 남기지 않아요
+      (/너무 빠르게|먼저 선택/.test(String(error && error.message)) ? console.warn : console.error)("ERICA assistant send", error);
       if (files.length && !pending.length) { pending = files; renderAttach(); }   // 실패하면 첨부는 다시 돌려놔요
       live = null;
       rerender();
