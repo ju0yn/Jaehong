@@ -2,7 +2,7 @@
 
 한양대학교 ERICA 캠퍼스를 소개하고, 학생 생활에 도움이 되는 기능을 모은 웹사이트입니다.
 
-🔗 **사이트 바로가기:** https://shkang141414-code.github.io/nojaehong/
+🔗 **사이트 바로가기:** https://ju0yn.github.io/Test-Jaehong/
 
 ## 주요 기능
 
@@ -16,7 +16,7 @@
 ## 폴더 구조
 
 ```
-nojaehong/
+Test-Jaehong/
 ├── index.html        # 메인 페이지
 ├── study.html        # 공부 타이머
 ├── food.html         # 맛집 지도
