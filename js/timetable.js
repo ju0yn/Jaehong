@@ -270,6 +270,111 @@ function renderSummary() {
     : "수업을 추가하면 총 학점이 계산돼요.";
 }
 
+// ---------- 이미지(PNG)로 저장: 화면과 상관없이 캔버스에 새로 그려요 ----------
+const FONT = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+// 글자를 칸 너비에 맞게 여러 줄로 자르기 (한글은 글자 단위)
+function wrapText(ctx, text, maxW, maxLines) {
+  const lines = [];
+  let line = "";
+  for (const ch of text) {
+    if (ctx.measureText(line + ch).width > maxW && line) {
+      lines.push(line);
+      line = ch.trim() ? ch : "";
+      if (lines.length === maxLines) break;
+    } else line += ch;
+  }
+  if (lines.length < maxLines && line) lines.push(line);
+  if (lines.length === maxLines && lines.join("").length < text.length) {
+    lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + "…";
+  }
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+  else ctx.rect(x, y, w, h);
+}
+
+function exportPng() {
+  if (!classes.length) { toast("먼저 수업을 넣어 주세요"); return; }
+  const [sh, eh] = hourRange();
+  const days = DAYS.slice(0, $("ttSat").checked || classes.some((c) => c.days.includes(5)) ? 6 : 5);
+  const W = 900, PAD = 24, TIME_W = 36, TITLE_H = 70, HEAD_H = 36, HOUR_H = 64;
+  const colW = (W - PAD * 2 - TIME_W) / days.length;
+  const H = TITLE_H + HEAD_H + (eh - sh) * HOUR_H + PAD + 24;
+  const S = 2;   // 선명하게 2배로 그리기
+  const cv = document.createElement("canvas");
+  cv.width = W * S; cv.height = H * S;
+  const ctx = cv.getContext("2d");
+  ctx.scale(S, S);
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+  // 제목과 요약
+  const credits = classes.reduce((s, c) => s + c.credit, 0);
+  ctx.fillStyle = "#1d2733"; ctx.font = `800 24px ${FONT}`; ctx.textBaseline = "top";
+  ctx.fillText("내 시간표", PAD, PAD);
+  ctx.fillStyle = "#64748b"; ctx.font = `500 14px ${FONT}`;
+  ctx.fillText(`수업 ${classes.length}개 · 총 ${credits}학점`, PAD, PAD + 34);
+
+  const top = TITLE_H + HEAD_H, left = PAD + TIME_W;
+  // 요일 머리
+  ctx.font = `800 14px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  days.forEach((d, i) => { ctx.fillStyle = "#1d2733"; ctx.fillText(d, left + colW * i + colW / 2, TITLE_H + HEAD_H / 2); });
+  // 가로줄(시간)과 세로줄(요일)
+  ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+  ctx.font = `500 11px ${FONT}`; ctx.textAlign = "right"; ctx.textBaseline = "top";
+  for (let h = sh; h <= eh; h++) {
+    const y = top + (h - sh) * HOUR_H + 0.5;
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+    if (h < eh) { ctx.fillStyle = "#94a3b8"; ctx.fillText(String(h), left - 6, y + 2); }
+  }
+  for (let i = 0; i <= days.length; i++) {
+    const x = left + colW * i + 0.5;
+    ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + (eh - sh) * HOUR_H); ctx.stroke();
+  }
+  // 수업 칸
+  days.forEach((_, di) => {
+    const list = classes.filter((c) => c.days.includes(di));
+    const pos = layoutDay(list);
+    list.forEach((c) => {
+      const { lane, lanes } = pos.get(c.id);
+      const bw = colW / lanes;
+      const x = left + colW * di + bw * lane + 3;
+      const y = top + ((toMin(c.start) - sh * 60) / 60) * HOUR_H + 2;
+      const w = bw - 6, h = ((toMin(c.end) - toMin(c.start)) / 60) * HOUR_H - 4;
+      ctx.fillStyle = c.color; roundRect(ctx, x, y, w, h, 8); ctx.fill();
+      ctx.save(); roundRect(ctx, x, y, w, h, 8); ctx.clip();
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.font = `800 13px ${FONT}`;
+      const nameLines = wrapText(ctx, c.name, w - 12, Math.max(1, Math.floor((h - 8) / 17)));
+      nameLines.forEach((l, i) => ctx.fillText(l, x + 6, y + 6 + i * 17));
+      let ty = y + 8 + nameLines.length * 17;
+      ctx.font = `500 11px ${FONT}`;
+      [c.room, `${c.start}~${c.end}`].filter(Boolean).forEach((t) => {
+        if (ty + 13 > y + h) return;
+        ctx.fillText(wrapText(ctx, t, w - 12, 1)[0], x + 6, ty);
+        ty += 15;
+      });
+      ctx.restore();
+    });
+  });
+  // 아래 출처
+  ctx.fillStyle = "#94a3b8"; ctx.font = `500 11px ${FONT}`; ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+  ctx.fillText("ERICA LIFE", W - PAD, H - 10);
+
+  cv.toBlob((blob) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ERICA_시간표.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("🖼 시간표 이미지를 저장했어요");
+  });
+}
+$("ttPng").addEventListener("click", exportPng);
+
 // 아래쪽 수업 목록 (요일·시간 순)
 function renderList() {
   const list = $("ttList");

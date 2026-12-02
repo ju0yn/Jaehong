@@ -25,6 +25,7 @@
 
 .tt-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tt-summary { font-size: .92rem; color: var(--muted); }
+.tt-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tt-summary b { color: var(--blue); }
 
 .tt-grid { --hour: 52px; --colmin: 90px; --timecol: 44px; display: grid; position: relative; overflow-x: auto; }
