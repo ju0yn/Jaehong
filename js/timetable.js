@@ -21,8 +21,24 @@ let classes = load();
 let pickedColor = COLORS[0];
 let editingId = null;   // 고치는 중인 수업 (없으면 null)
 
+// 수업 하나 = { id, name, prof, credit, color, slots: [{ days, start, end, room }] }
+// slots(시간 묶음)가 여러 개면 "월 9시 + 수 13시"처럼 요일마다 시간이 다른 수업도 한 번에 표현돼요.
+// 예전 형식({ days, start, end, room })으로 저장된 수업은 자동으로 바꿔요.
+function normalize(c) {
+  if (Array.isArray(c.slots)) return c;
+  const { days = [], start, end, room = "", ...rest } = c;
+  return { ...rest, slots: [{ days, start, end, room }] };
+}
 function load() {
-  try { return JSON.parse(localStorage.getItem(TT_KEY)) || []; } catch (e) { return []; }
+  try { return (JSON.parse(localStorage.getItem(TT_KEY)) || []).map(normalize); } catch (e) { return []; }
+}
+
+// 수업을 요일별 칸 단위로 펼치기: [{ c, day, start, end, room, key }]
+function sessions(list = classes) {
+  const out = [];
+  list.forEach((c) => c.slots.forEach((s, si) => s.days.forEach((day) =>
+    out.push({ c, day, start: s.start, end: s.end, room: s.room, key: `${c.id}-${si}-${day}` }))));
+  return out;
 }
 function save() {
   try { localStorage.setItem(TT_KEY, JSON.stringify(classes)); } catch (e) { /* 저장 공간이 없으면 무시 */ }
@@ -89,10 +105,7 @@ function readForm() {
   const credit = Math.min(6, Math.max(0, Math.round((Number($("ttCredit").value) || 0) * 2) / 2));
   return {
     name: $("ttName").value.trim(),
-    days,
-    start: $("ttStart").value,
-    end: $("ttEnd").value,
-    room: $("ttRoom").value.trim(),
+    slots: [{ days, start: $("ttStart").value, end: $("ttEnd").value, room: $("ttRoom").value.trim() }],
     prof: $("ttProf").value.trim(),
     credit,
     color: pickedColor,
@@ -101,10 +114,18 @@ function readForm() {
 
 function check(c) {
   if (!c.name) return "과목명을 입력해 주세요.";
-  if (!c.days.length) return "요일을 하나 이상 골라 주세요.";
-  if (!c.start || !c.end) return "시간을 입력해 주세요.";
-  if (toMin(c.end) <= toMin(c.start)) return "끝 시간이 시작 시간보다 늦어야 해요.";
-  if (toMin(c.start) < MIN_HOUR * 60 || toMin(c.end) > MAX_HOUR * 60) return `${MIN_HOUR}시~${MAX_HOUR}시 사이 수업만 넣을 수 있어요.`;
+  for (const [i, s] of c.slots.entries()) {
+    const n = c.slots.length > 1 ? `${i + 1}번째 시간: ` : "";
+    if (!s.days.length) return n + "요일을 하나 이상 골라 주세요.";
+    if (!s.start || !s.end) return n + "시간을 입력해 주세요.";
+    if (toMin(s.end) <= toMin(s.start)) return n + "끝 시간이 시작 시간보다 늦어야 해요.";
+    if (toMin(s.start) < MIN_HOUR * 60 || toMin(s.end) > MAX_HOUR * 60) return n + `${MIN_HOUR}시~${MAX_HOUR}시 사이 수업만 넣을 수 있어요.`;
+  }
+  // 같은 수업 안에서 시간 묶음끼리 겹치면 안 돼요
+  const own = sessions([{ ...c, id: 0 }]);
+  for (let i = 0; i < own.length; i++) for (let j = i + 1; j < own.length; j++) {
+    if (sameTime(own[i], own[j])) return `${DAYS[own[i].day]}요일 시간이 같은 수업 안에서 서로 겹쳐요.`;
+  }
   return "";
 }
 
@@ -138,7 +159,8 @@ function saveForm() {
   // 저장은 하되, 겹치는 수업이 있으면 이름을 알려줘요
   const id = wasEditing ? editingId : classes[classes.length - 1].id;
   const mine = classes.find((x) => x.id === id);
-  const others = classes.filter((x) => x.id !== id && overlaps(mine, x)).map((x) => `'${x.name}'`);
+  const mySess = sessions([mine]);
+  const others = [...new Set(sessions().filter((s) => s.c.id !== id && mySess.some((m) => sameTime(m, s))).map((s) => `'${s.c.name}'`))];
   toast(wasEditing ? `✏️ '${c.name}' 수정했어요` : `✅ '${c.name}' 추가했어요`);
   save();
   resetForm();
@@ -185,12 +207,13 @@ function startEdit(id) {
   $("ttCancel").hidden = false;
   $("ttDelete").hidden = false;
   $("ttName").value = c.name;
-  $("ttStart").value = c.start;
-  $("ttEnd").value = c.end;
-  $("ttRoom").value = c.room;
+  const s = c.slots[0];
+  $("ttStart").value = s.start;
+  $("ttEnd").value = s.end;
+  $("ttRoom").value = s.room;
   $("ttProf").value = c.prof;
   $("ttCredit").value = c.credit;
-  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = c.days.includes(Number(i.value))));
+  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = s.days.includes(Number(i.value))));
   pickedColor = c.color;
   paintColorButtons();
   $("ttMsg").textContent = "";
@@ -202,25 +225,26 @@ $("ttGrid").addEventListener("click", (e) => {
   if (b) startEdit(Number(b.dataset.id));
 });
 
-// 같은 요일에 시간이 겹치는 수업 찾기
-function overlaps(a, b) {
-  const sameDay = a.days.some((d) => b.days.includes(d));
-  return sameDay && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+// 같은 요일, 시간이 겹치는 두 칸인지
+function sameTime(a, b) {
+  return a.day === b.day && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
 }
-function clashIds() {
-  const ids = new Set();
-  classes.forEach((a, i) => classes.slice(i + 1).forEach((b) => {
-    if (overlaps(a, b)) { ids.add(a.id); ids.add(b.id); }
+// 다른 수업과 겹치는 칸(key)과 수업(id) 모으기
+function clashInfo() {
+  const keys = new Set(), ids = new Set();
+  const all = sessions();
+  all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+    if (a.c.id !== b.c.id && sameTime(a, b)) { keys.add(a.key); keys.add(b.key); ids.add(a.c.id); ids.add(b.c.id); }
   }));
-  return ids;
+  return { keys, ids };
 }
 
 // 보여줄 시간 범위: 기본 9~18시, 수업이 더 이르거나 늦으면 그만큼 늘려요
 function hourRange() {
   let start = BASE_START, end = BASE_END;
-  classes.forEach((c) => {
-    start = Math.min(start, Math.floor(toMin(c.start) / 60));
-    end = Math.max(end, Math.ceil(toMin(c.end) / 60));
+  sessions().forEach((s) => {
+    start = Math.min(start, Math.floor(toMin(s.start) / 60));
+    end = Math.max(end, Math.ceil(toMin(s.end) / 60));
   });
   return [start, end];
 }
@@ -230,13 +254,13 @@ function layoutDay(list) {
   const sorted = [...list].sort((a, b) => toMin(a.start) - toMin(b.start) || toMin(b.end) - toMin(a.end));
   const pos = new Map();
   let group = [], laneEnds = [], groupEnd = -1;
-  const close = () => group.forEach((c) => (pos.get(c.id).lanes = laneEnds.length));
+  const close = () => group.forEach((c) => (pos.get(c.key).lanes = laneEnds.length));
   sorted.forEach((c) => {
     const s = toMin(c.start), e = toMin(c.end);
     if (s >= groupEnd) { close(); group = []; laneEnds = []; }   // 앞 묶음과 안 겹치면 새 묶음
     let lane = laneEnds.findIndex((end) => end <= s);
     if (lane === -1) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
-    pos.set(c.id, { lane, lanes: 1 });
+    pos.set(c.key, { lane, lanes: 1 });
     group.push(c);
     groupEnd = Math.max(groupEnd, e);
   });
@@ -247,11 +271,12 @@ function layoutDay(list) {
 function render() {
   const [START_HOUR, END_HOUR] = hourRange();
   // 토요일 수업이 있거나 '토요일도 보기'를 켜면 6일 표시
-  const hasSat = classes.some((c) => c.days.includes(5));
+  const all = sessions();
+  const hasSat = all.some((s) => s.day === 5);
   const showDays = DAYS.slice(0, $("ttSat").checked || hasSat ? 6 : 5);
   const hours = END_HOUR - START_HOUR;
   const grid = $("ttGrid");
-  const clashes = clashIds();
+  const clashes = clashInfo().keys;
   const now = new Date();
   const todayIdx = (now.getDay() + 6) % 7;            // 월=0 … 일=6
   const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -263,19 +288,20 @@ function render() {
 
   showDays.forEach((_, di) => {
     html += `<div class="tt-col${di === todayIdx ? " today" : ""}" style="height:calc(var(--hour) * ${hours})">`;
-    const today = classes.filter((c) => c.days.includes(di));
+    const today = all.filter((s) => s.day === di);
     const pos = layoutDay(today);
-    today.forEach((c) => {
-      const { lane, lanes } = pos.get(c.id);
+    today.forEach((s) => {
+      const { c } = s;
+      const { lane, lanes } = pos.get(s.key);
       const side = lanes > 1 ? `left:calc(${(lane / lanes) * 100}% + 2px);right:auto;width:calc(${100 / lanes}% - 4px);` : "";
-      const top = (toMin(c.start) - START_HOUR * 60) / 60;
-      const len = (toMin(c.end) - toMin(c.start)) / 60;
-      const isNow = di === todayIdx && nowMin >= toMin(c.start) && nowMin < toMin(c.end);
+      const top = (toMin(s.start) - START_HOUR * 60) / 60;
+      const len = (toMin(s.end) - toMin(s.start)) / 60;
+      const isNow = di === todayIdx && nowMin >= toMin(s.start) && nowMin < toMin(s.end);
       const short = len < 1 || lanes > 1 ? " short" : "";   // 짧거나 칸을 나눈 수업은 과목명만
-      html += `<button class="tt-block${short}${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
-        title="${esc(c.name)} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}"
+      html += `<button class="tt-block${short}${clashes.has(s.key) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
+        title="${esc(c.name)} ${s.start}~${s.end}${s.room ? " · " + esc(s.room) : ""}${c.prof ? " · " + esc(c.prof) : ""}"
         style="${side}top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color};color:${textOn(c.color)}">
-        <b>${esc(c.name)}</b><span class="tt-room">${esc(c.room)}</span><small>${c.start}~${c.end}</small></button>`;
+        <b>${esc(c.name)}</b><span class="tt-room">${esc(s.room)}</span><small>${s.start}~${s.end}</small></button>`;
     });
     // 오늘 칸에 지금 시각을 빨간 선으로
     if (di === todayIdx && nowMin >= START_HOUR * 60 && nowMin <= END_HOUR * 60) {
@@ -294,8 +320,8 @@ function render() {
 // 총 학점과 일주일 수업 시간
 function renderSummary() {
   const credits = classes.reduce((sum, c) => sum + c.credit, 0);
-  const clashCount = clashIds().size;
-  const minutes = classes.reduce((sum, c) => sum + (toMin(c.end) - toMin(c.start)) * c.days.length, 0);
+  const clashCount = clashInfo().ids.size;
+  const minutes = sessions().reduce((sum, s) => sum + toMin(s.end) - toMin(s.start), 0);
   $("ttSummary").innerHTML = classes.length
     ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
       + (clashCount ? ` · <b style="color:#dc2626">⚠️ 겹치는 수업 ${clashCount}개</b>` : "")
@@ -333,7 +359,8 @@ function roundRect(ctx, x, y, w, h, r) {
 function exportPng() {
   if (!classes.length) { toast("먼저 수업을 넣어 주세요"); return; }
   const [sh, eh] = hourRange();
-  const days = DAYS.slice(0, $("ttSat").checked || classes.some((c) => c.days.includes(5)) ? 6 : 5);
+  const all = sessions();
+  const days = DAYS.slice(0, $("ttSat").checked || all.some((s) => s.day === 5) ? 6 : 5);
   const W = 900, PAD = 24, TIME_W = 36, TITLE_H = 70, HEAD_H = 36, HOUR_H = 64;
   const colW = (W - PAD * 2 - TIME_W) / days.length;
   const H = TITLE_H + HEAD_H + (eh - sh) * HOUR_H + PAD + 24;
@@ -369,14 +396,15 @@ function exportPng() {
   }
   // 수업 칸
   days.forEach((_, di) => {
-    const list = classes.filter((c) => c.days.includes(di));
+    const list = all.filter((s) => s.day === di);
     const pos = layoutDay(list);
-    list.forEach((c) => {
-      const { lane, lanes } = pos.get(c.id);
+    list.forEach((s) => {
+      const { c } = s;
+      const { lane, lanes } = pos.get(s.key);
       const bw = colW / lanes;
       const x = left + colW * di + bw * lane + 3;
-      const y = top + ((toMin(c.start) - sh * 60) / 60) * HOUR_H + 2;
-      const w = bw - 6, h = ((toMin(c.end) - toMin(c.start)) / 60) * HOUR_H - 4;
+      const y = top + ((toMin(s.start) - sh * 60) / 60) * HOUR_H + 2;
+      const w = bw - 6, h = ((toMin(s.end) - toMin(s.start)) / 60) * HOUR_H - 4;
       ctx.fillStyle = c.color; roundRect(ctx, x, y, w, h, 8); ctx.fill();
       ctx.save(); roundRect(ctx, x, y, w, h, 8); ctx.clip();
       ctx.fillStyle = textOn(c.color); ctx.textAlign = "left"; ctx.textBaseline = "top";
@@ -385,7 +413,7 @@ function exportPng() {
       nameLines.forEach((l, i) => ctx.fillText(l, x + 6, y + 6 + i * 17));
       let ty = y + 8 + nameLines.length * 17;
       ctx.font = `500 11px ${FONT}`;
-      [c.room, `${c.start}~${c.end}`].filter(Boolean).forEach((t) => {
+      [s.room, `${s.start}~${s.end}`].filter(Boolean).forEach((t) => {
         if (ty + 13 > y + h) return;
         ctx.fillText(wrapText(ctx, t, w - 12, 1)[0], x + 6, ty);
         ty += 15;
@@ -415,11 +443,14 @@ function renderList() {
     list.innerHTML = `<li class="empty">아직 수업이 없어요. 왼쪽에서 추가해 보세요.</li>`;
     return;
   }
-  const sorted = [...classes].sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || toMin(a.start) - toMin(b.start));
+  // 첫 수업 칸(요일·시간)이 빠른 순서
+  const firstOf = (c) => Math.min(...sessions([c]).map((s) => s.day * 1440 + toMin(s.start)));
+  const sorted = [...classes].sort((a, b) => firstOf(a) - firstOf(b));
+  const slotText = (s) => `${s.days.map((d) => DAYS[d]).join("")} ${s.start}~${s.end}${s.room ? ` (${esc(s.room)})` : ""}`;
   list.innerHTML = sorted.map((c) => `
     <li data-id="${c.id}" tabindex="0" title="눌러서 고치기">
       <span><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>
-        <small style="color:var(--muted)">· ${c.days.map((d) => DAYS[d]).join("")} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
+        <small style="color:var(--muted)">· ${c.slots.map(slotText).join(" / ")}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
       <span>${c.credit}학점</span>
     </li>`).join("");
 }
@@ -454,18 +485,21 @@ $("ttImport").addEventListener("change", (e) => {
       const list = JSON.parse(reader.result);
       if (!Array.isArray(list)) throw new Error();
       // 형식이 맞는 수업만 골라 기본값을 채워요
-      const clean = list.filter((c) => c && c.name && Array.isArray(c.days) && TIME_RE.test(c.start) && TIME_RE.test(c.end))
+      const clean = list.filter((c) => c && c.name).map(normalize)
         .map((c, i) => ({
           id: Date.now() + i,
           name: String(c.name).slice(0, 30),
-          days: [...new Set(c.days.map(Number).filter((d) => d >= 0 && d <= 5))].sort((a, b) => a - b),
-          start: c.start, end: c.end,
-          room: String(c.room || "").slice(0, 30),
+          slots: (Array.isArray(c.slots) ? c.slots : []).filter((s) => s && Array.isArray(s.days) && TIME_RE.test(s.start) && TIME_RE.test(s.end))
+            .map((s) => ({
+              days: [...new Set(s.days.map(Number).filter((d) => d >= 0 && d <= 5))].sort((a, b) => a - b),
+              start: s.start, end: s.end,
+              room: String(s.room || "").slice(0, 30),
+            })),
           prof: String(c.prof || "").slice(0, 20),
           credit: Math.min(6, Math.max(0, Number(c.credit) || 0)),
           color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color.toLowerCase() : COLORS[i % COLORS.length],
         }))
-        .filter((c) => c.days.length && !check(c));
+        .filter((c) => c.slots.length && !check(c));
       if (!clean.length) throw new Error();
       if (!confirm(`백업에서 수업 ${clean.length}개를 불러와 지금 시간표를 바꿀까요?`)) return;
       classes = clean;
