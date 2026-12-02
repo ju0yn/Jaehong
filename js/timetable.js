@@ -204,7 +204,7 @@ function render() {
   const now = new Date();
   const todayIdx = (now.getDay() + 6) % 7;            // 월=0 … 일=6
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  grid.style.gridTemplateColumns = `44px repeat(${showDays.length}, minmax(90px, 1fr))`;
+  grid.style.gridTemplateColumns = `var(--timecol) repeat(${showDays.length}, minmax(var(--colmin), 1fr))`;
 
   let html = `<div></div>` + showDays.map((d, i) => `<div class="tt-head${i === todayIdx ? " today" : ""}">${d}</div>`).join("");
   html += `<div class="tt-times">` +

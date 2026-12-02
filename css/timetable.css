@@ -25,7 +25,7 @@
 .tt-summary { font-size: .92rem; color: var(--muted); }
 .tt-summary b { color: var(--blue); }
 
-.tt-grid { --hour: 52px; display: grid; position: relative; overflow-x: auto; }
+.tt-grid { --hour: 52px; --colmin: 90px; --timecol: 44px; display: grid; position: relative; overflow-x: auto; }
 .tt-head { text-align: center; font-weight: 800; font-size: .9rem; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
 .tt-head.today { color: #fff; background: var(--blue); border-radius: 8px 8px 0 0; }
 .tt-times { position: relative; }
@@ -61,4 +61,14 @@
 
 @media (max-width: 860px) {
   .tt-layout { grid-template-columns: 1fr; }
+}
+
+/* 폰: 한 화면에 월~금이 다 들어오게 칸을 좁혀요 */
+@media (max-width: 640px) {
+  .tt-layout > .card { padding: 16px 10px; }
+  .tt-grid { --hour: 46px; --colmin: 48px; --timecol: 26px; }
+  .tt-times div { font-size: .65rem; padding-right: 3px; }
+  .tt-block { left: 1px; right: 1px; padding: 3px 3px; font-size: .66rem; border-radius: 6px; }
+  .tt-block b { font-size: .7rem; }
+  .tt-block small { display: none; }
 }
