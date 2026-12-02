@@ -181,6 +181,35 @@ $("grTabs").addEventListener("click", (e) => {
   renderAll();
 });
 
+// 시간표에 넣은 수업을 이번 학기 과목으로 가져오기 (이미 있는 과목은 건너뜀)
+let noteTimer;
+function note(msg) {
+  $("grNote").textContent = msg;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => ($("grNote").textContent = ""), 4000);
+}
+$("grFromTT").addEventListener("click", () => {
+  let tt = [];
+  try { tt = JSON.parse(localStorage.getItem("ericaTimetable")) || []; } catch (e) { /* 없으면 빈 목록 */ }
+  if (!tt.length) { note("시간표에 수업이 없어요. 먼저 시간표 메뉴에서 수업을 넣어 주세요."); return; }
+  const rows = sem().rows;
+  const have = new Set(rows.map((r) => r.name.trim()).filter(Boolean));
+  let added = 0;
+  tt.forEach((c) => {
+    if (have.has(c.name)) return;
+    const empty = rows.find((r) => !r.name.trim());   // 빈 줄이 있으면 거기부터 채워요
+    const target = empty || blankRow();
+    if (!empty) rows.push(target);
+    target.name = c.name;
+    target.credit = c.credit;
+    have.add(c.name);
+    added++;
+  });
+  save();
+  renderAll();
+  note(added ? `시간표에서 ${added}과목을 가져왔어요. 성적만 골라 주세요!` : "시간표 과목이 이미 모두 들어 있어요.");
+});
+
 // 학기 이름 바꾸기 (예: 여름 계절학기)
 $("grRenameSem").addEventListener("click", () => {
   const name = prompt("학기 이름을 바꿔요", sem().name);
