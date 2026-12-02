@@ -38,7 +38,10 @@
   const input = form.querySelector("textarea");
   const send = form.querySelector("button");
   const adminArea = $(".ai-admin");
-  let auth, db, fs, authSdk, aiModel, plainModel;
+  let auth, db, fs, authSdk, aiModel, makeModels;
+  // 앞 모델이 붐비거나(500/503) 한도를 넘으면 다음 모델로 넘어감
+  const MODEL_CHAIN = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+  const modelCache = {};
   let user = null, isAdmin = false, selectedOwner = null;
   let conversationOwner = null, stopMessages = null, stopQueue = null;
   let sending = false, humanMode = false;
@@ -176,15 +179,29 @@
     const docs = snap.docs.reverse();
     if (docs.length) docs.pop(); // 방금 저장한 현재 질문은 sendMessage로 전달
     const history = normalizeHistory(docs);
-    let result, searched = true;
-    try {
-      result = await aiModel.startChat({ history }).sendMessage(question);
-    } catch (error) {
-      // 검색 도구의 무료 한도를 넘었거나 검색을 쓸 수 없으면 검색 없이 한 번 더 시도
-      if (!plainModel || !isQuotaOrToolError(error)) throw error;
-      console.warn("ERICA assistant: Google 검색 없이 다시 시도합니다.", error);
-      searched = false;
-      result = await plainModel.startChat({ history }).sendMessage(question);
+    let result = null, searched = true, lastError = null;
+    for (const name of MODEL_CHAIN) {
+      const models = modelCache[name] || (modelCache[name] = makeModels(name));
+      try {
+        result = await models.grounded.startChat({ history }).sendMessage(question);
+        searched = true;
+        break;
+      } catch (error) {
+        lastError = error;
+        if (isQuotaOrToolError(error)) {
+          // 검색 도구 한도 초과 등: 같은 모델로 검색 없이 한 번 더
+          try {
+            result = await models.plain.startChat({ history }).sendMessage(question);
+            searched = false;
+            break;
+          } catch (plainError) { lastError = plainError; }
+        }
+        if (!isRetryableError(lastError)) throw lastError;
+        console.warn("ERICA assistant: " + name + " 응답 실패, 다음 모델로 시도합니다.", lastError);
+      }
+    }
+    if (!result) {
+      throw new Error("지금 AI 사용자가 많아 답변하지 못했어요. 잠시 후 다시 질문해 주세요.");
     }
     const meta = (result.response.candidates && result.response.candidates[0]
       && result.response.candidates[0].groundingMetadata) || null;
@@ -193,6 +210,10 @@
   function isQuotaOrToolError(error) {
     const text = String((error && (error.message || error.code)) || error);
     return /429|quota|RESOURCE_EXHAUSTED|google_search|googleSearch|tool/i.test(text);
+  }
+  function isRetryableError(error) {
+    const text = String((error && (error.message || error.code)) || error);
+    return /\b(429|500|503|504)\b|high demand|overloaded|UNAVAILABLE|RESOURCE_EXHAUSTED|quota|not found|404/i.test(text);
   }
   function tidyAnswer(raw) {
     return String(raw || "")
@@ -283,7 +304,10 @@
         : "검색 한도로 검색 없이 답했어요 · 최신 정보는 학교 공지를 확인해 주세요.");
     } catch (error) {
       console.error("ERICA assistant send", error);
-      setStatus(error.message || "전송하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      const message = String((error && error.message) || "");
+      setStatus(/^AI:|firebase|fetch|googleapis/i.test(message)
+        ? "AI 답변을 받지 못했어요. 잠시 후 다시 질문해 주세요."
+        : (message || "전송하지 못했어요. 잠시 후 다시 시도해 주세요."));
     } finally {
       sending = false;
       send.disabled = false;
@@ -457,14 +481,19 @@
 
     {
       const ai = aiModule.getAI(app, { backend: new aiModule.GoogleAIBackend() });
-      const modelOptions = {
-        model: "gemini-3.6-flash",
-        systemInstruction: getSystemPrompt(),
-        // Google 검색 그라운딩은 temperature 1.0을 권장. 출력은 Firestore 한도(2000자) 안에서 잘라 저장
-        generationConfig: { temperature: 1.0, maxOutputTokens: 1500 }
+      makeModels = (name) => {
+        const modelOptions = {
+          model: name,
+          systemInstruction: getSystemPrompt(),
+          // Google 검색 그라운딩은 temperature 1.0을 권장. 출력은 Firestore 한도(2000자) 안에서 잘라 저장
+          generationConfig: { temperature: 1.0, maxOutputTokens: 1500 }
+        };
+        return {
+          grounded: aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] }),
+          plain: aiModule.getGenerativeModel(ai, modelOptions)
+        };
       };
-      aiModel = aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] });
-      plainModel = aiModule.getGenerativeModel(ai, modelOptions);
+      aiModel = true;
     }
 
     authSdk.onAuthStateChanged(auth, async (current) => {
