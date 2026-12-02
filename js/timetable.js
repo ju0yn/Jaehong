@@ -42,7 +42,9 @@ function paintColorButtons() {
 }
 
 function readForm() {
-  const days = [...document.querySelectorAll("#ttDays input:checked")].map((i) => Number(i.value));
+  const days = [...document.querySelectorAll("#ttDays input:checked")].map((i) => Number(i.value)).sort((a, b) => a - b);
+  // 학점은 0~6, 0.5 단위로 맞춰요
+  const credit = Math.min(6, Math.max(0, Math.round((Number($("ttCredit").value) || 0) * 2) / 2));
   return {
     name: $("ttName").value.trim(),
     days,
@@ -50,7 +52,7 @@ function readForm() {
     end: $("ttEnd").value,
     room: $("ttRoom").value.trim(),
     prof: $("ttProf").value.trim(),
-    credit: Number($("ttCredit").value) || 0,
+    credit,
     color: pickedColor,
   };
 }
@@ -83,6 +85,7 @@ $("ttSave").addEventListener("click", () => {
   const err = check(c);
   $("ttMsg").textContent = err;
   if (err) return;
+  $("ttCredit").value = c.credit;
   if (editingId) {
     classes = classes.map((x) => (x.id === editingId ? { ...x, ...c } : x));
   } else {
