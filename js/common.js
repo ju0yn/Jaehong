@@ -44,10 +44,10 @@ document.querySelectorAll("footer").forEach((f) => {
   document.head.appendChild(css);
 
   const config = document.createElement("script");
-  config.src = "js/firebase-config.js?v=20261202b";
+  config.src = "js/firebase-config.js?v=20261202c";
   config.onload = () => {
     const assistant = document.createElement("script");
-    assistant.src = "js/assistant.js?v=20261202d";
+    assistant.src = "js/assistant.js?v=20261202e";
     assistant.defer = true;
     document.body.appendChild(assistant);
   };

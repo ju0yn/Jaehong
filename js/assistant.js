@@ -445,15 +445,17 @@
     auth = authSdk.getAuth(app);
     db = fs.getFirestore(app);
 
+    // App Check: Fraud Defense(구 reCAPTCHA Enterprise) 사이트 키가 있을 때만 켭니다.
+    // reCAPTCHA 클래식(v3) 키는 지원 중단되어 쓰지 않습니다.
     const appCheckSiteKey = (window.ERICA_APPCHECK_SITE_KEY || "").trim();
     if (appCheckSiteKey) {
       appCheckModule.initializeAppCheck(app, {
-        provider: new appCheckModule.ReCaptchaV3Provider(appCheckSiteKey),
+        provider: new appCheckModule.ReCaptchaEnterpriseProvider(appCheckSiteKey),
         isTokenAutoRefreshEnabled: true
       });
     }
 
-    if (appCheckSiteKey) {
+    {
       const ai = aiModule.getAI(app, { backend: new aiModule.GoogleAIBackend() });
       const modelOptions = {
         model: "gemini-3.6-flash",
@@ -463,8 +465,6 @@
       };
       aiModel = aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] });
       plainModel = aiModule.getGenerativeModel(ai, modelOptions);
-    } else {
-      setStatus("AI 사용을 위해 Firebase App Check reCAPTCHA 키 설정이 필요해요.");
     }
 
     authSdk.onAuthStateChanged(auth, async (current) => {
