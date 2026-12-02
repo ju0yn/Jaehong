@@ -9,4 +9,8 @@
   .nav ul { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
   .nav ul::-webkit-scrollbar { display: none; }
   .nav ul a { white-space: nowrap; }
+  /* 옆에 메뉴가 더 있으면 그쪽 가장자리를 흐리게 (밀어서 볼 수 있다는 표시) */
+  .nav ul.more-right { -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .nav ul.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 18%); }
+  .nav ul.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 }
