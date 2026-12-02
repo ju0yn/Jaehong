@@ -1,0 +1,128 @@
+// ---------- 학점 계산기 ----------
+// 성적은 이 브라우저(localStorage)에 저장돼요.
+
+const GR_KEY = "ericaGrades";
+const POINTS = { "A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0, "C+": 2.5, "C0": 2.0, "D+": 1.5, "D0": 1.0, "F": 0 };
+const GRADES = [...Object.keys(POINTS), "P", "NP"];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let data = load();
+let current = data.semesters[0].id;
+
+function blankRow() { return { id: Date.now() + Math.random(), name: "", credit: 3, grade: "A+", major: false }; }
+function blankSemester(name) { return { id: Date.now() + Math.random(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(GR_KEY));
+    if (d && d.semesters && d.semesters.length) return d;
+  } catch (e) { /* 처음이거나 깨진 데이터 */ }
+  return { semesters: [blankSemester("1학년 1학기")] };
+}
+function save() {
+  try { localStorage.setItem(GR_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간이 없으면 무시 */ }
+}
+
+// 평점 계산: P/NP는 평점에서 빼고, P와 F 이외 성적은 이수 학점에 넣어요
+function calc(rows) {
+  let sum = 0, gpaCredits = 0, earned = 0;
+  rows.forEach((r) => {
+    const cr = Number(r.credit) || 0;
+    if (!r.name.trim() && !cr) return;
+    if (r.grade in POINTS) {
+      sum += POINTS[r.grade] * cr;
+      gpaCredits += cr;
+      if (r.grade !== "F") earned += cr;
+    } else if (r.grade === "P") {
+      earned += cr;
+    }
+  });
+  return { gpa: gpaCredits ? sum / gpaCredits : null, earned, gpaCredits };
+}
+const fmt = (g) => (g === null ? "-" : (Math.floor(g * 100) / 100).toFixed(2));
+
+const sem = () => data.semesters.find((s) => s.id === current);
+
+function renderTabs() {
+  $("grTabs").innerHTML = data.semesters.map((s) =>
+    `<button class="${s.id === current ? "on" : ""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
+    + `<button class="add" id="grAddSem">➕ 학기 추가</button>`;
+}
+
+function renderRows() {
+  $("grRows").innerHTML = sem().rows.map((r) => `
+    <tr data-id="${r.id}">
+      <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30"></td>
+      <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}"></td>
+      <td class="c-grade"><select data-k="grade">${GRADES.map((g) => `<option${g === r.grade ? " selected" : ""}>${g}</option>`).join("")}</select></td>
+      <td class="c-del"><button class="del" aria-label="과목 지우기">✕</button></td>
+    </tr>`).join("");
+}
+
+function renderStats() {
+  const all = calc(data.semesters.flatMap((s) => s.rows));
+  $("grAll").textContent = fmt(all.gpa);
+  $("grCredits").textContent = all.earned;
+  const now = calc(sem().rows);
+  $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
+}
+
+function renderAll() { renderTabs(); renderRows(); renderStats(); }
+
+// 표 안에서 입력하면 바로 저장하고 평점 다시 계산
+$("grRows").addEventListener("input", (e) => {
+  const tr = e.target.closest("tr");
+  const k = e.target.dataset.k;
+  if (!tr || !k) return;
+  const row = sem().rows.find((r) => String(r.id) === tr.dataset.id);
+  row[k] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  save();
+  renderStats();
+});
+
+$("grRows").addEventListener("click", (e) => {
+  if (!e.target.classList.contains("del")) return;
+  const id = e.target.closest("tr").dataset.id;
+  sem().rows = sem().rows.filter((r) => String(r.id) !== id);
+  save();
+  renderRows();
+  renderStats();
+});
+
+$("grAddRow").addEventListener("click", () => {
+  sem().rows.push(blankRow());
+  save();
+  renderRows();
+  const inputs = $("grRows").querySelectorAll('input[data-k="name"]');
+  inputs[inputs.length - 1].focus();
+});
+
+// 학기 탭: 누르면 이동, ➕로 다음 학기 추가
+$("grTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "grAddSem") {
+    const n = data.semesters.length;            // 0 → 1학년 1학기, 1 → 1학년 2학기 …
+    const name = `${Math.floor(n / 2) + 1}학년 ${(n % 2) + 1}학기`;
+    const s = blankSemester(name);
+    data.semesters.push(s);
+    current = s.id;
+  } else {
+    current = Number(b.dataset.id);
+  }
+  save();
+  renderAll();
+});
+
+$("grDelSem").addEventListener("click", () => {
+  if (data.semesters.length === 1) { alert("학기가 하나뿐이라 지울 수 없어요."); return; }
+  if (!confirm(`'${sem().name}' 성적을 모두 지울까요?`)) return;
+  data.semesters = data.semesters.filter((s) => s.id !== current);
+  current = data.semesters[data.semesters.length - 1].id;
+  save();
+  renderAll();
+});
+
+renderAll();
