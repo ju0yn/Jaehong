@@ -240,6 +240,52 @@ function renderGoal() {
   else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
   else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
 }
+// 백업 파일(JSON) 저장·불러오기, 전체 초기화
+$("grExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `ERICA_학점_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("grImport").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      const ok = d && Array.isArray(d.semesters) && d.semesters.length &&
+        d.semesters.every((s) => s && s.name && Array.isArray(s.rows));
+      if (!ok) throw new Error("형식이 달라요");
+      if (!confirm("지금 성적을 백업 파일 내용으로 바꿀까요?")) return;
+      data = d;
+      current = data.semesters[0].id;
+      save();
+      $("grGoal").value = (data.goal && data.goal.goal) || "";
+      $("grLeft").value = (data.goal && data.goal.left) || "";
+      renderAll();
+      note("백업을 불러왔어요.");
+    } catch (err) {
+      alert("ERICA LIFE 학점 백업 파일이 아니에요.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+});
+$("grReset").addEventListener("click", () => {
+  if (!confirm("모든 학기 성적을 지우고 처음 상태로 돌릴까요? (되돌릴 수 없어요)")) return;
+  data = { semesters: [blankSemester("1학년 1학기")] };
+  current = data.semesters[0].id;
+  save();
+  $("grGoal").value = "";
+  $("grLeft").value = "";
+  renderAll();
+});
+
 // 목표 평점·남은 학점도 저장해 두기
 if (data.goal) { $("grGoal").value = data.goal.goal || ""; $("grLeft").value = data.goal.left || ""; }
 ["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", () => {
