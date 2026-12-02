@@ -26,11 +26,12 @@ function save() {
 }
 
 // 평점 계산: P/NP는 평점에서 빼고, P와 F 이외 성적은 이수 학점에 넣어요
+// 과목명을 아직 안 쓴 빈 줄은 계산에서 빼요
 function calc(rows) {
   let sum = 0, gpaCredits = 0, earned = 0;
   rows.forEach((r) => {
     const cr = Number(r.credit) || 0;
-    if (!r.name.trim() && !cr) return;
+    if (!r.name.trim() || !cr) return;
     if (r.grade in POINTS) {
       sum += POINTS[r.grade] * cr;
       gpaCredits += cr;
