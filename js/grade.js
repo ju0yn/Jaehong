@@ -145,12 +145,23 @@ $("grRows").addEventListener("click", (e) => {
   renderStats();
 });
 
-$("grAddRow").addEventListener("click", () => {
+function addRow() {
   sem().rows.push(blankRow());
   save();
   renderRows();
   const inputs = $("grRows").querySelectorAll('input[data-k="name"]');
   inputs[inputs.length - 1].focus();
+}
+$("grAddRow").addEventListener("click", addRow);
+
+// 과목명 칸에서 Enter → 다음 줄로 (마지막 줄이면 새 줄 추가)
+$("grRows").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.isComposing || e.target.dataset.k !== "name") return;
+  e.preventDefault();
+  const inputs = [...$("grRows").querySelectorAll('input[data-k="name"]')];
+  const i = inputs.indexOf(e.target);
+  if (i < inputs.length - 1) inputs[i + 1].focus();
+  else addRow();
 });
 
 // 학기 탭: 누르면 이동, ➕로 다음 학기 추가
