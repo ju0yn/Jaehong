@@ -137,6 +137,22 @@
       setStatus("대화 내용을 불러오지 못했어요. 로그인 상태와 Firestore 규칙을 확인해 주세요.");
     });
   }
+  // 오늘이 어떤 셔틀 시간표 기간인지 (공식 학사일정 기준)
+  const HOLIDAYS = ["2026-12-25", "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01"];
+  function campusPeriod() {
+    const ymd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const dow = new Date(ymd + "T00:00:00Z").getUTCDay();
+    const offDay = dow === 0 || dow === 6 || HOLIDAYS.includes(ymd);
+    let period;
+    if (ymd >= "2026-09-01" && ymd <= "2026-12-22") period = "2026-2학기 수업 기간";
+    else if (ymd >= "2026-12-23" && ymd <= "2027-01-14") period = "겨울 계절학기 기간";
+    else if (ymd >= "2027-01-15" && ymd <= "2027-03-01") period = "방학(계절학기 없음)";
+    else period = "새 학기(시간표가 바뀌었을 수 있음)";
+    const table = period.includes("2학기") ? (offDay ? "학기 중 토·일·공휴일 시간표" : "학기 중 평일 시간표")
+      : period === "겨울 계절학기 기간" ? (offDay ? "주말·공휴일(계절학기 주말 운행은 앱으로 확인)" : "계절학기 기간 시간표")
+      : "방학·새 학기 시간표(지식에 자세한 표 없음 → 앱·홈페이지 확인 안내)";
+    return period + " · " + (offDay ? "주말/공휴일" : "평일") + " → 셔틀은 '" + table + "' 기준";
+  }
   function nowKST() {
     return new Intl.DateTimeFormat("ko-KR", {
       timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long",
@@ -174,7 +190,7 @@ ${USE_GOOGLE_SEARCH
 - 실시간 날씨, 주가, 뉴스처럼 네가 볼 수 없는 정보는 볼 수 없다고 짧게 말하고 확인 방법을 알려 줘.
 
 [답변 방식]
-- 자연스럽고 친절한 한국어로, 핵심부터 간결하게 답해. 채팅창이 작으니 보통 3~6문장 안에서 끝내.
+- 항상 친절한 존댓말 '~요' 체로만 답해(반말·'~습니다' 체 섞지 않기). 핵심부터 간결하게 답하고, 묻지 않은 현재 시각을 앞에 붙이지 마. 채팅창이 작으니 보통 3~6문장 안에서 끝내.
 - 마크다운 표나 제목(#)은 쓰지 말고, 목록이 필요하면 "• "로 시작하는 짧은 줄로 써.
 - 출처 링크는 화면에 따로 표시되니 본문에 URL을 길게 적지 마.
 
@@ -300,6 +316,7 @@ ${ericaKB || "(불러오지 못함)"}
     const history = normalizeHistory(docs);
     const menu = await menuContext(question);
     const prompt = "[현재 시각] " + nowKST() + " (한국 시간)\n"
+      + "[오늘 학사 기간] " + campusPeriod() + "\n"
       + (menu ? menu + "\n" : "")
       + "[질문] " + question;
     let result = null, searched = true, lastError = null;
