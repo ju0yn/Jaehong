@@ -4,7 +4,8 @@
 .tt-form label:first-child { margin-top: 0; }
 .tt-days { display: flex; gap: 6px; flex-wrap: wrap; }
 .tt-days label { margin: 0; font-weight: 600; }
-.tt-days input { display: none; }
+/* 체크박스는 숨기되 키보드(Tab·Space)로는 고를 수 있게 */
+.tt-days input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .tt-days span {
   display: inline-block; padding: 6px 12px; border-radius: 999px; cursor: pointer;
   background: var(--sky); color: var(--blue); font-size: .9rem; user-select: none;

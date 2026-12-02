@@ -4,6 +4,7 @@
 const TT_KEY = "ericaTimetable";
 const DAYS = ["월", "화", "수", "목", "금", "토"];
 const COLORS = ["#0e4a84", "#2563eb", "#0891b2", "#059669", "#65a30d", "#d97706", "#dc2626", "#db2777", "#7c3aed", "#475569"];
+const COLOR_NAMES = ["한양 블루", "파랑", "청록", "초록", "연두", "주황", "빨강", "분홍", "보라", "회색"];
 const MIN_HOUR = 8;     // 넣을 수 있는 가장 이른 시각
 const MAX_HOUR = 23;    // 넣을 수 있는 가장 늦은 시각
 const BASE_START = 9;   // 기본으로 보여주는 범위 (수업이 벗어나면 자동으로 늘어나요)
@@ -39,8 +40,8 @@ function toast(msg) {
 // 요일 버튼과 색상 버튼 만들기
 $("ttDays").innerHTML = DAYS.map((d, i) =>
   `<label><input type="checkbox" value="${i}"><span>${d}</span></label>`).join("");
-$("ttColors").innerHTML = COLORS.map((c) =>
-  `<button type="button" style="background:${c}" data-color="${c}" aria-label="색상 ${c}"></button>`).join("");
+$("ttColors").innerHTML = COLORS.map((c, i) =>
+  `<button type="button" style="background:${c}" data-color="${c}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}"></button>`).join("");
 $("ttColors").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -48,7 +49,10 @@ $("ttColors").addEventListener("click", (e) => {
   paintColorButtons();
 });
 function paintColorButtons() {
-  document.querySelectorAll("#ttColors button").forEach((b) => b.classList.toggle("on", b.dataset.color === pickedColor));
+  document.querySelectorAll("#ttColors button").forEach((b) => {
+    b.classList.toggle("on", b.dataset.color === pickedColor);
+    b.setAttribute("aria-pressed", b.dataset.color === pickedColor);
+  });
 }
 
 function readForm() {
