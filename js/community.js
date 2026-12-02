@@ -77,6 +77,7 @@ function renderBoard(boardId) {
 }
 
 // ---------- 글 보기 ----------
+let replyTo = null;   // 답글을 다는 중인 댓글 id
 // 댓글 단 사람마다 익명1, 익명2 … 번호를 붙여요 (글쓴이는 "익명(글쓴이)")
 function commenterNames(p) {
   const names = {};
@@ -95,7 +96,9 @@ function renderComments(p) {
     <li class="${reply ? "reply" : ""}" data-cid="${c.id}">
       <div class="who ${c.who === p.who ? "writer" : ""}">${names[c.who]}</div>
       <div class="txt">${esc(c.body)}</div>
-      <div class="row"><span>${timeAgo(c.at)}</span></div>
+      <div class="row"><span>${timeAgo(c.at)}</span>
+        ${!reply ? `<button data-act="reply">답글</button>` : ""}
+      </div>
     </li>`;
   return top.map((c) => item(c, false) + p.comments.filter((r) => r.parent === c.id).map((r) => item(r, true)).join("")).join("");
 }
@@ -119,7 +122,46 @@ function renderPost(id) {
         <span class="cm-meta" style="margin:0 0 0 4px"><span class="cmt">💬 ${p.comments.length}</span></span>
       </div>
     </article>
-    <ul class="cm-comments">${renderComments(p)}</ul>`;
+    <ul class="cm-comments">${renderComments(p)}</ul>
+    <div class="cm-replying" id="cmReplying" hidden><span>↳ 답글 쓰는 중</span><button id="cmReplyCancel">취소</button></div>
+    <form class="cm-cform" id="cmCForm">
+      <input type="text" id="cmCText" maxlength="500" placeholder="댓글을 입력하세요" aria-label="댓글">
+      <label><input type="checkbox" id="cmCAnon" checked${b.forceAnon ? " disabled" : ""}> 익명</label>
+      <button class="btn" type="submit">등록</button>
+    </form>`;
+  replyTo = null;
+
+  // 댓글 쓰기 (답글이면 replyTo 아래에)
+  $("cmCForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const body = $("cmCText").value.trim();
+    if (!body) return;
+    const anon = $("cmCAnon").checked;
+    if (!anon && !ensureNick()) return;
+    p.comments.push({ id: newId(), who: "me", body, at: Date.now(), parent: replyTo, anon, nick: anon ? "" : db.nick, mine: true });
+    saveCommunity(db);
+    toast("💬 댓글을 달았어요");
+    renderPost(p.id);
+    const list = document.querySelectorAll(".cm-comments li");
+    if (list.length) list[list.length - 1].scrollIntoView({ block: "nearest" });
+  });
+  // 답글 버튼
+  document.querySelector(".cm-comments").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const cid = btn.closest("li").dataset.cid;
+    if (btn.dataset.act === "reply") {
+      replyTo = cid;
+      $("cmReplying").hidden = false;
+      $("cmCText").placeholder = "답글을 입력하세요";
+      $("cmCText").focus();
+    }
+  });
+  $("cmReplyCancel").onclick = () => {
+    replyTo = null;
+    $("cmReplying").hidden = true;
+    $("cmCText").placeholder = "댓글을 입력하세요";
+  };
   // 공감은 한 번만, 다시 누르면 취소 / 스크랩은 내 활동에서 모아 봐요
   $("cmLike").onclick = () => {
     toggle(db.liked, p.id);
