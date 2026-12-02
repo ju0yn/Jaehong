@@ -26,6 +26,16 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 
 const $ = (id) => document.getElementById(id);
 
+// 화면 아래에 잠깐 뜨는 안내
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
 // 요일 버튼과 색상 버튼 만들기
 $("ttDays").innerHTML = DAYS.map((d, i) =>
   `<label><input type="checkbox" value="${i}"><span>${d}</span></label>`).join("");
@@ -87,11 +97,13 @@ function saveForm() {
   $("ttMsg").textContent = err;
   if (err) return;
   $("ttCredit").value = c.credit;
+  const wasEditing = !!editingId;
   if (editingId) {
     classes = classes.map((x) => (x.id === editingId ? { ...x, ...c } : x));
   } else {
     classes.push({ id: Date.now(), ...c });
   }
+  toast(wasEditing ? `✏️ '${c.name}' 수정했어요` : `✅ '${c.name}' 추가했어요`);
   save();
   resetForm();
   render();
@@ -115,6 +127,7 @@ $("ttDelete").addEventListener("click", () => {
   const c = classes.find((x) => x.id === editingId);
   if (!c || !confirm(`'${c.name}' 수업을 시간표에서 지울까요?`)) return;
   classes = classes.filter((x) => x.id !== editingId);
+  toast(`🗑 '${c.name}' 지웠어요`);
   save();
   resetForm();
   render();
