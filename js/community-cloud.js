@@ -31,7 +31,7 @@ async function init() {
     import(`https://www.gstatic.com/firebasejs/${SDK}/firebase-auth.js`),
   ]);
   const { getFirestore, collection, doc, query, orderBy, limit, onSnapshot, writeBatch,
-    serverTimestamp, increment, getDoc, getDocs, setDoc, deleteDoc, addDoc } = fs;
+    serverTimestamp, increment, getDoc, getDocs, setDoc, deleteDoc, addDoc, updateDoc } = fs;
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } = au;
 
   const app = initializeApp(cfg);
@@ -65,6 +65,7 @@ async function init() {
         id: d.id, board: x.board, title: x.title || "", body: x.body || "", at: ts(x.createdAt), who: x.who,
         anon: !!x.anon, nick: x.nick || "", likes: x.likeCount || 0, commentCount: x.commentCount || 0,
         deleted: !!x.deleted, sample: false, mine: state.myPosts.has(d.id),
+        hot: typeof x.hot === "boolean" ? x.hot : null, hotAt: x.hotAt ? ts(x.hotAt) : 0,
       };
     });
     state.ready = true;
@@ -170,6 +171,11 @@ async function init() {
       b.update(doc(db, "posts", id), { title: "", body: "", deleted: true });
       if (state.myPosts.has(id)) b.delete(doc(db, "users", state.user.uid, "myposts", id));
       await b.commit();
+    },
+    // 관리자: HOT 게시판에 올리기(true) / 내리기(false)
+    async setHot(id, on) {
+      needUser();
+      await updateDoc(doc(db, "posts", id), { hot: !!on, hotAt: serverTimestamp() });
     },
     async toggleLike(id) {
       needUser();
