@@ -151,7 +151,32 @@ function render() {
     html += `</div>`;
   });
   grid.innerHTML = html;
+  renderList();
 }
+
+// 아래쪽 수업 목록 (요일·시간 순)
+function renderList() {
+  const list = $("ttList");
+  if (!classes.length) {
+    list.innerHTML = `<li class="empty">아직 수업이 없어요. 왼쪽에서 추가해 보세요.</li>`;
+    return;
+  }
+  const sorted = [...classes].sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || toMin(a.start) - toMin(b.start));
+  list.innerHTML = sorted.map((c) => `
+    <li>
+      <span><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>
+        <small style="color:var(--muted)">· ${c.days.map((d) => DAYS[d]).join("")} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
+      <span>${c.credit}학점</span>
+    </li>`).join("");
+}
+
+$("ttClear").addEventListener("click", () => {
+  if (!classes.length || !confirm("시간표의 수업을 모두 지울까요?")) return;
+  classes = [];
+  save();
+  resetForm();
+  render();
+});
 
 resetForm();
 render();
