@@ -143,6 +143,7 @@ ${USE_GOOGLE_SEARCH
 - 출처 링크는 화면에 따로 표시되니 본문에 URL을 길게 적지 마.
 
 [실시간 정보]
+- 질문에 [학식 데이터]가 붙어 있으면 그 데이터만으로 정확하게 답해. 식당 이름, 위치, 메뉴, 가격, 운영 시간을 알려 주고, 출처는 HY-SQUARE(ERICA 복지포털)라고 짧게 밝혀. 데이터 날짜가 오늘이 아니면 그 사실을 먼저 알려 줘. 영어 메뉴명은 빼고 한국어로 말해.
 - 오늘 학식 메뉴, 오늘 셔틀 운행, 지금 열린 식당처럼 실시간 정보는 네가 직접 볼 수 없어. 모른다고만 하지 말고 확인하는 곳을 알려 줘. 학식 메뉴는 한양대 ERICA 홈페이지의 식단(학생식당·교직원식당·창의인재원 식당) 메뉴나 학교 앱, 셔틀은 홈페이지 셔틀버스 안내에서 확인하라고 해. 대략적인 운영 방식이나 위치처럼 네가 아는 일반 정보가 있으면 함께 말해 줘.
 
 [관리자 연결]
@@ -175,6 +176,28 @@ ${USE_GOOGLE_SEARCH
     while (result.length && result[0].role !== "user") result.shift();
     return result.slice(-12);
   }
+  // GitHub Actions가 하루 몇 번 HY-SQUARE에서 가져와 저장한 오늘 학식(data/menu-today.json)
+  const FOOD_WORDS = /학식|식단|메뉴|밥|조식|중식|석식|아침|점심|저녁|식당|천원|먹|배고/;
+  async function menuContext(question) {
+    if (!FOOD_WORDS.test(question)) return "";
+    try {
+      const res = await fetch("data/menu-today.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return "";
+      const data = await res.json();
+      const items = Array.isArray(data.items) ? data.items.slice(0, 40) : [];
+      if (!items.length) return "";
+      const lines = items.map((m) => [
+        m.meal, m.place + (m.location ? "(" + m.location + ")" : ""),
+        m.name + (m.sides ? " — " + m.sides : ""),
+        m.price ? Number(m.price).toLocaleString("ko-KR") + "원" : "",
+        m.soldOut ? "품절" : "", m.hours ? "운영 " + m.hours : ""
+      ].filter(Boolean).join(" | "));
+      return "[학식 데이터 · " + (data.date || "날짜 미상") + " · 출처 HY-SQUARE life.hanyang.ac.kr]\n" + lines.join("\n");
+    } catch (error) {
+      console.warn("ERICA assistant: 학식 데이터를 불러오지 못했어요.", error);
+      return "";
+    }
+  }
   async function requestAI(question) {
     if (!aiModel) {
       throw new Error("AI 설정이 아직 완료되지 않았어요. Firebase 콘솔에서 AI Logic과 App Check를 설정해야 해요.");
@@ -188,11 +211,13 @@ ${USE_GOOGLE_SEARCH
     const docs = snap.docs.reverse();
     if (docs.length) docs.pop(); // 방금 저장한 현재 질문은 sendMessage로 전달
     const history = normalizeHistory(docs);
+    const menu = await menuContext(question);
+    const prompt = menu ? menu + "\n\n[오늘 날짜] " + todayKST() + "\n[질문] " + question : question;
     let result = null, searched = true, lastError = null;
     for (const name of MODEL_CHAIN) {
       const models = modelCache[name] || (modelCache[name] = makeModels(name));
       try {
-        result = await withTimeout(models.grounded.startChat({ history }).sendMessage(question), 30000);
+        result = await withTimeout(models.grounded.startChat({ history }).sendMessage(prompt), 30000);
         searched = USE_GOOGLE_SEARCH;
         break;
       } catch (error) {
@@ -200,7 +225,7 @@ ${USE_GOOGLE_SEARCH
         if (USE_GOOGLE_SEARCH && isQuotaOrToolError(error)) {
           // 검색 도구 한도 초과 등: 같은 모델로 검색 없이 한 번 더
           try {
-            result = await withTimeout(models.plain.startChat({ history }).sendMessage(question), 25000);
+            result = await withTimeout(models.plain.startChat({ history }).sendMessage(prompt), 25000);
             searched = false;
             break;
           } catch (plainError) { lastError = plainError; }
