@@ -103,10 +103,15 @@ function saveForm() {
   } else {
     classes.push({ id: Date.now(), ...c });
   }
+  // 저장은 하되, 겹치는 수업이 있으면 이름을 알려줘요
+  const id = wasEditing ? editingId : classes[classes.length - 1].id;
+  const mine = classes.find((x) => x.id === id);
+  const others = classes.filter((x) => x.id !== id && overlaps(mine, x)).map((x) => `'${x.name}'`);
   toast(wasEditing ? `✏️ '${c.name}' 수정했어요` : `✅ '${c.name}' 추가했어요`);
   save();
   resetForm();
   render();
+  $("ttMsg").textContent = others.length ? `⚠️ ${others.join(", ")} 수업과 시간이 겹쳐요.` : "";
 }
 
 // 입력 칸에서 Enter → 저장, Esc → 고치기 취소
@@ -161,12 +166,14 @@ $("ttGrid").addEventListener("click", (e) => {
 });
 
 // 같은 요일에 시간이 겹치는 수업 찾기
+function overlaps(a, b) {
+  const sameDay = a.days.some((d) => b.days.includes(d));
+  return sameDay && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+}
 function clashIds() {
   const ids = new Set();
   classes.forEach((a, i) => classes.slice(i + 1).forEach((b) => {
-    const sameDay = a.days.some((d) => b.days.includes(d));
-    const overlap = toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
-    if (sameDay && overlap) { ids.add(a.id); ids.add(b.id); }
+    if (overlaps(a, b)) { ids.add(a.id); ids.add(b.id); }
   }));
   return ids;
 }
