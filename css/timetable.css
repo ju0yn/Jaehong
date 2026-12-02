@@ -49,7 +49,7 @@
 .tt-block .tt-room, .tt-block small { display: block; opacity: .9; }
 .tt-block.short { padding: 2px 6px; }
 .tt-block.short .tt-room, .tt-block.short small { display: none; }
-.tt-block.short b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-block.short b { overflow: hidden; text-overflow: ellipsis; }
 .tt-block.clash { outline: 3px dashed #dc2626; outline-offset: -3px; }
 .tt-block.now { box-shadow: 0 0 0 3px #f59e0b, 0 6px 14px rgba(15, 40, 80, .25); }
 .tt-nowline { position: absolute; left: 0; right: 0; height: 2px; background: #ef4444; z-index: 3; pointer-events: none; }
