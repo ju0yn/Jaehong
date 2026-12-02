@@ -125,7 +125,12 @@ document.querySelector(".tt-form").addEventListener("keydown", (e) => {
   }
 });
 
-$("ttSat").addEventListener("change", render);
+// '토요일도 보기' 설정 기억하기
+try { $("ttSat").checked = localStorage.getItem(TT_KEY + "Sat") === "1"; } catch (e) { /* 무시 */ }
+$("ttSat").addEventListener("change", () => {
+  try { localStorage.setItem(TT_KEY + "Sat", $("ttSat").checked ? "1" : "0"); } catch (e) { /* 무시 */ }
+  render();
+});
 $("ttCancel").addEventListener("click", () => { $("ttMsg").textContent = ""; resetForm(); });
 
 $("ttDelete").addEventListener("click", () => {
