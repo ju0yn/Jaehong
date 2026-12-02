@@ -2,15 +2,15 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 /* 모든 스타일을 모아서 불러오는 파일 */
-@import url("base.css");
-@import url("nav.css");
-@import url("hero.css");
-@import url("layout.css");
-@import url("study.css");
-@import url("food.css");
-@import url("game.css");
-@import url("about.css");
-@import url("timetable.css");
-@import url("grade.css");
-@import url("community.css");
-@import url("responsive.css");
+@import url("base.css?v=20261202b");
+@import url("nav.css?v=20261202b");
+@import url("hero.css?v=20261202b");
+@import url("layout.css?v=20261202b");
+@import url("study.css?v=20261202b");
+@import url("food.css?v=20261202b");
+@import url("game.css?v=20261202b");
+@import url("about.css?v=20261202b");
+@import url("timetable.css?v=20261202b");
+@import url("grade.css?v=20261202b");
+@import url("community.css?v=20261202b");
+@import url("responsive.css?v=20261202b");
