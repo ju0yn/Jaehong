@@ -67,6 +67,7 @@ function resetForm() {
   $("formTitle").textContent = "➕ 수업 추가";
   $("ttSave").textContent = "시간표에 넣기";
   $("ttCancel").hidden = true;
+  $("ttDelete").hidden = true;
   $("ttName").value = "";
   $("ttRoom").value = "";
   $("ttProf").value = "";
@@ -92,6 +93,15 @@ $("ttSave").addEventListener("click", () => {
 
 $("ttCancel").addEventListener("click", () => { $("ttMsg").textContent = ""; resetForm(); });
 
+$("ttDelete").addEventListener("click", () => {
+  const c = classes.find((x) => x.id === editingId);
+  if (!c || !confirm(`'${c.name}' 수업을 시간표에서 지울까요?`)) return;
+  classes = classes.filter((x) => x.id !== editingId);
+  save();
+  resetForm();
+  render();
+});
+
 // 수업 칸을 누르면 폼으로 불러와서 고치기
 function startEdit(id) {
   const c = classes.find((x) => x.id === id);
@@ -100,6 +110,7 @@ function startEdit(id) {
   $("formTitle").textContent = "✏️ 수업 고치기";
   $("ttSave").textContent = "고친 내용 저장";
   $("ttCancel").hidden = false;
+  $("ttDelete").hidden = false;
   $("ttName").value = c.name;
   $("ttStart").value = c.start;
   $("ttEnd").value = c.end;
