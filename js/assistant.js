@@ -360,6 +360,11 @@
     event.preventDefault();
     const value = input.value;
     if (!value.trim()) return;
+    if (!auth || !auth.currentUser) {
+      // 로그인이 안 된 상태에서는 입력한 질문을 지우지 않고 이유를 알려 줌
+      setStatus("아직 채팅에 연결되지 않았어요. Firebase 익명 로그인이 켜져 있는지 확인해 주세요.");
+      return;
+    }
     input.value = "";
     await sendQuestion(value);
   });
