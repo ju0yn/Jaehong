@@ -19,6 +19,7 @@
 .tt-colors button.on { border-color: var(--text); }
 .tt-form .btn { width: 100%; margin-top: 16px; }
 .tt-form .tt-cancel { margin-top: 8px; }
+.tt-form [hidden] { display: none; }   /* .btn의 display보다 우선 */
 .tt-msg { min-height: 1.4em; font-size: .85rem; color: #dc2626; margin-top: 8px; }
 
 .tt-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
