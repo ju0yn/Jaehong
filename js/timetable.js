@@ -58,7 +58,13 @@ function toast(msg) {
 $("ttDays").innerHTML = DAYS.map((d, i) =>
   `<label><input type="checkbox" value="${i}"><span>${d}</span></label>`).join("");
 $("ttColors").innerHTML = COLORS.map((c, i) =>
-  `<button type="button" style="background:${c}" data-color="${c}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}"></button>`).join("");
+  `<button type="button" style="background:${c}" data-color="${c}" aria-label="${COLOR_NAMES[i]}" title="${COLOR_NAMES[i]}"></button>`).join("")
+  + `<label class="tt-custom" title="원하는 색 직접 고르기"><input type="color" id="ttCustom" aria-label="원하는 색 직접 고르기"><span>+</span></label>`;
+// 팔레트에 없는 색은 직접 고르기 (고른 색이 무지개 동그라미 자리에 보여요)
+$("ttCustom").addEventListener("input", (e) => {
+  pickedColor = e.target.value;
+  paintColorButtons();
+});
 $("ttColors").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -70,6 +76,11 @@ function paintColorButtons() {
     b.classList.toggle("on", b.dataset.color === pickedColor);
     b.setAttribute("aria-pressed", b.dataset.color === pickedColor);
   });
+  const custom = !COLORS.includes(pickedColor);
+  const label = document.querySelector(".tt-custom");
+  label.classList.toggle("on", custom);
+  label.style.background = custom ? pickedColor : "";
+  if (custom) $("ttCustom").value = pickedColor;
 }
 
 function readForm() {
@@ -452,7 +463,7 @@ $("ttImport").addEventListener("change", (e) => {
           room: String(c.room || "").slice(0, 30),
           prof: String(c.prof || "").slice(0, 20),
           credit: Math.min(6, Math.max(0, Number(c.credit) || 0)),
-          color: COLORS.includes(c.color) ? c.color : COLORS[i % COLORS.length],
+          color: /^#[0-9a-f]{6}$/i.test(c.color) ? c.color.toLowerCase() : COLORS[i % COLORS.length],
         }))
         .filter((c) => c.days.length && !check(c));
       if (!clean.length) throw new Error();

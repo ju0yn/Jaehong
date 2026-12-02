@@ -1,6 +1,6 @@
 /* ---------- 시간표 ---------- */
 .tt-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
-.tt-form label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
+.tt-form > label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
 .tt-form label:first-child { margin-top: 0; }
 .tt-days { display: flex; gap: 6px; flex-wrap: wrap; }
 .tt-days label { margin: 0; font-weight: 600; }
@@ -21,6 +21,15 @@
 }
 .tt-colors button:hover { transform: scale(1.12); }
 .tt-colors button.on { box-shadow: 0 0 0 2px var(--text); }
+.tt-custom {
+  position: relative; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1px #e2e8f0; display: grid; place-items: center; overflow: hidden;
+  background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444);
+}
+.tt-custom.on { box-shadow: 0 0 0 2px var(--text); }
+.tt-custom span { color: #fff; font-weight: 900; font-size: .9rem; text-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; }
+.tt-custom.on span { display: none; }
+.tt-custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; border: none; cursor: pointer; }
 .tt-form .btn { width: 100%; margin-top: 16px; }
 .tt-form .tt-cancel { margin-top: 8px; }
 .tt-form [hidden] { display: none; }   /* .btn의 display보다 우선 */
