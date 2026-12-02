@@ -6,6 +6,24 @@ saveCommunity(db);   // 첫 방문이면 예시 글을 저장해 둬요
 
 const $ = (id) => document.getElementById(id);
 
+// 화면 아래 잠깐 뜨는 안내
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// 실명(닉네임)으로 쓸 때 쓸 이름. 없으면 한 번 물어봐요
+function ensureNick() {
+  if (db.nick) return db.nick;
+  const n = (prompt("커뮤니티에서 쓸 닉네임을 정해 주세요 (최대 10자)") || "").trim().slice(0, 10);
+  if (n) { db.nick = n; saveCommunity(db); }
+  return n;
+}
+
 // 글 하나 찾기
 const postOf = (id) => db.posts.find((p) => p.id === id);
 const likesOf = (p) => p.likes + (db.liked.includes(p.id) ? 1 : 0);
@@ -51,6 +69,7 @@ function renderBoard(boardId) {
   $("cmMain").innerHTML = `
     <div class="cm-head">
       <div><h2>${b.icon} ${b.name}</h2><p>${b.desc}</p></div>
+      <a href="#write/${b.id}" class="btn">✏️ 글쓰기</a>
     </div>
     <ul class="cm-list">${list.length ? list.map((p) => postItem(p, false)).join("") :
       `<li class="cm-empty">아직 글이 없어요. 첫 글을 남겨 보세요!</li>`}</ul>`;
@@ -100,10 +119,55 @@ function renderPost(id) {
   renderBoards(b.id);
 }
 
+// ---------- 글쓰기 ----------
+function renderWrite(boardId) {
+  const b = boardOf(boardId) || BOARDS[0];
+  $("cmMain").innerHTML = `
+    <a href="#b/${b.id}" class="cm-back">← ${b.name}</a>
+    <form class="cm-write" id="cmWrite">
+      <label class="f" for="wBoard">게시판</label>
+      <select id="wBoard">${BOARDS.map((x) => `<option value="${x.id}"${x.id === b.id ? " selected" : ""}>${x.icon} ${x.name}</option>`).join("")}</select>
+      <label class="f" for="wTitle">제목</label>
+      <input id="wTitle" maxlength="60" placeholder="제목을 입력하세요" required>
+      <label class="f" for="wBody">내용</label>
+      <textarea id="wBody" maxlength="2000" placeholder="에리카 광장은 누구나 기분 좋게 쓸 수 있는 곳이 되도록 지켜 주세요." required></textarea>
+      <div class="cm-count" id="wCount">0 / 2000</div>
+      <div class="bottom">
+        <label><input type="checkbox" id="wAnon" checked> 익명으로 쓰기</label>
+        <button class="btn" type="submit">등록</button>
+      </div>
+      <p class="rules">· 다른 사람을 비방하거나 개인정보(실명·연락처·학번)를 올리지 말아 주세요.<br>· 장터 글은 거래 장소를 사람 많은 곳으로 정해 주세요.</p>
+    </form>`;
+  const syncAnon = () => {
+    const force = boardOf($("wBoard").value).forceAnon;
+    $("wAnon").disabled = !!force;
+    if (force) $("wAnon").checked = true;
+  };
+  $("wBoard").addEventListener("change", syncAnon);
+  syncAnon();
+  $("wBody").addEventListener("input", () => ($("wCount").textContent = `${$("wBody").value.length} / 2000`));
+  $("cmWrite").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = $("wTitle").value.trim(), body = $("wBody").value.trim();
+    if (!title || !body) { toast("제목과 내용을 모두 써 주세요"); return; }
+    const anon = $("wAnon").checked;
+    if (!anon && !ensureNick()) return;
+    const post = { id: newId(), board: $("wBoard").value, title, body, at: Date.now(), likes: 0,
+      who: "me", anon, nick: anon ? "" : db.nick, mine: true, comments: [] };
+    db.posts.push(post);
+    saveCommunity(db);
+    toast("✅ 글을 올렸어요");
+    location.hash = `#p/${post.id}`;
+  });
+  renderBoards(b.id);
+  $("wTitle").focus();
+}
+
 // ---------- 주소에 따라 화면 고르기 ----------
 function route() {
   const [kind, arg] = location.hash.slice(1).split("/");
   if (kind === "p") renderPost(arg);
+  else if (kind === "write") renderWrite(arg);
   else renderBoard(arg || "free");
   window.scrollTo({ top: 0 });
 }
