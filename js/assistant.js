@@ -16,7 +16,7 @@
   panel.innerHTML = `
     <header class="ai-head">
       <div class="ai-mark">🦁</div>
-      <div class="ai-heading"><strong>ERICA LIFE 비서</strong><small>ERICA 학교생활 무엇이든 · 필요하면 검색해서 답해요</small></div>
+      <div class="ai-heading"><strong>ERICA LIFE 비서</strong><small>ERICA 학교생활 무엇이든 물어보세요</small></div>
       <button type="button" data-close aria-label="닫기">×</button>
     </header>
     <div class="ai-messages" aria-live="polite"><div class="ai-bubble assistant"><span class="ai-role">ERICA AI</span>안녕하세요! ERICA LIFE 비서예요 😊\n수강신청, 셔틀, 학식, 장학금처럼 ERICA 생활에 관한 건 무엇이든 물어보세요.</div></div>
@@ -40,7 +40,9 @@
   const adminArea = $(".ai-admin");
   let auth, db, fs, authSdk, aiModel, makeModels;
   // 앞 모델이 붐비거나(500/503) 한도를 넘으면 다음 모델로 넘어감
-  const MODEL_CHAIN = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+  const MODEL_CHAIN = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"];
+  // Google 검색 그라운딩은 무료(Spark) 등급에서 한도가 0이라 꺼 둠. 결제 계정을 연결하면 true로 바꾸면 됨
+  const USE_GOOGLE_SEARCH = false;
   const modelCache = {};
   let user = null, isAdmin = false, selectedOwner = null;
   let conversationOwner = null, stopMessages = null, stopQueue = null;
@@ -125,7 +127,9 @@
 
 [답변 범위]
 - 학사(수강신청, 학사일정, 휴학·복학, 졸업요건, 성적), 장학금, 등록금, 셔틀·통학, 학식·식당, 기숙사, 도서관, 동아리, 학과, 건물·시설 위치, 행사, 주변 생활 정보 등 ERICA 학교생활에 관한 질문이면 이 사이트에 없는 내용이라도 답해.
-- 최신이거나 사이트에 없는 학교 정보는 반드시 Google 검색 도구로 찾아서 답해. 검색어에는 "한양대 ERICA" 또는 "한양대학교 에리카"를 넣어 서울캠퍼스 정보와 섞이지 않게 해.
+${USE_GOOGLE_SEARCH
+  ? '- 최신이거나 사이트에 없는 학교 정보는 반드시 Google 검색 도구로 찾아서 답해. 검색어에는 "한양대 ERICA" 또는 "한양대학교 에리카"를 넣어 서울캠퍼스 정보와 섞이지 않게 해.'
+  : '- 사이트에 없는 학교 정보는 네가 아는 범위에서 답하되, 학교 정보는 해마다 바뀌니 확실하지 않은 날짜·금액·시간은 단정하지 말고 "확인이 필요해요"라고 밝혀. 대신 어디서 확인하면 되는지(한양대 ERICA 홈페이지 공지, 한양인 포털, 학과 사무실, 학사팀 등)를 구체적으로 알려 줘.'}
 - 출처는 한양대 공식 사이트(hanyang.ac.kr, erica.hanyang.ac.kr 등)와 학과·기관 공지를 가장 믿고, 블로그나 커뮤니티 글은 참고 수준으로만 써. 공식 출처와 다르면 공식 출처를 따라.
 - 날짜·금액·시간처럼 바뀌는 정보는 어느 학기·연도 기준인지 밝히고, 학교 공지에서 최종 확인하라고 한 줄 덧붙여.
 - 검색해도 확인되지 않으면 추측하지 말고 모른다고 말한 뒤 어디서 확인하면 되는지(예: 학과 사무실, 학사팀, 한양대 포털 공지) 알려 줘.
@@ -184,11 +188,11 @@
       const models = modelCache[name] || (modelCache[name] = makeModels(name));
       try {
         result = await withTimeout(models.grounded.startChat({ history }).sendMessage(question), 30000);
-        searched = true;
+        searched = USE_GOOGLE_SEARCH;
         break;
       } catch (error) {
         lastError = error;
-        if (isQuotaOrToolError(error)) {
+        if (USE_GOOGLE_SEARCH && isQuotaOrToolError(error)) {
           // 검색 도구 한도 초과 등: 같은 모델로 검색 없이 한 번 더
           try {
             result = await withTimeout(models.plain.startChat({ history }).sendMessage(question), 25000);
@@ -279,7 +283,7 @@
         setStatus("관리자에게 전달했어요. 답변이 등록되면 이 채팅에서 확인할 수 있어요.");
         return;
       }
-      setStatus("학교 정보를 찾아보고 있어요…");
+      setStatus(USE_GOOGLE_SEARCH ? "학교 정보를 찾아보고 있어요…" : "답변을 준비하고 있어요…");
       const ai = await requestAI(question);
       const handoff = ai.text.includes("[[HUMAN_HANDOFF]]");
       const answer = (ai.text.replace(/\[\[HUMAN_HANDOFF\]\]/g, "").trim() || "관리자에게 확인을 요청했어요.").slice(0, 2000);
@@ -304,7 +308,7 @@
       }, { merge: true });
       humanMode = handoff;
       setStatus(handoff ? "정확한 안내를 위해 관리자에게 전달했어요."
-        : ai.searched ? "AI가 답변했어요 · 중요한 내용은 학교 공지에서 한 번 더 확인해 주세요."
+        : ai.searched || !USE_GOOGLE_SEARCH ? "AI가 답변했어요 · 중요한 내용은 학교 공지에서 한 번 더 확인해 주세요."
         : "검색 한도로 검색 없이 답했어요 · 최신 정보는 학교 공지를 확인해 주세요.");
     } catch (error) {
       console.error("ERICA assistant send", error);
@@ -493,7 +497,9 @@
           generationConfig: { temperature: 1.0, maxOutputTokens: 1500 }
         };
         return {
-          grounded: aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] }),
+          grounded: USE_GOOGLE_SEARCH
+            ? aiModule.getGenerativeModel(ai, { ...modelOptions, tools: [{ googleSearch: {} }] })
+            : aiModule.getGenerativeModel(ai, modelOptions),
           plain: aiModule.getGenerativeModel(ai, modelOptions)
         };
       };
