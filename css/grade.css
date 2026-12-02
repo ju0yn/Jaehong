@@ -29,8 +29,8 @@
 
 .gr-note { min-height: 1.3em; margin-top: 8px; font-size: .85rem; color: var(--blue); }
 
-.gr-chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; margin-top: 14px; padding-top: 20px; }
-.gr-chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 34px; }
+.gr-chart { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 180px; margin-top: 14px; padding-top: 20px; }
+.gr-chart .col { flex: 0 1 90px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 34px; }
 .gr-chart .bar-v { width: 70%; max-width: 46px; background: var(--blue); border-radius: 8px 8px 0 0; position: relative; transition: height .4s; }
 .gr-chart .bar-v em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .78rem; font-weight: 800; }
 .gr-chart small { margin-top: 6px; font-size: .78rem; color: var(--muted); }
@@ -46,6 +46,9 @@
 .gr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
 
 @media (max-width: 640px) {
+  .gr-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gr-stat { padding: 14px 6px; }
+  .gr-stat b { font-size: 1.5rem; }
   .gr-table th, .gr-table td { padding: 5px 2px; }
   .gr-table input, .gr-table select { padding: 7px 6px; font-size: .88rem; }
   .gr-table .c-credit { width: 54px; }
