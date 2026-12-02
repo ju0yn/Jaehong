@@ -11,6 +11,7 @@ rules_version = '2';
 //  5. 도배 방지: 글·댓글은 10초에 하나까지
 //  6. 글자 수·게시판 이름 등 형식 확인
 //  7. HOT 게시판 올리기·내리기는 관리자만
+//  (오류 신고 bugReports: 누구나 익명으로 보내고 관리자만 읽어요)
 //  (아래에 공부 탭 '같이 공부하기'와 AI 비서 규칙도 함께 있어요)
 
 service cloud.firestore {
@@ -214,6 +215,21 @@ service cloud.firestore {
       allow delete: if google() && (resource.data.owner == request.auth.uid || isAdmin());
     }
 
+    // ---------- 🐞 오류 신고 (로그인 없이도 익명으로 보내고, 관리자만 확인) ----------
+    match /bugReports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['page', 'kind', 'text', 'context', 'ua', 'uid', 'createdAt'])
+        && request.resource.data.page is string && request.resource.data.page.size() <= 60
+        && request.resource.data.kind in ['stuck', 'text', 'number', 'button', 'design', 'idea', 'etc']
+        && text(request.resource.data.text, 1000)
+        && request.resource.data.context is string && request.resource.data.context.size() <= 6000
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 300
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && rateOk();
+      allow read, delete: if isAdmin();
+    }
+
     // ---------- ERICA LIFE AI 비서 ----------
     // 익명 방문자는 자기 대화만 읽고 쓸 수 있으며, 관리자는 모든 문의를 확인합니다.
     match /assistantConversations/{ownerUid} {
@@ -286,7 +302,7 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['role', 'text', 'createdAt', 'handoff', 'adminUid', 'sources', 'searchHtml'])
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 2000
+          && request.resource.data.text.size() <= 12000
           && request.resource.data.createdAt == request.time
           // Google 검색 출처(최대 5개)와 검색 추천 HTML은 AI 답변에만 허용
           && (!('sources' in request.resource.data)
