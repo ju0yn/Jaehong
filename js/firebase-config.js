@@ -12,4 +12,11 @@
 //   messagingSenderId: "...",
 //   appId: "...",
 // };
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDkVbB4REnUUajB7kfavSQR_JyDroA4ABM",
+  authDomain: "erica-life.firebaseapp.com",
+  projectId: "erica-life",
+  storageBucket: "erica-life.firebasestorage.app",
+  messagingSenderId: "105753426575",
+  appId: "1:105753426575:web:416396f08bcc7c29e7cefa",
+};
