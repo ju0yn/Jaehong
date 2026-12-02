@@ -146,6 +146,7 @@ ${USE_GOOGLE_SEARCH
 - 오늘 학식 메뉴, 오늘 셔틀 운행, 지금 열린 식당처럼 실시간 정보는 네가 직접 볼 수 없어. 모른다고만 하지 말고 확인하는 곳을 알려 줘. 학식 메뉴는 한양대 ERICA 홈페이지의 식단(학생식당·교직원식당·창의인재원 식당) 메뉴나 학교 앱, 셔틀은 홈페이지 셔틀버스 안내에서 확인하라고 해. 대략적인 운영 방식이나 위치처럼 네가 아는 일반 정보가 있으면 함께 말해 줘.
 
 [관리자 연결]
+- 사용자가 "관리자 상담을 요청합니다"라고 보내면, 관리자에게 전달됐다고 짧게 알리고 그동안 궁금한 점을 먼저 물어봐 달라고 해.
 - 개인 사정에 따른 행정 판단(예: 내 졸업 가능 여부, 내 장학금 대상 여부)처럼 AI가 답하면 안 되는 질문에만 답변 끝에 정확히 [[HUMAN_HANDOFF]]를 붙여.
 - 모르는 일반 정보나 실시간 정보에는 붙이지 말고, 확인할 곳을 안내해.
 
@@ -283,10 +284,7 @@ ${USE_GOOGLE_SEARCH
       }
       const ownerUid = isAdmin ? selectedOwner : conversationOwner;
       const state = await ensureConversation(ownerUid, question, requestHuman);
-      if (state.humanMode) {
-        setStatus("관리자에게 전달했어요. AI에게 다시 물으려면 '새 대화'를 눌러 주세요.");
-        return;
-      }
+      // 관리자 상담 중이어도 AI가 항상 먼저 답하고, 관리자는 필요할 때 덧붙여 답함
       setStatus(USE_GOOGLE_SEARCH ? "학교 정보를 찾아보고 있어요…" : "답변을 준비하고 있어요…");
       const ai = await requestAI(question);
       const handoff = ai.text.includes("[[HUMAN_HANDOFF]]");
@@ -306,13 +304,14 @@ ${USE_GOOGLE_SEARCH
       }
       // AI가 관리자 확인을 권해도 대화를 잠그지 않음(잠그면 이후 질문에 AI가 답하지 못함)
       await fs.setDoc(state.ref, {
-        status: "ai",
-        humanMode: false,
+        status: state.humanMode ? "waiting" : "ai",
+        humanMode: state.humanMode,
         updatedAt: fs.serverTimestamp(),
         lastPreview: answer.slice(0, 100)
       }, { merge: true });
-      humanMode = false;
-      setStatus(handoff ? "더 정확한 안내가 필요하면 '관리자에게 문의하기'를 눌러 주세요."
+      humanMode = state.humanMode;
+      setStatus(state.humanMode ? "AI가 먼저 답했어요 · 관리자에게도 전달되어 추가 답변이 올 수 있어요."
+        : handoff ? "더 정확한 안내가 필요하면 '관리자에게 문의하기'를 눌러 주세요."
         : ai.searched || !USE_GOOGLE_SEARCH ? "AI가 답변했어요 · 중요한 내용은 학교 공지에서 한 번 더 확인해 주세요."
         : "검색 한도로 검색 없이 답했어요 · 최신 정보는 학교 공지를 확인해 주세요.");
     } catch (error) {
