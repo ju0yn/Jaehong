@@ -352,7 +352,7 @@ function render() {
       const top = (toMin(s.start) - START_HOUR * 60) / 60;
       const len = (toMin(s.end) - toMin(s.start)) / 60;
       const isNow = di === todayIdx && nowMin >= toMin(s.start) && nowMin < toMin(s.end);
-      const short = len < 1 || lanes > 1 ? " short" : "";   // 짧거나 칸을 나눈 수업은 과목명만
+      const short = (len < 1 || lanes > 1 ? " short" : "") + (lanes > 1 ? " split" : "");   // 짧거나 칸을 나눈 수업은 과목명만
       html += `<button class="tt-block${short}${clashes.has(s.key) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
         title="${esc(c.name)} ${s.start}~${s.end}${s.room ? " · " + esc(s.room) : ""}${c.prof ? " · " + esc(c.prof) : ""}"
         style="${side}top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color};color:${textOn(c.color)}">
