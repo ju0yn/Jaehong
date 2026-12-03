@@ -23,11 +23,11 @@
 .gnb a:hover { color: var(--blue); }
 /* 지금 보고 있는 페이지: 금색 밑줄 */
 .gnb a[aria-current="page"] { color: var(--blue); box-shadow: inset 0 -3px 0 var(--gold); }
-/* ERICAi: 버튼 없이 로고 그대로 */
-.gnb .ericai-link { transition: opacity .2s, transform .2s; }
-.gnb .ericai-link img { display: block; height: 24px; width: auto; }
-.gnb .ericai-link:hover { opacity: .85; transform: translateY(-1px); }
-.gnb .ericai-link[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--gold); padding-bottom: 9px; }
+/* ERICAi: 남색으로 채운 버튼 안에 흰 로고 */
+.gnb .ericai-link { padding: 9px 16px; border: 1px solid var(--navy); border-radius: 10px; background: var(--navy); transition: background .2s, transform .2s, box-shadow .2s; }
+.gnb .ericai-link img { display: block; height: 22px; width: auto; }
+.gnb .ericai-link:hover { background: var(--blue); border-color: var(--blue); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(10,43,78,.2); }
+.gnb .ericai-link[aria-current="page"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gold); }
 
 /* 하위 페이지 제목 띠 */
 .sub-hero { position: relative; overflow: hidden; color: #fff; background: var(--navy) url("../images/main.jpg") center 62% / cover no-repeat; }
@@ -86,6 +86,8 @@ kbd { font-family: inherit; }
   .gnb::-webkit-scrollbar { display: none; }
   .gnb li { flex: none; }
   .gnb a { padding: 8px 0 10px; }
+  .gnb .ericai-link { padding: 7px 12px; margin: 2px 2px 4px 0; }
+  .gnb .ericai-link img { height: 18px; }
   .gnb.more-right { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
   .gnb.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
   .gnb.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
