@@ -65,7 +65,9 @@ function rollLife() {
     f: {}, friend: null, quietSeen: [], // f: 이어지는 이야기의 진행 상황, friend: 새터에서 만나는 단짝 동기
   };
   // 늦게 입학한 남학생은 이미 군대를 다녀왔을 수 있어요
-  if (gender === "남" && ent.age >= 23) {
+  // 28살이 넘어서 입학했다면 입영 연기 기한(28살)이 지났으니 이미 다녀온 거예요
+  if (gender === "남" && ent.age >= 28) { S.military = "done"; S.badges.add("🎖️ 군필"); }
+  else if (gender === "남" && ent.age >= 23) {
     const served = Math.random() < 0.6;
     S.prob *= served ? 0.6 : 0.4;
     if (served) { S.military = "done"; S.badges.add("🎖️ 군필"); }
@@ -227,6 +229,8 @@ function forcedEvent() {
     if (S.military === "todo" && S.univYear >= 1 && S.univYear <= 2 && !S.seen.enlistAsk) return enlistAskEvent();
   }
   if (S.phase === "military" && S.milYears >= 2) return dischargeEvent();
+  // 입영 연기는 28살까지: 학교·대학원에 있어도 영장이 나와요 (36살 입대 같은 일이 없게)
+  if (S.military === "todo" && S.age >= 28 && ["univ", "grad"].includes(S.phase)) return draftNoticeEvent();
   if (S.phase === "grad") {
     if (S.gradType === "master" && S.gradYears >= 2) return masterDoneEvent();
     if (S.gradType === "phd" && S.gradYears >= 5) return phdDoneEvent();
@@ -271,6 +275,12 @@ function enlistAskEvent() {
   return { id: "enlistAsk", kind: "milestone", once: true, title: "🪖 입대 시기 결정", text: "동기들이 하나둘 입대한다. 나는 언제 갈까?", choices: [
     { label: "지금 휴학하고 입대한다", ok: { run: () => enlist("univ"), msg: () => S.enlistMsg } },
     { label: "졸업하고 가겠다", ok: { fx: { happy: 3 }, msg: "졸업 후에 입대하기로 했다." } },
+  ]};
+}
+function draftNoticeEvent() {
+  const where = S.phase === "grad" ? "대학원" : "학교";
+  return { id: "draftNotice", kind: "milestone", title: "📮 입영 통지서", text: `입영 연기 기한이 끝났다. ${j(where, "을", "를")} 잠시 멈추고 군대에 가야 한다.`, choices: [
+    { label: "휴학하고 입대한다", ok: { run: () => enlist(S.phase), msg: () => S.enlistMsg } },
   ]};
 }
 function dischargeEvent() {
@@ -763,11 +773,11 @@ function rollScreen() {
       <button class="btn" id="accept">이 인생으로 시작 →</button>
     </div>`;
   $("nameInput").oninput = (e) => (typedName = e.target.value);
-  $("nameInput").onkeydown = (e) => { if (e.key === "Enter") $("accept").click(); };
+  $("nameInput").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) $("accept").click(); };
   $("reroll").onclick = rollScreen;
   $("accept").onclick = () => {
     const name = $("nameInput").value.trim().slice(0, 10);
-    if (!name) { $("nameInput").focus(); $("nameInput").classList.add("shake"); setTimeout(() => $("nameInput").classList.remove("shake"), 400); return; }
+    if (!name) { const inp = $("nameInput"); inp.focus(); inp.classList.add("shake"); setTimeout(() => inp.classList.remove("shake"), 400); return; }
     S.name = name;
     localStorage.setItem("erica-game-name", name);
     deptScreen();
@@ -1045,11 +1055,12 @@ function renderAuto() {
 
 // 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
 document.addEventListener("keydown", (e) => {
-  if (!document.getElementById("screen") || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (!document.getElementById("screen") || e.isComposing || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
   const n = Number(e.key);
   const choices = document.querySelectorAll("#choices .choice, #deptGrid .choice");
   if (n >= 1 && n <= choices.length) { e.preventDefault(); choices[n - 1].click(); return; }
-  if (e.key === "Enter" || e.code === "Space") {
+  // 버튼에 초점이 있으면 Enter·Space는 그 버튼이 직접 눌려요 (두 번 눌리지 않게)
+  if ((e.key === "Enter" || e.code === "Space") && document.activeElement.tagName !== "BUTTON") {
     const next = document.querySelector("#nextBtn, #accept, #autoRush, #rollBtn, #again");
     if (next) { e.preventDefault(); next.click(); }
   }
@@ -1136,6 +1147,17 @@ window.BugContext = () => {
     "최근 기록: " + S.log.slice(-4).map((l) => `${l.age}살 ${l.text}`).join(" / "),
   ].filter(Boolean).join("\n");
 };
+
+// 화면이 바뀌었는데 게임 칸 윗부분이 화면 위로 지나가 있으면 (주로 폰) 게임 칸이 보이도록 올려 줘요
+if (document.getElementById("screen")) {
+  const screenEl = document.getElementById("screen");
+  new MutationObserver(() => {
+    const head = document.querySelector(".home-head");
+    const headH = head && getComputedStyle(head).position === "sticky" ? head.offsetHeight : 0;
+    const top = screenEl.getBoundingClientRect().top;
+    if (top < headH) scrollTo({ top: top + scrollY - headH - 12, behavior: "smooth" });
+  }).observe(screenEl, { childList: true });
+}
 
 // 모든 함수가 준비된 뒤에 시작 화면을 띄워요
 if (document.getElementById("screen")) startScreen();
