@@ -16,21 +16,21 @@
 /* 메인과 같은 방식: 뒤에는 흐린 사진, 앞에는 잘리지 않는 사진 + 어두운 막 */
 .about-hero::before {
   content: ""; position: absolute; inset: -40px; z-index: -2;
-  background: url("../images/campus.jpg") center / cover no-repeat;
+  background: url("../images/main.jpg") center / cover no-repeat;
   filter: blur(28px) brightness(.6);
 }
 .about-hero::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(rgba(8, 25, 55, .55), rgba(8, 25, 55, .75)),
-    url("../images/campus.jpg") center / contain no-repeat;
+    url("../images/main.jpg") center / contain no-repeat;
 }
 @media (max-width: 760px) {
   .about-hero { min-height: 72vh; }
   .about-hero::after {
     background:
       linear-gradient(rgba(8, 25, 55, .6), rgba(8, 25, 55, .78)),
-      url("../images/campus.jpg") center 70% / cover no-repeat;
+      url("../images/main.jpg") center 60% / cover no-repeat;
   }
 }
 .about-hero .eyebrow { letter-spacing: 5px; font-size: .8rem; opacity: .75; }

@@ -9,7 +9,7 @@
 /* 뒤쪽: 같은 사진을 흐리게 깔아서 양옆 빈 곳을 자연스럽게 채워요 */
 .hero::before {
   content: ""; position: absolute; inset: -40px; z-index: -2;
-  background: url("../images/campus.jpg") center / cover no-repeat;
+  background: url("../images/main.jpg") center / cover no-repeat;
   filter: blur(28px) brightness(.7) saturate(1.1);
 }
 /* 앞쪽: 사진 전체가 잘리지 않고 보이게 (contain) + 글씨가 잘 보이도록 어두운 막 */
@@ -17,7 +17,7 @@
   content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(rgba(10, 30, 60, .35), rgba(10, 30, 60, .65)),
-    url("../images/campus.jpg") center / contain no-repeat;
+    url("../images/main.jpg") center / contain no-repeat;
 }
 /* 폰처럼 좁은 화면에서는 화면을 꽉 채우는 편이 보기 좋아요 */
 @media (max-width: 760px) {
@@ -25,7 +25,7 @@
   .hero::after {
     background:
       linear-gradient(rgba(10, 30, 60, .45), rgba(10, 30, 60, .7)),
-      url("../images/campus.jpg") center 70% / cover no-repeat;
+      url("../images/main.jpg") center 60% / cover no-repeat;
   }
 }
 .hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 24px rgba(0,0,0,.35); }

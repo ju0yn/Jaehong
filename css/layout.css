@@ -48,10 +48,12 @@ footer { text-align: center; color: var(--muted); padding: 30px; font-size: .85r
 
 /* 맨 위로 버튼 */
 .to-top {
-  position: fixed; right: 22px; bottom: 22px; z-index: 900;
+  /* 오른쪽 아래 🤖 AI 버튼(62px) 위에 놓아서 서로 가리지 않게 */
+  position: fixed; right: 30px; bottom: 100px; z-index: 900;
   width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--blue); color: #fff; font-size: 1.3rem; font-weight: 800;
   box-shadow: 0 4px 14px rgba(14, 74, 132, .35);
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s;
 }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 520px) { .to-top { right: 21px; bottom: 84px; } }

@@ -677,10 +677,16 @@ ${ericaKB || "(불러오지 못함)"}
         let raw = [];
         const calls = [];
         abort = new AbortController();
+        // 인터넷이 중간에 멈추면 끝없이 기다리지 않게: 45초 동안 아무 조각도 안 오면 끊어요
+        let lastChunk = Date.now(), stalled = false;
+        const watchdog = setInterval(() => {
+          if (Date.now() - lastChunk > 45000 && abort) { stalled = true; abort.abort(); }
+        }, 3000);
         try {
           const chat = makeModel(name, level).startChat({ history });
           const res = await withTimeout(chat.sendMessageStream(parts, { signal: abort.signal }), prefs.deep ? 60000 : 35000);
           for await (const chunk of res.stream) {
+            lastChunk = Date.now();
             const ps = (chunk.candidates && chunk.candidates[0] && chunk.candidates[0].content && chunk.candidates[0].content.parts) || [];
             raw = raw.concat(ps);
             ps.forEach((p) => { if (p.functionCall) calls.push(p.functionCall); });
@@ -695,14 +701,15 @@ ${ericaKB || "(불러오지 못함)"}
           toolLevelOf[name] = level;
           return { text: text.trim(), calls, model: name, ...readGrounding(meta) };
         } catch (error) {
-          if (abort && abort.signal.aborted) return { text: text.trim(), calls, aborted: true, sources: [], searchHtml: "" };
+          if (stalled) error = new Error("timeout 504 (응답 멈춤)");
+          else if (abort && abort.signal.aborted) return { text: text.trim(), calls, aborted: true, sources: [], searchHtml: "" };
           lastError = error;
           if (text) return { text: text.trim() + "\n\n_(답변이 중간에 끊겼어요. '다시 답변'을 눌러 보세요)_", calls, sources: [], searchHtml: "" };
           if (isToolError(error) && level < 2) { console.warn(`ERICA AI: ${name} 도구 단계 ${level} 실패 → 줄여서 다시`, error); continue; }
           if (!isRetryableError(error)) throw error;
           console.warn("ERICA AI: " + name + " 응답 실패, 다음 모델로 시도합니다.", error);
           break;
-        } finally { abort = null; }
+        } finally { clearInterval(watchdog); abort = null; }
       }
     }
     console.error(lastError);
@@ -831,7 +838,8 @@ ${ericaKB || "(불러오지 못함)"}
       const state = await ensureConversation(ownerUid, stored, requestHuman);
       await answer(ownerUid, q, { files, state });
     } catch (error) {
-      console.error("ERICA assistant send", error);
+      // '너무 빨리 보냄'처럼 사용자에게 안내만 하면 되는 건 오류로 남기지 않아요
+      (/너무 빠르게|먼저 선택/.test(String(error && error.message)) ? console.warn : console.error)("ERICA assistant send", error);
       if (files.length && !pending.length) { pending = files; renderAttach(); }   // 실패하면 첨부는 다시 돌려놔요
       live = null;
       rerender();

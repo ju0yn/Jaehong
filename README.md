@@ -60,8 +60,8 @@ Test-Jaehong/
 │   └── about.js      # 캠퍼스 소개 애니메이션
 ├── vendor/leaflet/   # 지도 라이브러리 (Leaflet 1.9.4)
 └── images/
-    ├── main.jpg      # 예전 메인 배경 사진 (지금은 쓰지 않음)
-    └── campus.jpg    # 메인·캠퍼스 소개 첫 화면 사진: ERICA 정문 (Roci xu, CC BY-SA 4.0, Wikimedia Commons)
+    ├── main.jpg      # 메인·캠퍼스 소개 첫 화면 사진: 캠퍼스 전경
+    └── campus.jpg    # 예전 캠퍼스 소개 사진: ERICA 정문 (Roci xu, CC BY-SA 4.0, Wikimedia Commons, 지금은 쓰지 않음)
 ```
 
 > 같이 공부하기 방에 들어가 있을 때만 닉네임·과목·오늘 공부 시간·한마디가 같은 방 사람들에게 공유돼요.
@@ -84,7 +84,7 @@ Firebase AI Logic(Gemini) 설정 방법은 [`AI_ASSISTANT_SETUP.md`](AI_ASSISTAN
 
 ## 직접 수정하기
 
-- **캠퍼스 사진 바꾸기:** `images/campus.jpg`를 바꾸면 메인 화면 배경과 캠퍼스 소개 첫 화면이 함께 바뀌어요. (다른 사진을 쓸 때는 저작권과 출처 표시를 확인하세요)
+- **캠퍼스 사진 바꾸기:** `images/main.jpg`를 바꾸면 메인 화면 배경과 캠퍼스 소개 첫 화면이 함께 바뀌어요. (다른 사진을 쓸 때는 저작권과 출처 표시를 확인하세요)
 - **맛집 추가하기:** `js/food-data.js`의 `restaurants` 목록에 이름, 종류, 가격, 좌표(lat/lng)를 추가하세요.
 - **미니게임 이벤트 추가하기:** `js/game-data.js`의 `EVENTS` 목록에 새 이벤트를 추가하세요.
 

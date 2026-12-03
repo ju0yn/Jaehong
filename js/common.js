@@ -48,10 +48,10 @@ document.querySelectorAll("footer").forEach((f) => {
   config.onload = () => {
     // 도우미(마크다운·내 기록·사이트 기능) → 비서 순서로 불러와요
     const tools = document.createElement("script");
-    tools.src = "js/assistant-tools.js?v=20261203a";
+    tools.src = "js/assistant-tools.js?v=20261203c";
     tools.onload = () => {
       const assistant = document.createElement("script");
-      assistant.src = "js/assistant.js?v=20261203a";
+      assistant.src = "js/assistant.js?v=20261203c";
       document.body.appendChild(assistant);
     };
     document.body.appendChild(tools);
