@@ -22,13 +22,25 @@ const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
 const map = L.map("map");
 map.fitBounds([ERICA, STATION, JUNGANG], { padding: [40, 40] });
-// 지도 타일: OpenStreetMap 기본 서버(tile.openstreetmap.org)는 파일을 더블클릭해서 열면(file://)
-// "403 Access blocked"를 보여줘서, Referer 없이도 되는 OSM 프랑스 HOT 타일을 사용해요.
-L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
-  subdomains: "abc",
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, 타일 &copy; OSM France (HOT)',
-}).addTo(map);
+// 지도 타일: 웹사이트(https)에서는 OpenStreetMap 기본 서버를 쓰고,
+// 파일을 더블클릭해서 연 경우(file://)엔 기본 서버가 "403 Access blocked"를 보여줘서 OSM 프랑스 HOT 타일을 써요.
+// 한쪽 서버가 응답하지 않으면 다른 쪽으로 자동으로 바꿔요.
+const TILE_SERVERS = {
+  osm: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }],
+  hot: ["https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", { subdomains: "abc", maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, 타일 &copy; OSM France (HOT)' }],
+};
+let tileLayer = null;
+function useTiles(key, fallback) {
+  if (tileLayer) map.removeLayer(tileLayer);
+  const [url, opt] = TILE_SERVERS[key];
+  tileLayer = L.tileLayer(url, opt).addTo(map);
+  if (!fallback) return;
+  let loaded = 0, failed = 0;
+  tileLayer.on("tileload", () => loaded++);
+  tileLayer.on("tileerror", () => { if (++failed === 6 && !loaded) useTiles(fallback); });
+}
+if (location.protocol === "file:") useTiles("hot", "osm");
+else useTiles("osm", "hot");
 
 // 페이지 레이아웃(글꼴 로딩, 스크롤바, 창 크기)이 바뀌면 지도 크기를 다시 계산
 // → 이걸 안 하면 지도 일부가 회색으로 비거나 타일이 어긋나 보여요
@@ -198,9 +210,27 @@ function renderDetail(r) {
     renderList();
   };
 
-  $("copyBtn").onclick = () => {
-    navigator.clipboard.writeText(r.address).then(() => ($("copyBtn").textContent = "복사됨 ✓"));
+  $("copyBtn").onclick = () => copyText(r.address).then(
+    () => ($("copyBtn").textContent = "복사됨 ✓"),
+    () => { $("copyBtn").textContent = "복사 안 됨"; prompt("주소를 길게 눌러 복사하세요", r.address); },
+  );
+}
+
+// 클립보드 복사: 권한이 없거나 지원하지 않는 브라우저(file://, 오래된 폰)는 예전 방식으로 한 번 더 시도
+function copyText(text) {
+  const legacy = () => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand && document.execCommand("copy");
+    ta.remove();
+    return ok ? Promise.resolve() : Promise.reject(new Error("copy"));
   };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).catch(legacy);
+  return legacy();
 }
 
 function renderPlaceholder() {
@@ -241,10 +271,14 @@ $("search").addEventListener("input", () => { renderList(); updateMarkers(); });
 $("sort").addEventListener("change", renderList);
 
 // 오늘 뭐 먹지? — 지금 필터에 맞는 가게 중 하나를 무작위로 골라줘요
+let spinning = false, resetTimer = null;
 $("randomBtn").onclick = () => {
+  if (spinning) return;   // 추첨 중에 또 누르면 무시 (여러 번 겹쳐 돌지 않게)
   const pool = items.map((it, i) => ({ ...it, i })).filter(({ data }) => matches(data));
   if (!pool.length) return alert("조건에 맞는 가게가 없어요!");
   const btn = $("randomBtn");
+  spinning = true;
+  clearTimeout(resetTimer);
   let n = 0;
   const spin = setInterval(() => {
     btn.textContent = `🎲 ${pick(pool).data.name}`;
@@ -253,7 +287,8 @@ $("randomBtn").onclick = () => {
       const chosen = pick(pool);
       btn.textContent = `🎉 ${chosen.data.name}!`;
       select(chosen.i);
-      setTimeout(() => (btn.textContent = "🎲 오늘 뭐 먹지?"), 3000);
+      spinning = false;
+      resetTimer = setTimeout(() => (btn.textContent = "🎲 오늘 뭐 먹지?"), 3000);
     }
   }, 80);
 };

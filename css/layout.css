@@ -10,7 +10,9 @@
 
 .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
 .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; }
+/* 카드 안에 띄어쓰기 없는 긴 글자(과목명 등)가 들어와도 카드가 화면 밖으로 늘어나지 않게 */
+.card { min-width: 0; }
 
 /* 메인: 맨 위 가로로 긴 '캠퍼스 소개' 카드 */
 .category-wide {

@@ -932,14 +932,14 @@ function startAuto() {
       <div class="result-msg" id="autoMsg">운명에 모든 선택을 맡긴다...</div>
     </div>
     <div class="row-btns">
-      <button class="btn gray" id="autoStop">⏹ 그만두기</button>
-      <button class="btn gray" id="autoPause">⏸ 일시정지</button>
-      <button class="btn" id="autoRush">⏭ 결과 바로 보기</button>
+      <button class="btn gray" id="autoStop">⏹️ 그만두기</button>
+      <button class="btn gray" id="autoPause">⏸️ 일시정지</button>
+      <button class="btn" id="autoRush">⏭️ 결과 바로 보기</button>
     </div>`;
   $("autoStop").onclick = () => { stopAuto(); startScreen(); };
   $("autoPause").onclick = () => {
     AUTO.paused = !AUTO.paused;
-    $("autoPause").textContent = AUTO.paused ? "▶ 계속" : "⏸ 일시정지";
+    $("autoPause").textContent = AUTO.paused ? "▶ 계속" : "⏸️ 일시정지";
     if (!AUTO.paused) autoTick();
     else clearTimeout(AUTO.timer);
   };

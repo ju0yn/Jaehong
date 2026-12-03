@@ -39,9 +39,23 @@ const pomoToggle = document.getElementById("pomoToggle");
 pomoToggle.checked = localStorage.getItem("erica-study-pomo") === "1";
 pomoToggle.onchange = () => localStorage.setItem("erica-study-pomo", pomoToggle.checked ? "1" : "0");
 let lastPomo = 0;
+let audio = null;
+function audioCtx() {
+  if (!audio) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audio = new AC();
+  }
+  if (audio.state === "suspended") audio.resume().catch(() => {});
+  return audio;
+}
+// 브라우저는 사용자가 한 번이라도 누른 뒤에만 소리를 허락해요 → 첫 클릭·키 입력 때 미리 준비
+["pointerdown", "keydown"].forEach((ev) => document.addEventListener(ev, audioCtx, { passive: true }));
 function beep() {
   try {
-    const ctx = new AudioContext();
+    // 아직 한 번도 누르지 않았으면(새로고침 직후) 소리는 건너뛰고 화면 알림만 보여 줘요
+    const ctx = audio && audio.state === "running" ? audio : null;
+    if (!ctx) return;
     [0, 0.25, 0.5].forEach((t) => {
       const o = ctx.createOscillator();
       o.frequency.value = 880;
@@ -67,7 +81,7 @@ function render() {
   }
   lastPomo = pomoCount;
   // 다른 탭에 있어도 브라우저 탭 제목에서 시간을 볼 수 있게
-  document.title = startedAt ? `⏱ ${fmt(current())} · ${subjectInput.value.trim()}` : BASE_TITLE;
+  document.title = startedAt ? `⏱️ ${fmt(current())} · ${subjectInput.value.trim()}` : BASE_TITLE;
 }
 
 // 진행 중인 타이머를 저장해서, 새로고침하거나 창을 닫았다 열어도 이어서 재요
@@ -177,7 +191,7 @@ $("csvBtn").onclick = () => {
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = `공부기록_${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
 // 오늘 목표 시간 (분) — 브라우저에 기억해요

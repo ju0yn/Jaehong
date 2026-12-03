@@ -21,9 +21,28 @@ function blankSemester(name) { return { id: uid(), name, rows: [blankRow(), blan
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(GR_KEY));
-    if (d && d.semesters && d.semesters.length) return d;
+    if (d && Array.isArray(d.semesters) && d.semesters.length) return clean(d);
   } catch (e) { /* 처음이거나 깨진 데이터 */ }
   return { semesters: [blankSemester("1학년 1학기")] };
+}
+// 빠진 값은 기본값으로 채우고, 모르는 성적은 '미정'으로 (저장 데이터·백업 파일 공통)
+function clean(d) {
+  const out = {
+    goal: d.goal,
+    semesters: d.semesters.filter((s) => s && typeof s === "object").map((s, i) => ({
+      id: s.id || uid(),
+      name: String(s.name || `${Math.floor(i / 2) + 1}학년 ${(i % 2) + 1}학기`).slice(0, 20),
+      rows: (Array.isArray(s.rows) ? s.rows : []).filter((r) => r && typeof r === "object").map((r) => ({
+        id: r.id || uid(),
+        name: String(r.name || "").slice(0, 30),
+        credit: Math.min(6, Math.max(0, Number(r.credit) || 0)),
+        grade: GRADES.includes(r.grade) ? r.grade : "",
+        major: !!r.major,
+      })),
+    })),
+  };
+  if (!out.semesters.length) out.semesters.push(blankSemester("1학년 1학기"));
+  return out;
 }
 function save() {
   try { localStorage.setItem(GR_KEY, JSON.stringify(data)); } catch (e) { /* 저장 공간이 없으면 무시 */ }
@@ -250,7 +269,7 @@ $("grExport").addEventListener("click", () => {
   a.href = URL.createObjectURL(blob);
   a.download = `ERICA_학점_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
   a.click();
-  URL.revokeObjectURL(a.href);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $("grImport").addEventListener("change", (e) => {
   const file = e.target.files[0];
@@ -263,21 +282,7 @@ $("grImport").addEventListener("change", (e) => {
         d.semesters.every((s) => s && s.name && Array.isArray(s.rows));
       if (!ok) throw new Error("형식이 달라요");
       if (!confirm("지금 성적을 백업 파일 내용으로 바꿀까요?")) return;
-      // 빠진 값은 기본값으로 채우고, 모르는 성적은 '미정'으로
-      data = {
-        goal: d.goal,
-        semesters: d.semesters.map((s) => ({
-          id: s.id || uid(),
-          name: String(s.name).slice(0, 20),
-          rows: s.rows.map((r) => ({
-            id: (r && r.id) || uid(),
-            name: String((r && r.name) || "").slice(0, 30),
-            credit: Math.min(6, Math.max(0, Number(r && r.credit) || 0)),
-            grade: GRADES.includes(r && r.grade) ? r.grade : "",
-            major: !!(r && r.major),
-          })),
-        })),
-      };
+      data = clean(d);
       current = data.semesters[0].id;
       save();
       $("grGoal").value = (data.goal && data.goal.goal) || "";

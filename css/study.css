@@ -5,11 +5,17 @@
 }
 .timer-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .row { display: flex; gap: 10px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.card-head h3 { white-space: nowrap; }
 .record-list { list-style: none; margin-top: 12px; max-height: 360px; overflow-y: auto; }
 .record-list li {
   display: flex; justify-content: space-between; align-items: center;
   padding: 10px 4px; border-bottom: 1px solid #eef2f7; font-size: .95rem;
 }
+.record-list li { gap: 10px; }
+.record-list li > span:first-child, .bar-label span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.record-list li > span:last-child, .bar-label span:last-child { flex-shrink: 0; white-space: nowrap; }
+.bar-label { gap: 8px; }
 .record-list .del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: .85rem; }
 .bar-wrap { margin: 8px 0 14px; }
 .bar-label { display: flex; justify-content: space-between; font-size: .9rem; }
@@ -32,7 +38,7 @@ kbd { background: #fff; border: 1px solid #cbd5e1; border-bottom-width: 2px; bor
 .streak { font-weight: 800; color: #ea580c; background: #fff7ed; padding: 4px 12px; border-radius: 999px; font-size: .9rem; }
 .streak:empty { display: none; }
 .recent-subjects { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.recent-subjects .chip { font-size: .8rem; padding: 3px 10px; }
+.recent-subjects .chip { font-size: .8rem; padding: 3px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pomo { display: block; text-align: center; font-size: .88rem; color: var(--muted); margin-bottom: 12px; cursor: pointer; }
 .pomo input { width: auto; margin-right: 4px; }
 .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 20px); background: #1d2733; color: #fff;
