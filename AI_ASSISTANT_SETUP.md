@@ -1,4 +1,4 @@
-# ERICA LIFE AI 비서 — 무료(Spark) 설정
+# ERICAi (ERICA LIFE의 AI) — 무료(Spark) 설정
 
 이 구현은 **Firebase AI Logic + Gemini Developer API 무료 등급**을 사용합니다. 별도 서버 함수나 Gemini API 키를 브라우저에 넣지 않습니다. Firebase AI Logic 프록시와 App Check가 요청을 보호합니다.
 
@@ -24,7 +24,7 @@ window.ERICA_APPCHECK_SITE_KEY = "여기에-reCAPTCHA-v3-사이트-키";
 
 ## 3. Authentication 설정
 Firebase Console → Authentication → Sign-in method에서 다음 제공자를 활성화합니다.
-- **Anonymous**: 방문자가 회원가입 없이 AI 비서 채팅을 시작
+- **Anonymous**: 방문자가 회원가입 없이 ERICAi 채팅을 시작
 - **Google**: 관리자 로그인
 
 Authentication → Settings → Authorized domains에 `ju0yn.github.io`가 등록되어 있는지도 확인합니다.
@@ -36,7 +36,7 @@ Firebase Console → Firestore Database → Rules에서 저장소의 `firestore.
 기존 커뮤니티 규칙도 포함되어 있으므로 파일 전체를 게시해야 합니다.
 
 ## 5. 관리자 지정
-1. 관리자 계정으로 사이트의 AI 비서에서 **관리자 로그인**을 누릅니다.
+1. 관리자 계정으로 사이트의 ERICAi에서 **관리자 로그인**을 누릅니다.
 2. Google 계정의 Firebase Auth UID를 확인합니다.
 3. Firestore에 `admins/{UID}` 문서를 생성합니다. 문서 내용은 빈 문서여도 됩니다.
 4. 다시 로그인하면 **관리자 문의함**이 표시됩니다.

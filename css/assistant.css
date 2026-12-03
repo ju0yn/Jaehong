@@ -1,10 +1,11 @@
-/* ERICA LIFE AI 비서 */
+/* ERICAi (ERICA LIFE의 AI) */
 .ai-launcher {
   position: fixed; right: 24px; bottom: 24px; z-index: 1200;
-  width: 62px; height: 62px; border: 0; border-radius: 50%;
-  color: #fff; background: #0e4a84; box-shadow: 0 8px 28px #0e4a8440;
-  font-size: 1.65rem; cursor: pointer; transition: transform .2s, box-shadow .2s;
+  width: 62px; height: 62px; border: 0; border-radius: 18px; padding: 0;
+  background: #F4C04E; box-shadow: 0 8px 28px #0a2b4e40;
+  cursor: pointer; transition: transform .2s, box-shadow .2s;
 }
+.ai-launcher img { display: block; width: 100%; height: 100%; border-radius: inherit; }
 .ai-launcher:hover { transform: translateY(-3px); box-shadow: 0 12px 32px #0e4a8450; }
 .ai-panel {
   position: fixed; right: 24px; bottom: 98px; z-index: 1201;
@@ -15,7 +16,9 @@
 }
 .ai-panel.open { display: flex; }
 .ai-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: #fff; background: #0e4a84; }
-.ai-head .ai-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #ffffff20; font-size: 1.25rem; }
+.ai-head .ai-mark { width: 38px; height: 38px; flex: none; }
+.ai-head .ai-mark img { display: block; width: 100%; height: 100%; }
+.ai-head .ai-head-logo { display: block; height: 15px; width: auto; margin: 2px 0 3px; }
 .ai-head .ai-heading { flex: 1; min-width: 0; }
 .ai-head strong { display: block; font-size: .98rem; }
 .ai-head small { display: block; opacity: .8; font-size: .74rem; }
@@ -64,7 +67,8 @@
 /* AI 탭(ai.html): 큰 화면 채팅 */
 .ai-page-body { display: flex; flex-direction: column; min-height: 100dvh; }
 .ai-page-wrap { flex: 1; width: min(920px, 100%); margin: 0 auto; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
-.ai-page-intro h1 { font-size: 1.45rem; color: #0e4a84; }
+.ai-page-intro h1 { font-size: 1.45rem; color: #0e4a84; line-height: 1; }
+.ai-page-intro .ai-title-logo { display: block; height: 32px; width: auto; margin-bottom: 8px; }
 .ai-page-intro p { color: #64748b; font-size: .92rem; margin-top: 2px; }
 .ai-page-slot { flex: 1; display: flex; min-height: 0; }
 .ai-panel.ai-panel--page {
@@ -80,12 +84,13 @@
 @media (max-width: 520px) {
   .ai-page-wrap { padding: 12px 8px 10px; gap: 8px; }
   .ai-page-intro h1 { font-size: 1.15rem; }
+  .ai-page-intro .ai-title-logo { height: 24px; }
   .ai-page-intro p { font-size: .82rem; }
   .ai-panel.ai-panel--page { height: calc(100dvh - 230px); border-radius: 16px; }
   .ai-panel--page .ai-bubble { max-width: 90%; font-size: .9rem; }
 }
 
-/* ---------- 확장된 AI 비서 ---------- */
+/* ---------- 확장된 ERICAi ---------- */
 .ai-head .ai-expand { color: #fff; opacity: .8; font-size: 1.1rem; padding: 4px 6px; text-decoration: none; }
 .ai-head .ai-expand:hover { opacity: 1; }
 .ai-panel--page .ai-expand { display: none; }

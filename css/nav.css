@@ -13,13 +13,9 @@
 .nav ul a:hover, .nav ul a.active { background: rgba(255,255,255,.18); }
 
 
-/* 좌상단 로고 옆 AI 탭 */
+/* 좌상단 로고 옆 ERICAi 로고 (버튼 없이 로고 그대로) */
 .nav-left { display: flex; align-items: center; gap: 10px; }
-.nav .nav-ai {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 5px 12px; border-radius: 999px;
-  background: #fff; color: var(--blue); font-weight: 800; font-size: .9rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,.12); transition: transform .15s, box-shadow .15s;
-}
-.nav .nav-ai:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
-.nav .nav-ai.active { background: #ffd54a; color: #0a3560; }
+.nav .nav-ai { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 8px; transition: background .2s; }
+.nav .nav-ai img { display: block; height: 18px; width: auto; }
+.nav .nav-ai:hover { background: rgba(255,255,255,.14); }
+.nav .nav-ai.active { background: rgba(255,255,255,.2); }

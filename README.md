@@ -2,7 +2,7 @@
 
 한양대학교 ERICA 캠퍼스를 소개하고, 학생 생활에 도움이 되는 기능을 모은 웹사이트입니다.
 
-🔗 **사이트 바로가기:** https://ju0yn.github.io/Test-Jaehong/
+🔗 **사이트 바로가기:** https://ju0yn.github.io/Not-Jaehong-But-Jaehong/
 
 ## 주요 기능
 
@@ -61,15 +61,18 @@ Test-Jaehong/
 ├── vendor/leaflet/   # 지도 라이브러리 (Leaflet 1.9.4)
 └── images/
     ├── main.jpg      # 메인·캠퍼스 소개 첫 화면 사진: 캠퍼스 전경
-    └── campus.jpg    # 예전 캠퍼스 소개 사진: ERICA 정문 (Roci xu, CC BY-SA 4.0, Wikimedia Commons, 지금은 쓰지 않음)
+    ├── campus.jpg    # 메인 '캠퍼스 소개' 카드 사진: ERICA 정문 (Roci xu, CC BY-SA 4.0, Wikimedia Commons)
+    ├── ericai-logo.svg        # ERICAi 로고 (밝은 바탕용)
+    ├── ericai-logo-white.svg  # ERICAi 로고 (어두운 바탕용)
+    └── ericai-icon.svg        # ERICAi 아이콘 (떠 있는 버튼·파비콘)
 ```
 
 > 같이 공부하기 방에 들어가 있을 때만 닉네임·과목·오늘 공부 시간·한마디가 같은 방 사람들에게 공유돼요.
 > 공부 기록, 시간표, 성적, 맛집 즐겨찾기, 게임 저장·명예의 전당은 모두 **각자의 브라우저(localStorage)**에 저장돼요. 서버로 전송되지 않아요.
 
-## AI 비서
+## ERICAi
 
-왼쪽 위 🤖 AI 탭(큰 화면)이나 오른쪽 아래 🤖 버튼에서 ERICA LIFE AI를 쓸 수 있어요. 학교생활뿐 아니라 무엇이든 돕는 AI 비서예요.
+ERICAi는 ERICA LIFE의 AI예요. 이름은 ERICA와 AI를 합친 말장난이에요. 상단 메뉴의 ERICAi 로고(큰 화면)나 오른쪽 아래 금색 i 버튼에서 쓸 수 있고, 학교생활뿐 아니라 무엇이든 도와요.
 
 - **실시간 답변**: 글자가 써 내려가듯 바로 보이고, ⏹ 멈추기 · 🔄 다시 답변 · 📋 복사 · 🔊 듣기(읽어 주기)
 - **보기 좋은 답변**: 제목·목록·표·코드 블록(복사 버튼)·수식(LaTeX, KaTeX로 표시)

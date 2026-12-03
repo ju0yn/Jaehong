@@ -21,8 +21,10 @@
 .brand small { font-size: .75rem; color: #5B6B7D; }
 .gnb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; list-style: none; font-weight: 700; }
 .gnb a:hover { color: var(--blue); }
-.gnb .ai { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; background: var(--blue); color: #fff; }
-.gnb .ai:hover { background: var(--blue-dark); color: #fff; }
+/* ERICAi: 버튼 없이 로고 그대로 */
+.gnb .ericai-link { display: block; padding: 6px 0; transition: opacity .2s, transform .2s; }
+.gnb .ericai-link img { display: block; height: 24px; width: auto; }
+.gnb .ericai-link:hover { opacity: .85; transform: translateY(-1px); }
 
 /* 첫 화면 사진 */
 .home-hero { position: relative; height: 620px; overflow: hidden; background: #0A2B4E; color: #fff; }

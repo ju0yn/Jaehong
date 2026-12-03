@@ -36,22 +36,22 @@ document.querySelectorAll("footer").forEach((f) => {
 });
 
 
-// 4) ERICA LIFE AI 비서 (Firebase 설정을 먼저 불러온 뒤 공통 위젯 실행)
+// 4) ERICAi (ERICA LIFE의 AI) (Firebase 설정을 먼저 불러온 뒤 공통 위젯 실행)
 (function () {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "css/assistant.css?v=20261203a";
+  css.href = "css/assistant.css?v=20261203e";
   document.head.appendChild(css);
 
   const config = document.createElement("script");
   config.src = "js/firebase-config.js?v=20261202c";
   config.onload = () => {
-    // 도우미(마크다운·내 기록·사이트 기능) → 비서 순서로 불러와요
+    // 도우미(마크다운·내 기록·사이트 기능) → ERICAi 순서로 불러와요
     const tools = document.createElement("script");
-    tools.src = "js/assistant-tools.js?v=20261203c";
+    tools.src = "js/assistant-tools.js?v=20261203e";
     tools.onload = () => {
       const assistant = document.createElement("script");
-      assistant.src = "js/assistant.js?v=20261203d";
+      assistant.src = "js/assistant.js?v=20261203e";
       document.body.appendChild(assistant);
     };
     document.body.appendChild(tools);
