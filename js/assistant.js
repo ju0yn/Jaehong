@@ -1,4 +1,4 @@
-// ERICA LIFE AI 비서 — Firebase AI Logic(Gemini) + Firestore 실시간 상담
+// ERICAi (ERICA LIFE의 AI) — Firebase AI Logic(Gemini) + Firestore 실시간 상담
 // 할 수 있는 것: 실시간으로 써 내려가는 답변(스트리밍)·멈추기·다시 답변, 마크다운·표·코드·수식,
 // 사진·PDF·텍스트 파일 읽기, 링크 내용 읽기, 코드 실행으로 계산, 내 시간표·학점·공부 기록 참고,
 // 사이트 기능 실행(시간표·알람·목표·학점 추가, 페이지 이동), 말로 묻기·읽어 주기, ERICA 학교생활 지식
@@ -14,7 +14,7 @@
   try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || "{}")); } catch (e) { /* 기본값 */ }
   const savePrefs = () => localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
 
-  const WELCOME = "안녕하세요! **ERICA LIFE AI**예요 😊\n무엇이든 물어보세요. 이런 걸 잘해요:\n"
+  const WELCOME = "안녕하세요! **ERICAi**예요 😊\n무엇이든 물어보세요. 이런 걸 잘해요:\n"
     + "- 📚 **공부**: 개념 설명, 문제 풀이(사진·PDF로 보내도 돼요), 요약, 예상 문제\n"
     + "- ✍️ **글쓰기**: 레포트·자기소개서·교수님께 보낼 메일, 번역, 맞춤법\n"
     + "- 💻 **코딩·계산**: 코드 작성·디버깅, 복잡한 계산은 직접 실행해서 확인\n"
@@ -24,16 +24,16 @@
   const launcher = document.createElement("button");
   launcher.className = "ai-launcher";
   launcher.type = "button";
-  launcher.setAttribute("aria-label", "ERICA LIFE AI 비서 열기");
-  launcher.textContent = "🤖";
+  launcher.setAttribute("aria-label", "ERICAi 열기");
+  launcher.innerHTML = '<img src="images/ericai-icon.svg" alt="">';
 
   const panel = document.createElement("section");
   panel.className = "ai-panel";
-  panel.setAttribute("aria-label", "ERICA LIFE AI 비서");
+  panel.setAttribute("aria-label", "ERICAi");
   panel.innerHTML = `
     <header class="ai-head">
-      <div class="ai-mark">🦁</div>
-      <div class="ai-heading"><strong>ERICA LIFE AI</strong><small>공부·글쓰기·코딩·학교생활 무엇이든</small></div>
+      <div class="ai-mark"><img src="images/ericai-icon.svg" alt=""></div>
+      <div class="ai-heading"><strong><img src="images/ericai-logo-white.svg" alt="ERICAi" class="ai-head-logo"></strong><small>공부·글쓰기·코딩·학교생활 무엇이든</small></div>
       <a class="ai-expand" href="ai.html" title="큰 화면으로 보기" aria-label="큰 화면으로 보기">⤢</a>
       <button type="button" data-close aria-label="닫기">×</button>
     </header>
@@ -135,7 +135,7 @@
     if (id) el.dataset.id = id;
     const label = document.createElement("span");
     label.className = "ai-role";
-    label.textContent = role === "user" ? "나" : role === "admin" ? "관리자" : "ERICA AI";
+    label.textContent = role === "user" ? "나" : role === "admin" ? "관리자" : "ERICAi";
     const body = document.createElement("div");
     body.className = role === "user" ? "ai-text" : "ai-md";
     if (role === "user") body.textContent = value;
@@ -405,7 +405,7 @@
     }
   }
   function getSystemPrompt() {
-    return `너는 'ERICA LIFE AI'야. 한양대학교 ERICA 캠퍼스(경기도 안산시 상록구 한양대학로 55) 학생들이 쓰는 생활 사이트 ERICA LIFE에 들어 있는 만능 AI 비서야.
+    return `너는 'ERICAi'(에리카이)야. 이름은 ERICA와 AI를 합친 말이야. 한양대학교 ERICA 캠퍼스(경기도 안산시 상록구 한양대학로 55) 학생들이 쓰는 생활 사이트 ERICA LIFE에 들어 있는 만능 AI야.
 오늘 날짜는 ${todayKST()}(한국 시간)이야. 학기·일정을 말할 때 이 날짜를 기준으로 판단해.
 
 [너의 역할 — 무엇이든 돕는 AI]
@@ -900,7 +900,7 @@ ${ericaKB || "(불러오지 못함)"}
     docs.forEach((item) => {
       const button = document.createElement("button");
       button.className = item.id === selectedOwner ? "selected" : "";
-      const label = item.status === "waiting" ? "🔔 상담 대기" : item.status === "open" ? "🧑 관리자 상담" : "🤖 AI 대화";
+      const label = item.status === "waiting" ? "🔔 상담 대기" : item.status === "open" ? "🧑 관리자 상담" : "✨ ERICAi 대화";
       button.textContent = label + " · " + (item.lastPreview || "새 대화").slice(0, 58);
       button.addEventListener("click", () => {
         selectedOwner = item.id;
@@ -1102,11 +1102,11 @@ ${ericaKB || "(불러오지 못함)"}
         form.hidden = false;
         conversationOwner = current.uid;
         listenConversation(conversationOwner);
-        if (aiService) setStatus("AI 비서가 준비됐어요. 무엇이든 물어보세요!");
+        if (aiService) setStatus("ERICAi가 준비됐어요. 무엇이든 물어보세요!");
       }
     });
   } catch (error) {
     console.error("ERICA LIFE AI assistant init failed", error);
-    setStatus("AI 비서에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
+    setStatus("ERICAi에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.");
   }
 })();
