@@ -66,15 +66,15 @@
 
 /* AI 탭(ai.html): 큰 화면 채팅 */
 .ai-page-body { display: flex; flex-direction: column; min-height: 100dvh; }
-.ai-page-wrap { flex: 1; width: min(920px, 100%); margin: 0 auto; padding: 22px 18px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ai-page-wrap { flex: 1; width: min(1000px, 100%); margin: 0 auto; padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 14px; }
 .ai-page-intro h1 { font-size: 1.45rem; color: #0e4a84; line-height: 1; }
 .ai-page-intro .ai-title-logo { display: block; height: 32px; width: auto; margin-bottom: 8px; }
 .ai-page-intro p { color: #64748b; font-size: .92rem; margin-top: 2px; }
 .ai-page-slot { flex: 1; display: flex; min-height: 0; }
 .ai-panel.ai-panel--page {
   position: static; display: flex; width: 100%;
-  height: max(460px, calc(100dvh - 250px));
-  border-radius: 20px; box-shadow: 0 10px 40px #0f274318;
+  height: max(460px, calc(100dvh - 330px));
+  border-radius: 12px; border: 1px solid #E3E8EF; box-shadow: 0 10px 40px #0f274314;
 }
 .ai-panel--page [data-close] { display: none; }
 .ai-panel--page .ai-messages { padding: 22px; gap: 12px; }
@@ -86,7 +86,7 @@
   .ai-page-intro h1 { font-size: 1.15rem; }
   .ai-page-intro .ai-title-logo { height: 24px; }
   .ai-page-intro p { font-size: .82rem; }
-  .ai-panel.ai-panel--page { height: calc(100dvh - 230px); border-radius: 16px; }
+  .ai-panel.ai-panel--page { height: max(420px, calc(100dvh - 250px)); border-radius: 16px; }
   .ai-panel--page .ai-bubble { max-width: 90%; font-size: .9rem; }
 }
 
