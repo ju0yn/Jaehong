@@ -1,0 +1,19 @@
+/* ---------- 공부 타이머 ---------- */
+.timer-display {
+  font-size: clamp(3rem, 10vw, 5.5rem); font-weight: 800; text-align: center;
+  font-variant-numeric: tabular-nums; color: var(--blue); margin: 18px 0;
+}
+.timer-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.row { display: flex; gap: 10px; }
+.record-list { list-style: none; margin-top: 12px; max-height: 360px; overflow-y: auto; }
+.record-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 4px; border-bottom: 1px solid #eef2f7; font-size: .95rem;
+}
+.record-list .del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: .85rem; }
+.bar-wrap { margin: 8px 0 14px; }
+.bar-label { display: flex; justify-content: space-between; font-size: .9rem; }
+.bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.empty { color: var(--muted); text-align: center; padding: 20px 0; }
+

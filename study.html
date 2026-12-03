@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>공부 타이머 | ERICA LIFE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="logo">🦁 ERICA LIFE</a>
+    <ul>
+      <li><a href="study.html" class="active">📚 공부</a></li>
+      <li><a href="food.html">🍚 맛집</a></li>
+      <li><a href="game.html">🎮 미니게임</a></li>
+      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">📚 공부 타이머</h1>
+    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다.</p>
+
+    <div class="grid-2">
+      <section class="card">
+        <label for="subject"><b>공부할 과목</b></label>
+        <input id="subject" list="subject-list" placeholder="예: 미적분학, 자료구조, 토익">
+        <datalist id="subject-list"></datalist>
+
+        <div class="timer-display" id="display">00:00:00</div>
+
+        <div class="timer-controls">
+          <button class="btn" id="startBtn">▶ 시작</button>
+          <button class="btn gray" id="pauseBtn" disabled>⏸ 일시정지</button>
+          <button class="btn light" id="stopBtn" disabled style="border:2px solid var(--blue)">⏹ 종료 & 저장</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>오늘 공부한 시간: <span id="todayTotal" style="color:var(--blue)">0분</span></h3>
+        <p class="page-sub" style="margin:4px 0 10px">과목별 누적 시간</p>
+        <div id="subjectBars"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>📝 공부 기록</h3>
+        <button class="chip" id="clearBtn">전체 삭제</button>
+      </div>
+      <ul class="record-list" id="records"></ul>
+    </section>
+  </main>
+
+  <footer>© ERICA LIFE</footer>
+  <script src="js/study.js"></script>
+</body>
+</html>

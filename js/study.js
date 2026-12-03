@@ -1,0 +1,151 @@
+// 공부 타이머: 과목별 공부 시간을 재고 localStorage에 저장
+const KEY = "erica-study-records";
+
+const $ = (id) => document.getElementById(id);
+const display = $("display");
+const subjectInput = $("subject");
+const startBtn = $("startBtn");
+const pauseBtn = $("pauseBtn");
+const stopBtn = $("stopBtn");
+
+let records = JSON.parse(localStorage.getItem(KEY) || "[]");
+let elapsed = 0;       // 지금까지 누적된 ms (일시정지 전까지)
+let startedAt = null;  // 현재 구간 시작 시각
+let tick = null;
+
+function fmt(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = String(Math.floor(s / 3600)).padStart(2, "0");
+  const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+  const sec = String(s % 60).padStart(2, "0");
+  return `${h}:${m}:${sec}`;
+}
+
+function fmtMin(ms) {
+  const min = Math.round(ms / 60000);
+  if (min < 60) return `${min}분`;
+  return `${Math.floor(min / 60)}시간 ${min % 60}분`;
+}
+
+function current() {
+  return elapsed + (startedAt ? Date.now() - startedAt : 0);
+}
+
+function render() {
+  display.textContent = fmt(current());
+}
+
+startBtn.onclick = () => {
+  if (!subjectInput.value.trim()) {
+    alert("공부할 과목을 먼저 입력해주세요!");
+    subjectInput.focus();
+    return;
+  }
+  startedAt = Date.now();
+  tick = setInterval(render, 250);
+  subjectInput.disabled = true;
+  startBtn.disabled = true;
+  pauseBtn.disabled = false;
+  stopBtn.disabled = false;
+};
+
+pauseBtn.onclick = () => {
+  elapsed = current();
+  startedAt = null;
+  clearInterval(tick);
+  startBtn.disabled = false;
+  startBtn.textContent = "▶ 계속";
+  pauseBtn.disabled = true;
+};
+
+stopBtn.onclick = () => {
+  const total = current();
+  clearInterval(tick);
+  if (total >= 1000) {
+    records.unshift({
+      subject: subjectInput.value.trim(),
+      ms: total,
+      date: new Date().toISOString(),
+    });
+    save();
+  }
+  elapsed = 0;
+  startedAt = null;
+  subjectInput.disabled = false;
+  startBtn.disabled = false;
+  startBtn.textContent = "▶ 시작";
+  pauseBtn.disabled = true;
+  stopBtn.disabled = true;
+  render();
+};
+
+$("clearBtn").onclick = () => {
+  if (confirm("모든 공부 기록을 삭제할까요?")) {
+    records = [];
+    save();
+  }
+};
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(records));
+  renderRecords();
+}
+
+function renderRecords() {
+  const list = $("records");
+  list.innerHTML = "";
+  if (!records.length) {
+    list.innerHTML = '<li class="empty">아직 기록이 없어요. 첫 공부를 시작해보세요!</li>';
+  }
+  records.forEach((r, i) => {
+    const d = new Date(r.date);
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <span><b></b> · ${fmt(r.ms)}</span>
+      <span>${d.toLocaleDateString("ko-KR")} ${d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}
+        <button class="del" data-i="${i}">삭제</button></span>`;
+    li.querySelector("b").textContent = r.subject; // 사용자 입력은 textContent로 안전하게
+    list.appendChild(li);
+  });
+  list.querySelectorAll(".del").forEach((btn) => {
+    btn.onclick = () => {
+      records.splice(Number(btn.dataset.i), 1);
+      save();
+    };
+  });
+
+  // 오늘 총합
+  const today = new Date().toDateString();
+  const todayMs = records
+    .filter((r) => new Date(r.date).toDateString() === today)
+    .reduce((a, r) => a + r.ms, 0);
+  $("todayTotal").textContent = fmtMin(todayMs);
+
+  // 과목별 막대그래프
+  const bySubject = {};
+  records.forEach((r) => (bySubject[r.subject] = (bySubject[r.subject] || 0) + r.ms));
+  const entries = Object.entries(bySubject).sort((a, b) => b[1] - a[1]);
+  const max = entries.length ? entries[0][1] : 1;
+  const bars = $("subjectBars");
+  bars.innerHTML = entries.length ? "" : '<p class="empty">기록이 쌓이면 여기에 표시돼요.</p>';
+  entries.forEach(([name, ms]) => {
+    const div = document.createElement("div");
+    div.className = "bar-wrap";
+    div.innerHTML = `<div class="bar-label"><span></span><span>${fmtMin(ms)}</span></div>
+      <div class="bar"><span style="width:${(ms / max) * 100}%"></span></div>`;
+    div.querySelector(".bar-label span").textContent = name;
+    bars.appendChild(div);
+  });
+
+  // 과목 자동완성
+  const dl = $("subject-list");
+  dl.innerHTML = "";
+  Object.keys(bySubject).forEach((s) => {
+    const opt = document.createElement("option");
+    opt.value = s;
+    dl.appendChild(opt);
+  });
+}
+
+renderRecords();
+render();
