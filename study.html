@@ -21,15 +21,19 @@
 
   <main class="container">
     <h1 class="page-title">📚 공부 타이머</h1>
-    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다.</p>
+    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다.
+      <br><small>⌨️ 단축키: 과목 입력 후 <kbd>Enter</kbd> 시작 · <kbd>Space</kbd> 시작/일시정지</small></p>
 
     <div class="grid-2">
       <section class="card">
         <label for="subject"><b>공부할 과목</b></label>
         <input id="subject" list="subject-list" placeholder="예: 미적분학, 자료구조, 토익">
         <datalist id="subject-list"></datalist>
+        <div class="recent-subjects" id="recentSubjects"></div>
 
         <div class="timer-display" id="display">00:00:00</div>
+        <label class="pomo"><input type="checkbox" id="pomoToggle"> 🍅 뽀모도로 알림 (25분마다 쉬는 시간 알려주기)</label>
+        <div class="toast" id="toast" role="status"></div>
 
         <div class="timer-controls">
           <button class="btn" id="startBtn">▶ 시작</button>
@@ -40,6 +44,12 @@
 
       <section class="card">
         <h3>오늘 공부한 시간: <span id="todayTotal" style="color:var(--blue)">0분</span></h3>
+        <div class="goal">
+          <label for="goalInput">🎯 오늘 목표</label>
+          <input id="goalInput" type="number" min="10" max="1440" step="10" value="120"> 분
+          <div class="bar goal-bar"><span id="goalFill"></span></div>
+          <small id="goalText"></small>
+        </div>
         <p class="page-sub" style="margin:4px 0 10px">과목별 누적 시간</p>
         <div id="subjectBars"></div>
       </section>
@@ -47,8 +57,19 @@
 
     <section class="card" style="margin-top:20px">
       <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>📅 최근 7일</h3>
+        <span class="streak" id="streak"></span>
+      </div>
+      <div class="week" id="week"></div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
         <h3>📝 공부 기록</h3>
-        <button class="chip" id="clearBtn">전체 삭제</button>
+        <div>
+          <button class="chip" id="csvBtn">⬇️ CSV 내보내기</button>
+          <button class="chip" id="clearBtn">전체 삭제</button>
+        </div>
       </div>
       <ul class="record-list" id="records"></ul>
     </section>
