@@ -11,6 +11,7 @@ let store = null;
 let S = null;   // store.state (화면이 읽는 데이터)
 
 // 공감이 이만큼 넘으면 HOT 게시물
+// 관리자는 공감 수와 상관없이 글을 HOT으로 올리거나(hot: true) HOT에서 내릴 수 있어요(hot: false)
 const HOT_LIKES = 10;
 
 // ---------- 작은 도우미 ----------
@@ -25,7 +26,10 @@ function toast(msg) {
 const isCloud = () => S.mode === "cloud";
 const postOf = (id) => S.posts.find((p) => p.id === id);
 const visible = () => S.posts.filter((p) => !p.deleted);
-const isHot = (p) => p.likes >= HOT_LIKES;
+const isHot = (p) => (p.hot === true || p.hot === false ? p.hot : p.likes >= HOT_LIKES);
+const isPicked = (p) => p.hot === true;   // 관리자가 올린 글
+// HOT 목록 순서: 관리자가 올린 글(최근에 올린 순) → 공감으로 올라온 글(최신순)
+const hotOrder = (a, b) => (isPicked(b) - isPicked(a)) || (isPicked(a) ? (b.hotAt || 0) - (a.hotAt || 0) : b.at - a.at);
 const newest = (a, b) => b.at - a.at;
 const writerName = (p) => (p.anon ? "익명" : esc(p.nick || "닉네임 없음"));
 
@@ -93,7 +97,7 @@ function postItem(p, showBoard) {
         <span>${writerName(p)}</span>
         <span class="like">♥ ${p.likes}</span>
         <span class="cmt">💬 ${p.commentCount}</span>
-        ${isHot(p) ? `<span class="hot">HOT</span>` : ""}
+        ${isHot(p) ? `<span class="hot">${isPicked(p) ? "📌 HOT" : "HOT"}</span>` : ""}
         ${p.sample ? `<span>· 예시 글</span>` : ""}
       </div>
     </a></li>`;
@@ -122,7 +126,7 @@ const myCommented = () => visible().filter((p) => S.myCommented.has(p.id));
 const myScraps = () => visible().filter((p) => S.scrapped.has(p.id));
 function listFor(v) {
   if (v.kind === "b") return visible().filter((p) => p.board === v.board.id).sort(newest);
-  if (v.kind === "hot") return visible().filter(isHot).sort(newest);
+  if (v.kind === "hot") return visible().filter(isHot).sort(hotOrder);
   if (v.kind === "my") return (v.arg === "comments" ? myCommented() : v.arg === "scrap" ? myScraps() : myPosts()).sort(newest);
   if (v.kind === "search") {
     const words = v.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -144,7 +148,7 @@ function renderList() {
       <a href="#write/${v.board.id}" class="btn">✏️ 글쓰기</a>`;
     empty = "아직 글이 없어요. 첫 글을 남겨 보세요!"; key = v.board.id;
   } else if (v.kind === "hot") {
-    head = `<div><h2>🔥 HOT 게시판</h2><p>공감 ${HOT_LIKES}개 이상 받은 글이 모여요</p></div>`;
+    head = `<div><h2>🔥 HOT 게시판</h2><p>공감 ${HOT_LIKES}개 이상 받은 글과 관리자가 고른 글(📌)이 모여요</p></div>`;
     empty = "아직 HOT 게시물이 없어요."; key = "hot";
   } else if (v.kind === "my") {
     const [t, d, e] = MY[v.arg] || MY.posts;
@@ -212,6 +216,9 @@ function articleHtml(p) {
         ${!p.mine && isCloud() ? `<button data-act="report">🚨 신고</button>` : ""}
         ${p.mine ? `<button class="del" data-act="del">🗑 삭제</button>` : ""}
         ${S.admin && !p.mine ? `<button class="del" data-act="admindel">🛡️ 관리자 삭제</button>` : ""}
+        ${S.admin && isCloud() ? (isHot(p)
+          ? `<button class="cm-hotbtn" data-act="unhot">🛡️ HOT에서 내리기</button>`
+          : `<button class="cm-hotbtn" data-act="hot">🛡️ HOT으로 올리기</button>`) : ""}
       </div>`;
 }
 function commentFormHtml(b) {
@@ -315,6 +322,17 @@ document.addEventListener("click", async (e) => {
     await run(() => store.report(p.id, cid || null, reason), "🚨 신고했어요. 관리자가 확인할게요").catch(() => {});
     return;
   }
+  if (act === "hot" || act === "unhot") {
+    if (!S.admin) return;
+    const up = act === "hot";
+    if (!up && !confirm(p.likes >= HOT_LIKES
+      ? `공감 ${p.likes}개라 자동으로 HOT에 오른 글이에요. 그래도 HOT에서 내릴까요?`
+      : "이 글을 HOT 게시판에서 내릴까요?")) return;
+    btn.disabled = true;
+    await run(() => store.setHot(p.id, up), up ? "📌 HOT 게시판에 올렸어요" : "HOT 게시판에서 내렸어요").catch(() => {});
+    btn.disabled = false;
+    return;
+  }
   if (act === "del" || act === "admindel") {
     if (cid) {
       if (!confirm("댓글을 삭제할까요?")) return;
@@ -406,7 +424,7 @@ async function renderAdmin() {
 function renderSide() {
   const mini = (p) => `<li><a href="#p/${p.id}"><span class="t">${esc(p.title)}</span>
     <small>${boardOf(p.board).name} · <span class="like">♥ ${p.likes}</span> · 💬 ${p.commentCount}</small></a></li>`;
-  const hot = visible().filter(isHot).sort((a, b) => b.likes - a.likes).slice(0, 4);
+  const hot = visible().filter(isHot).sort((a, b) => (isPicked(b) - isPicked(a)) || b.likes - a.likes).slice(0, 4);
   const recent = visible().sort(newest).slice(0, 5);
   let me;
   if (isCloud() && !S.user) {

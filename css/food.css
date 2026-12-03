@@ -81,3 +81,19 @@
 .fav.on, .fav:hover { color: #f59e0b; }
 .tel { color: var(--blue); font-weight: 700; text-decoration: underline; }
 .approx { display: block; margin-top: 4px; color: #b45309; font-size: .78rem; }
+
+/* ---------- 🍀 지금 추천 ---------- */
+.rec { margin-bottom: 18px; padding: 20px 22px; background: linear-gradient(135deg, #fffdf5 0%, #f0f7ff 100%); border: 1px solid #e6eef8; }
+.rec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.rec-head h2 { font-size: 1.25rem; }
+.rec-head small { color: var(--muted); font-size: .85rem; }
+.rec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.rec-item { position: relative; display: flex; align-items: flex-start; gap: 10px; text-align: left; padding: 14px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; cursor: pointer; font: inherit; color: inherit; transition: transform .15s, box-shadow .2s, border-color .2s; min-width: 0; }
+.rec-item:hover { transform: translateY(-3px); border-color: #bfd4ec; box-shadow: 0 8px 20px rgba(15, 40, 80, .1); }
+.rec-rank { position: absolute; top: -8px; left: -8px; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: .78rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.rec-e { font-size: 2rem; line-height: 1; }
+.rec-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rec-body b { overflow-wrap: anywhere; }
+.rec-menu { font-size: .86rem; color: var(--muted); }
+.rec-why { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.rec-why i { font-style: normal; font-size: .74rem; background: var(--sky); color: var(--blue); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }

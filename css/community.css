@@ -130,3 +130,7 @@
   .cm-boards .cm-board-group + .cm-board-group { margin-top: 6px; }
   .cm-cform { flex-wrap: wrap; }
 }
+
+/* 관리자: HOT 게시판 올리기·내리기 */
+.cm-actions button.cm-hotbtn { color: #c2410c; border-color: #fed7aa; background: #fff7ed; font-weight: 700; }
+.cm-actions button.cm-hotbtn:hover { background: #ffedd5; }
