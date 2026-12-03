@@ -1,0 +1,218 @@
+// ---------- 시간표 ----------
+// 수업 목록은 이 브라우저(localStorage)에 저장돼요.
+
+const TT_KEY = "ericaTimetable";
+const DAYS = ["월", "화", "수", "목", "금", "토"];
+const COLORS = ["#0e4a84", "#2563eb", "#0891b2", "#059669", "#65a30d", "#d97706", "#dc2626", "#db2777", "#7c3aed", "#475569"];
+const START_HOUR = 9;   // 시간표 맨 위
+const END_HOUR = 21;    // 시간표 맨 아래
+
+let classes = load();
+let pickedColor = COLORS[0];
+let editingId = null;   // 고치는 중인 수업 (없으면 null)
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(TT_KEY)) || []; } catch (e) { return []; }
+}
+function save() {
+  try { localStorage.setItem(TT_KEY, JSON.stringify(classes)); } catch (e) { /* 저장 공간이 없으면 무시 */ }
+}
+
+// "09:30" → 570 (분)
+const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const $ = (id) => document.getElementById(id);
+
+// 요일 버튼과 색상 버튼 만들기
+$("ttDays").innerHTML = DAYS.map((d, i) =>
+  `<label><input type="checkbox" value="${i}"><span>${d}</span></label>`).join("");
+$("ttColors").innerHTML = COLORS.map((c) =>
+  `<button type="button" style="background:${c}" data-color="${c}" aria-label="색상 ${c}"></button>`).join("");
+$("ttColors").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  pickedColor = b.dataset.color;
+  paintColorButtons();
+});
+function paintColorButtons() {
+  document.querySelectorAll("#ttColors button").forEach((b) => b.classList.toggle("on", b.dataset.color === pickedColor));
+}
+
+function readForm() {
+  const days = [...document.querySelectorAll("#ttDays input:checked")].map((i) => Number(i.value));
+  return {
+    name: $("ttName").value.trim(),
+    days,
+    start: $("ttStart").value,
+    end: $("ttEnd").value,
+    room: $("ttRoom").value.trim(),
+    prof: $("ttProf").value.trim(),
+    credit: Number($("ttCredit").value) || 0,
+    color: pickedColor,
+  };
+}
+
+function check(c) {
+  if (!c.name) return "과목명을 입력해 주세요.";
+  if (!c.days.length) return "요일을 하나 이상 골라 주세요.";
+  if (!c.start || !c.end) return "시간을 입력해 주세요.";
+  if (toMin(c.end) <= toMin(c.start)) return "끝 시간이 시작 시간보다 늦어야 해요.";
+  if (toMin(c.start) < START_HOUR * 60 || toMin(c.end) > END_HOUR * 60) return `${START_HOUR}시~${END_HOUR}시 사이 수업만 넣을 수 있어요.`;
+  return "";
+}
+
+function resetForm() {
+  editingId = null;
+  $("formTitle").textContent = "➕ 수업 추가";
+  $("ttSave").textContent = "시간표에 넣기";
+  $("ttCancel").hidden = true;
+  $("ttDelete").hidden = true;
+  $("ttName").value = "";
+  $("ttRoom").value = "";
+  $("ttProf").value = "";
+  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = false));
+  pickedColor = COLORS[classes.length % COLORS.length];
+  paintColorButtons();
+}
+
+$("ttSave").addEventListener("click", () => {
+  const c = readForm();
+  const err = check(c);
+  $("ttMsg").textContent = err;
+  if (err) return;
+  if (editingId) {
+    classes = classes.map((x) => (x.id === editingId ? { ...x, ...c } : x));
+  } else {
+    classes.push({ id: Date.now(), ...c });
+  }
+  save();
+  resetForm();
+  render();
+});
+
+$("ttSat").addEventListener("change", render);
+$("ttCancel").addEventListener("click", () => { $("ttMsg").textContent = ""; resetForm(); });
+
+$("ttDelete").addEventListener("click", () => {
+  const c = classes.find((x) => x.id === editingId);
+  if (!c || !confirm(`'${c.name}' 수업을 시간표에서 지울까요?`)) return;
+  classes = classes.filter((x) => x.id !== editingId);
+  save();
+  resetForm();
+  render();
+});
+
+// 수업 칸을 누르면 폼으로 불러와서 고치기
+function startEdit(id) {
+  const c = classes.find((x) => x.id === id);
+  if (!c) return;
+  editingId = id;
+  $("formTitle").textContent = "✏️ 수업 고치기";
+  $("ttSave").textContent = "고친 내용 저장";
+  $("ttCancel").hidden = false;
+  $("ttDelete").hidden = false;
+  $("ttName").value = c.name;
+  $("ttStart").value = c.start;
+  $("ttEnd").value = c.end;
+  $("ttRoom").value = c.room;
+  $("ttProf").value = c.prof;
+  $("ttCredit").value = c.credit;
+  document.querySelectorAll("#ttDays input").forEach((i) => (i.checked = c.days.includes(Number(i.value))));
+  pickedColor = c.color;
+  paintColorButtons();
+  $("ttMsg").textContent = "";
+  $("ttName").focus();
+}
+
+$("ttGrid").addEventListener("click", (e) => {
+  const b = e.target.closest(".tt-block");
+  if (b) startEdit(Number(b.dataset.id));
+});
+
+// 같은 요일에 시간이 겹치는 수업 찾기
+function clashIds() {
+  const ids = new Set();
+  classes.forEach((a, i) => classes.slice(i + 1).forEach((b) => {
+    const sameDay = a.days.some((d) => b.days.includes(d));
+    const overlap = toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+    if (sameDay && overlap) { ids.add(a.id); ids.add(b.id); }
+  }));
+  return ids;
+}
+
+function render() {
+  // 토요일 수업이 있거나 '토요일도 보기'를 켜면 6일 표시
+  const hasSat = classes.some((c) => c.days.includes(5));
+  const showDays = DAYS.slice(0, $("ttSat").checked || hasSat ? 6 : 5);
+  const hours = END_HOUR - START_HOUR;
+  const grid = $("ttGrid");
+  const clashes = clashIds();
+  const now = new Date();
+  const todayIdx = (now.getDay() + 6) % 7;            // 월=0 … 일=6
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  grid.style.gridTemplateColumns = `44px repeat(${showDays.length}, minmax(90px, 1fr))`;
+
+  let html = `<div></div>` + showDays.map((d, i) => `<div class="tt-head${i === todayIdx ? " today" : ""}">${d}</div>`).join("");
+  html += `<div class="tt-times">` +
+    Array.from({ length: hours }, (_, i) => `<div>${START_HOUR + i}</div>`).join("") + `</div>`;
+
+  showDays.forEach((_, di) => {
+    html += `<div class="tt-col${di === todayIdx ? " today" : ""}" style="height:calc(var(--hour) * ${hours})">`;
+    classes.filter((c) => c.days.includes(di)).forEach((c) => {
+      const top = (toMin(c.start) - START_HOUR * 60) / 60;
+      const len = (toMin(c.end) - toMin(c.start)) / 60;
+      const isNow = di === todayIdx && nowMin >= toMin(c.start) && nowMin < toMin(c.end);
+      html += `<button class="tt-block${clashes.has(c.id) ? " clash" : ""}${isNow ? " now" : ""}" data-id="${c.id}"
+        style="top:calc(var(--hour) * ${top});height:calc(var(--hour) * ${len});background:${c.color}">
+        <b>${esc(c.name)}</b>${esc(c.room)}<br><small>${c.start}~${c.end}</small></button>`;
+    });
+    // 오늘 칸에 지금 시각을 빨간 선으로
+    if (di === todayIdx && nowMin >= START_HOUR * 60 && nowMin <= END_HOUR * 60) {
+      html += `<div class="tt-nowline" style="top:calc(var(--hour) * ${(nowMin - START_HOUR * 60) / 60})"></div>`;
+    }
+    html += `</div>`;
+  });
+  grid.innerHTML = html;
+  renderList();
+  renderSummary();
+}
+
+// 총 학점과 일주일 수업 시간
+function renderSummary() {
+  const credits = classes.reduce((sum, c) => sum + c.credit, 0);
+  const clashCount = clashIds().size;
+  const minutes = classes.reduce((sum, c) => sum + (toMin(c.end) - toMin(c.start)) * c.days.length, 0);
+  $("ttSummary").innerHTML = classes.length
+    ? `수업 <b>${classes.length}</b>개 · 총 <b>${credits}</b>학점 · 일주일에 <b>${Math.floor(minutes / 60)}시간${minutes % 60 ? " " + (minutes % 60) + "분" : ""}</b> 수업`
+      + (clashCount ? ` · <b style="color:#dc2626">⚠️ 시간 겹침 ${clashCount}개</b>` : "")
+    : "수업을 추가하면 총 학점이 계산돼요.";
+}
+
+// 아래쪽 수업 목록 (요일·시간 순)
+function renderList() {
+  const list = $("ttList");
+  if (!classes.length) {
+    list.innerHTML = `<li class="empty">아직 수업이 없어요. 왼쪽에서 추가해 보세요.</li>`;
+    return;
+  }
+  const sorted = [...classes].sort((a, b) => Math.min(...a.days) - Math.min(...b.days) || toMin(a.start) - toMin(b.start));
+  list.innerHTML = sorted.map((c) => `
+    <li>
+      <span><span class="dot" style="background:${c.color}"></span><b>${esc(c.name)}</b>
+        <small style="color:var(--muted)">· ${c.days.map((d) => DAYS[d]).join("")} ${c.start}~${c.end}${c.room ? " · " + esc(c.room) : ""}${c.prof ? " · " + esc(c.prof) + " 교수님" : ""}</small></span>
+      <span>${c.credit}학점</span>
+    </li>`).join("");
+}
+
+$("ttClear").addEventListener("click", () => {
+  if (!classes.length || !confirm("시간표의 수업을 모두 지울까요?")) return;
+  classes = [];
+  save();
+  resetForm();
+  render();
+});
+
+resetForm();
+render();
+setInterval(render, 60 * 1000);   // 1분마다 현재 시각 선 갱신
