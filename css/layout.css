@@ -34,3 +34,12 @@ footer { text-align: center; color: var(--muted); padding: 30px; font-size: .85r
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s;
 }
 .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+
+/* 메인: 오늘의 추천 맛집 */
+.today-pick { display: block; margin-top: 24px; background: linear-gradient(135deg, #fff7e6, #fffbeb); border: 1px solid #fde3b0; transition: transform .2s; }
+.today-pick:hover { transform: translateY(-3px); }
+.today-pick .tp-label { font-size: .85rem; font-weight: 800; color: #b45309; }
+.today-pick .tp-name { font-size: 1.4rem; font-weight: 900; margin: 4px 0; }
+.today-pick .tp-meta { color: var(--muted); }
+.today-pick .tp-meta b { color: #d97706; }
+.today-pick .tp-go { margin-top: 8px; font-weight: 700; color: var(--blue); }
