@@ -83,3 +83,19 @@
 .dots i { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0; }
 .dots i.done { background: #93c5fd; }
 .dots i.now { background: var(--blue); transform: scale(1.25); }
+.choice .key { display: inline-block; min-width: 22px; text-align: center; font-size: .75rem; color: var(--muted); background: var(--bg); border: 1px solid #e2e8f0; border-radius: 5px; margin-right: 6px; font-family: inherit; }
+.deltas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.deltas span { font-size: .82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.deltas .up { background: #dcfce7; color: #15803d; }
+.deltas .down { background: #fee2e2; color: #b91c1c; }
+.hof { border-top: 1px dashed #cbd5e1; margin-top: 10px; padding-top: 18px; }
+.hof h3 small { color: var(--muted); font-weight: 500; font-size: .85rem; }
+.hof-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; text-align: center; }
+.hof-grid div { background: #fffbeb; border-radius: 12px; padding: 12px 8px; }
+.hof-grid small, .hof-grid span { display: block; color: var(--muted); font-size: .78rem; }
+.hof-grid b { font-size: 1.05rem; }
+.hof .badges { justify-content: flex-start; align-items: center; }
+.hof .badges small { color: var(--muted); margin-right: 4px; }
+@media (max-width: 600px) { .hof-grid { grid-template-columns: 1fr; } }
+.giveup { display: block; margin: 12px 0 0 auto; background: none; border: none; color: var(--muted); font-size: .8rem; cursor: pointer; font-family: inherit; }
+.giveup:hover { color: #dc2626; text-decoration: underline; }

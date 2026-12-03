@@ -431,6 +431,7 @@ function probOf(c) { return typeof c.p === "function" ? c.p(S) : c.p; }
 function resolve(ev, ci) {
   const c = ev.choices[ci];
   let ok = true, p, msg, out = null;
+  const before = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, gpa: S.gpa, worth: netWorth() };
   if (c.custom) {
     ({ ok, p, msg } = c.custom());
   } else {
@@ -451,7 +452,10 @@ function resolve(ev, ci) {
   // "실패" 쪽이어도 좋은 결과(행복이 오르는 결과)면 ❌ 대신 🎉
   const good = out && out.good !== undefined ? out.good : ok || ((out && out.fx && out.fx.happy) || 0) > 0;
   log(msg, p !== undefined && ok && p < 0.1);
-  return { ok, good, p, msg, rare: p !== undefined && ok && p < 0.1 };
+  // 이번 선택으로 바뀐 능력치·재산
+  const after = { health: S.health, happy: S.happy, smart: S.smart, looks: S.looks, social: S.social, gpa: S.gpa, worth: netWorth() };
+  const delta = Object.fromEntries(Object.keys(before).map((k) => [k, after[k] - before[k]]).filter(([, v]) => v));
+  return { ok, good, p, msg, delta, rare: p !== undefined && ok && p < 0.1 };
 }
 
 // ---------------- 1년 경과 ----------------
@@ -584,7 +588,11 @@ function renderProfile() {
       ${bar("🧠 지능", S.smart, "#3b82f6")}
       ${bar("✨ 매력", S.looks, "#ec4899")}
       ${bar("🤝 인맥", S.social, "#10b981")}
-    </div>`;
+    </div>
+    ${S.dead ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
+  if ($("giveupBtn")) $("giveupBtn").onclick = () => {
+    if (confirm("지금 인생을 포기하고 처음 화면으로 돌아갈까요? (저장된 진행도 지워져요)")) { clearSave(); startScreen(); }
+  };
 }
 
 function renderLog() {
@@ -610,8 +618,11 @@ function startScreen() {
       <h2>새로운 인생이 기다리고 있어요</h2>
       <p>성별, 집안, 입학 나이는 운명이 정해요.<br>학과를 고르고, 매년 선택을 하며 마지막 순간까지 살아보세요.</p>
       <button class="btn" id="rollBtn">🎲 운명 뽑기</button>
-    </div>`;
-  $("rollBtn").onclick = rollScreen;
+      ${hasSave() ? `<button class="btn gray" id="continueBtn">▶ 이어하기 (${savedAge()}살)</button>` : ""}
+    </div>
+    ${hallOfFame()}`;
+  $("rollBtn").onclick = () => { if (!hasSave() || confirm("저장된 인생이 사라져요. 새로 시작할까요?")) { clearSave(); rollScreen(); } };
+  if ($("continueBtn")) $("continueBtn").onclick = () => { loadGame(); playTurn(); };
 }
 
 function rollScreen() {
@@ -651,6 +662,7 @@ function deptScreen() {
 }
 
 function playTurn() {
+  saveGame();
   renderProfile();
   renderLog();
   const ev = nextEvent();
@@ -661,11 +673,11 @@ function playTurn() {
     <div class="event-title">${ev.title}</div>
     <p>${text}</p>
     <div class="choices" id="choices"></div>`;
-  visibleChoices(ev).forEach(({ c, i }) => {
+  visibleChoices(ev).forEach(({ c, i }, k) => {
     const p = c.custom ? undefined : probOf(c);
     const b = document.createElement("button");
     b.className = "choice";
-    b.innerHTML = `${c.label}${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
+    b.innerHTML = `<span><kbd class="key">${k + 1}</kbd> ${c.label}</span>${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
     b.onclick = () => showResult(resolve(ev, i));
     $("choices").appendChild(b);
   });
@@ -678,6 +690,7 @@ function showResult(r) {
   $("screen").innerHTML = `
     <div class="stage">${S.age}살 · ${slotName()}</div>
     <div class="result-msg ${r.rare ? "rare" : ""}">${r.p === undefined ? "📝" : r.ok ? "✅" : r.good ? "🎉" : "❌"} ${r.msg}</div>
+    ${deltaChips(r.delta)}
     <div style="text-align:center;margin-top:18px">
       <button class="btn" id="nextBtn">${S.slot < 2 ? "다음 ▶" : "1년 보내기 ⏩"}</button>
     </div>`;
@@ -691,6 +704,8 @@ function showResult(r) {
 
 function ending() {
   const L = lifeSummary();
+  saveRecord(L);
+  clearSave();
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -710,9 +725,95 @@ function ending() {
       <div class="badges">${L.badges.map((b) => `<span>${b}</span>`).join("") || "<span>평범하지만 소중한 인생</span>"}</div>
       <div class="odds">당신의 인생은 약 <b>${koreanNumber(L.odds)}</b>분의 1</div>
       ${legend ? '<p class="rare">🌍 지구 인구 80억 명 중에서도 다시 나오기 어려운 인생이에요!</p>' : ""}
-      <div style="margin-top:22px"><button class="btn" id="again">🔄 다시 태어나기</button></div>
+      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button><button class="btn" id="again">🔄 다시 태어나기</button></div>
     </div>`;
   $("again").onclick = startScreen;
+  $("shareBtn").onclick = () => {
+    const text = `🦁 에리카에서 살아남기
+${S.enrollAge}살 ${S.dept.name} 입학 → ${L.age}살까지
+🎓 ${L.degree} · 💼 ${L.lastJob}
+👨‍👩‍👧 ${L.family} · 자녀 ${L.kids}
+💰 ${won(L.worth)}
+🏅 ${L.badges.join(" ")}
+✨ 당신의 인생은 약 ${koreanNumber(L.odds)}분의 1
+${location.href}`;
+    navigator.clipboard.writeText(text).then(() => ($("shareBtn").textContent = "✅ 복사됐어요!"));
+  };
 }
 
+
+// 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
+document.addEventListener("keydown", (e) => {
+  if (!document.getElementById("screen") || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  const n = Number(e.key);
+  const choices = document.querySelectorAll("#choices .choice, #deptGrid .choice");
+  if (n >= 1 && n <= choices.length) { e.preventDefault(); choices[n - 1].click(); return; }
+  if (e.key === "Enter" || e.code === "Space") {
+    const next = document.querySelector("#nextBtn, #accept, #rollBtn, #again");
+    if (next) { e.preventDefault(); next.click(); }
+  }
+});
+
+// 결과 화면의 능력치 변화 표시: ❤️ -5  😊 +3  💰 +300만원
+function deltaChips(delta) {
+  if (!delta || !Object.keys(delta).length) return "";
+  const icons = { health: "❤️ 건강", happy: "😊 행복", smart: "🧠 지능", looks: "✨ 매력", social: "🤝 인맥", gpa: "🎓 학점", worth: "💰 자산" };
+  return `<div class="deltas">${Object.entries(delta).map(([k, v]) => {
+    const val = k === "worth" ? won(Math.abs(v)) : k === "gpa" ? Math.abs(v).toFixed(2) : Math.abs(v);
+    return `<span class="${v > 0 ? "up" : "down"}">${icons[k]} ${v > 0 ? "+" : "-"}${val}</span>`;
+  }).join("")}</div>`;
+}
+
+// ---------------- 명예의 전당 (이 브라우저에 저장) ----------------
+const HOF_KEY = "erica-game-hof";
+function loadHof() {
+  return JSON.parse(localStorage.getItem(HOF_KEY) || '{"plays":0,"best":{},"badges":[]}');
+}
+function saveRecord(L) {
+  const h = loadHof();
+  h.plays++;
+  const rec = { age: L.age, worth: L.worth, odds: L.odds, job: L.lastJob, dept: S.dept.name };
+  if (!h.best.age || rec.age > h.best.age.age) h.best.age = rec;
+  if (!h.best.worth || rec.worth > h.best.worth.worth) h.best.worth = rec;
+  if (!h.best.odds || rec.odds > h.best.odds.odds) h.best.odds = rec;
+  h.badges = [...new Set([...h.badges, ...L.badges])];
+  localStorage.setItem(HOF_KEY, JSON.stringify(h));
+}
+function hallOfFame() {
+  const h = loadHof();
+  if (!h.plays) return "";
+  const b = h.best;
+  return `
+    <div class="hof">
+      <h3>🏆 명예의 전당 <small>${h.plays}번의 인생</small></h3>
+      <div class="hof-grid">
+        <div><small>🎂 최장수</small><b>${b.age.age}살</b><span>${b.age.dept}</span></div>
+        <div><small>💰 최고 재산</small><b>${won(b.worth.worth)}</b><span>${b.worth.job}</span></div>
+        <div><small>🍀 가장 희귀한 인생</small><b>${koreanNumber(b.odds.odds)}분의 1</b><span>${b.odds.dept}</span></div>
+      </div>
+      <div class="badges"><small>모은 업적 ${h.badges.length}개</small>${h.badges.map((x) => `<span>${x}</span>`).join("")}</div>
+    </div>`;
+}
+
+// ---------------- 이어하기 (매 턴 자동 저장) ----------------
+const SAVE_KEY = "erica-game-save";
+function saveGame() {
+  if (!S || S.dead || !S.dept) return;
+  const data = { ...S, badges: [...S.badges], dept: DEPTS.indexOf(S.dept), family: S.family.key };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+}
+function loadGame() {
+  const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if (!data) return false;
+  data.badges = new Set(data.badges);
+  data.dept = DEPTS[data.dept];
+  data.family = FAMILIES.find((f) => f.key === data.family);
+  S = data;
+  return true;
+}
+function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
+function savedAge() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)).age; } catch (e) { return "?"; } }
+function clearSave() { localStorage.removeItem(SAVE_KEY); }
+
+// 모든 함수가 준비된 뒤에 시작 화면을 띄워요
 if (document.getElementById("screen")) startScreen();
