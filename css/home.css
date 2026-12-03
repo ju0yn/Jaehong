@@ -10,8 +10,8 @@
 .home-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,26,48,.82) 0%, rgba(6,26,48,.55) 45%, rgba(6,26,48,.05) 80%); }
 .home-hero .h-wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-bottom: 96px; box-sizing: border-box; }
 .home-hero .eyebrow { color: #F4C04E; font-size: .9rem; letter-spacing: 3px; }
-/* 큰 문구 자리 (지금은 비워 둠) */
-.home-hero .headline { margin-top: 18px; min-height: 150px; font-size: clamp(2.2rem, 5vw, 3.75rem); line-height: 1.25; font-weight: 700; letter-spacing: -1px; }
+/* 큰 문구 */
+.home-hero .headline { margin-top: 14px; font-size: clamp(2.6rem, 7vw, 5rem); letter-spacing: 2px; line-height: 1.15; font-weight: 700; }
 .home-hero .lead { margin-top: 20px; max-width: 520px; font-size: 1.1rem; line-height: 1.7; color: #DCE5EF; }
 .home-hero .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
 .h-cta { padding: 14px 27px; border-radius: 6px; border: 1px solid #fff; background: #fff; color: #0A2B4E; font-weight: 700; }
@@ -108,7 +108,6 @@
 @media (max-width: 640px) {
   .home-hero { height: 520px; }
   .home-hero::after { background: linear-gradient(rgba(6,26,48,.55), rgba(6,26,48,.82)); }
-  .home-hero .headline { min-height: 90px; }
   .home-hero .lead { font-size: 1rem; }
   .quick a { padding: 20px 6px; }
   .quick small { display: none; }
