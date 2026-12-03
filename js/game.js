@@ -51,7 +51,7 @@ function rollLife() {
   const fam = weightedPick(FAMILIES, (f) => f.p);
   const ent = weightedPick(ENROLL_AGES, (a) => a.w);
   S = {
-    gender, family: fam, enrollAge: ent.age, age: ent.age,
+    name: "에리카인", gender, family: fam, enrollAge: ent.age, age: ent.age,
     health: rnd(55, 90), happy: rnd(50, 80), smart: rnd(30, 80), looks: rnd(30, 80), social: rnd(30, 70),
     money: fam.money, gpa: 3.0, spec: 0,
     phase: "start", dept: null, univYear: 0, degree: "고졸",
@@ -77,7 +77,7 @@ function beginLife(deptIndex) {
   S.prob *= 1 / DEPTS.length;
   apply(S.dept.bonus);
   S.phase = "univ";
-  log(`${S.enrollAge}살, 한양대 ERICA ${S.dept.name}에 입학했다. 🎓`);
+  log(`${S.enrollAge}살, ${j(S.name, "이", "가")} 한양대 ERICA ${S.dept.name}에 입학했다. 🎓`);
 }
 
 function apply(fx) {
@@ -93,7 +93,19 @@ function log(text, important = false) {
 }
 
 // ---------------- 상태를 바꾸는 사건들 (이벤트 데이터에서 호출) ----------------
-function setPartner(S) { S.partner = { name: pick(NAMES), years: 0 }; }
+// 새 연인 만들기: 내 이름, 이번 인생에서 만났던 사람, 최근 인생들에서 만난 이름은 피해요
+const RECENT_NAMES_KEY = "erica-game-recent-names";
+function setPartner(S) {
+  let recent = [];
+  try { recent = JSON.parse(localStorage.getItem(RECENT_NAMES_KEY) || "[]"); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  S.metNames = S.metNames || [];
+  const avoid = new Set([S.name, ...S.metNames, ...recent]);
+  const pool = NAMES.filter((n) => !avoid.has(n));
+  const name = pick(pool.length ? pool : NAMES);
+  S.partner = { name, years: 0 };
+  S.metNames.push(name);
+  try { localStorage.setItem(RECENT_NAMES_KEY, JSON.stringify([name, ...recent.filter((n) => n !== name)].slice(0, 20))); } catch (e) { /* 무시 */ }
+}
 function breakUp(S) { S.partner = null; }
 function marry(S) {
   S.married = true;
@@ -576,7 +588,7 @@ function renderProfile() {
     <div class="who">
       <div class="avatar">${avatar()}</div>
       <div>
-        <div class="age">${S.age}살 <small>${S.gender === "남" ? "남자" : "여자"} · ${S.family.emoji} ${S.family.name}</small></div>
+        <div class="age">${esc(S.name)} <span class="age-num">${S.age}살</span> <small>${S.gender === "남" ? "남자" : "여자"} · ${S.family.emoji} ${S.family.name}</small></div>
         <div class="phase">${phaseLabel()}</div>
         <div class="fam">${familyLabel()}</div>
       </div>
@@ -638,12 +650,32 @@ function rollScreen() {
     <div class="rstats">
       ${stat("❤️ 건강", S.health)}${stat("😊 행복", S.happy)}${stat("🧠 지능", S.smart)}${stat("✨ 매력", S.looks)}${stat("🤝 인맥", S.social)}${stat("💰 시작 자금", won(S.money))}
     </div>
+    <div class="name-row">
+      <label for="nameInput">✍️ 내 이름</label>
+      <input id="nameInput" maxlength="10" placeholder="이름을 입력하세요 (최대 10자)" value="${esc(typedName)}">
+    </div>
     <div class="row-btns">
       <button class="btn gray" id="reroll">🎲 다시 뽑기</button>
       <button class="btn" id="accept">이 인생으로 시작 →</button>
     </div>`;
+  $("nameInput").oninput = (e) => (typedName = e.target.value);
+  $("nameInput").onkeydown = (e) => { if (e.key === "Enter") $("accept").click(); };
   $("reroll").onclick = rollScreen;
-  $("accept").onclick = deptScreen;
+  $("accept").onclick = () => {
+    const name = $("nameInput").value.trim().slice(0, 10);
+    if (!name) { $("nameInput").focus(); $("nameInput").classList.add("shake"); setTimeout(() => $("nameInput").classList.remove("shake"), 400); return; }
+    S.name = name;
+    localStorage.setItem("erica-game-name", name);
+    deptScreen();
+  };
+}
+
+// 이름 입력칸에 적은 내용은 '다시 뽑기'를 해도 유지돼요 (지난번 이름을 기억)
+let typedName = localStorage.getItem("erica-game-name") || "";
+
+// 사용자가 입력한 글자를 화면에 그대로 넣을 때 HTML로 해석되지 않게
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
 function deptScreen() {
@@ -713,7 +745,7 @@ function ending() {
   $("screen").innerHTML = `
     <div class="ending">
       <div class="big">🕊️</div>
-      <div class="event-title">${S.enrollAge}살에 에리카에 입학해 ${L.age}살까지 살았습니다</div>
+      <div class="event-title">${esc(S.name)}, ${S.enrollAge}살에 에리카에 입학해 ${L.age}살까지 살았습니다</div>
       <div class="summary">
         <div><small>최종 학력</small><b>${L.degree}</b></div>
         <div><small>마지막 직업</small><b>${L.lastJob}</b></div>
@@ -729,7 +761,7 @@ function ending() {
     </div>`;
   $("again").onclick = startScreen;
   $("shareBtn").onclick = () => {
-    const text = `🦁 에리카에서 살아남기
+    const text = `🦁 에리카에서 살아남기 — ${S.name}의 인생
 ${S.enrollAge}살 ${S.dept.name} 입학 → ${L.age}살까지
 🎓 ${L.degree} · 💼 ${L.lastJob}
 👨‍👩‍👧 ${L.family} · 자녀 ${L.kids}
@@ -806,6 +838,7 @@ function loadGame() {
   const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
   if (!data) return false;
   data.badges = new Set(data.badges);
+  data.name = data.name || "에리카인"; // 이름 기능 이전에 저장된 게임
   data.dept = DEPTS[data.dept];
   data.family = FAMILIES.find((f) => f.key === data.family);
   S = data;
