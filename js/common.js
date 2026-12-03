@@ -15,9 +15,9 @@
 
 // 2) 좁은 화면에서 옆으로 밀어 보는 메뉴: 지금 페이지 메뉴를 가운데로 + 숨은 메뉴가 있으면 가장자리를 흐리게
 (function () {
-  const ul = document.querySelector(".nav ul");
+  const ul = document.querySelector(".nav ul, .gnb");
   if (!ul) return;
-  const active = ul.querySelector("a.active");
+  const active = ul.querySelector("a.active, a[aria-current=\"page\"]");
   if (active && ul.scrollWidth > ul.clientWidth) {
     ul.scrollLeft = active.offsetLeft - ul.offsetLeft - (ul.clientWidth - active.offsetWidth) / 2;
   }
@@ -40,7 +40,7 @@ document.querySelectorAll("footer").forEach((f) => {
 (function () {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "css/assistant.css?v=20261203e";
+  css.href = "css/assistant.css?v=20261203f";
   document.head.appendChild(css);
 
   const config = document.createElement("script");
