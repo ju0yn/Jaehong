@@ -952,7 +952,7 @@ ${ericaKB || "(불러오지 못함)"}
     await sendQuestion(value);
   });
   input.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { // 한글 조합 중 Enter는 글자 확정용이라 무시
       event.preventDefault();
       form.requestSubmit();
     }
