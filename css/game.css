@@ -110,3 +110,29 @@
 .college-group .dept-grid { margin-top: 8px; }
 #deptSearch { margin-top: 10px; }
 .muted { color: var(--muted); }
+
+/* 질문 종류 표시 (📖 이야기 · ❓ 퀴즈 · ⚖️ 딜레마 · 💬 메시지 · 🎲 운명 · 🌟 인생의 순간 · 🎬 장면) */
+.ev-kind { display: inline-block; margin-top: 10px; font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; }
+.ev-story { background: #fef3c7; color: #92400e; }
+.ev-quiz { background: #e0f2fe; color: #0369a1; }
+.ev-dilemma { background: #f3e8ff; color: #7e22ce; }
+.ev-chat { background: #fef9c3; color: #854d0e; }
+.ev-luck { background: #dcfce7; color: #166534; }
+.ev-milestone { background: #ffe4e6; color: #be123c; }
+.ev-scene { background: #e0e7ff; color: #3730a3; }
+
+/* 카톡처럼 보이는 메시지 */
+.chat { background: #b2c7d9; border-radius: 14px; padding: 12px; display: grid; gap: 8px; margin: 6px 0 12px; }
+.chat .bubble { display: flex; flex-direction: column; align-items: flex-start; }
+.chat .bubble b { font-size: .75rem; color: #334155; margin: 0 0 2px 4px; }
+.chat .bubble span { background: #fff; border-radius: 4px 14px 14px 14px; padding: 7px 12px; max-width: 85%; box-shadow: 0 1px 1px rgba(0,0,0,.06); }
+
+/* ⚡ 자동 모드 */
+.btn.auto { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+.auto-intro { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #cbd5e1; }
+.auto-intro small { display: block; color: var(--muted); margin-top: 8px; }
+.auto-time { font-weight: 900; color: #ef4444; font-variant-numeric: tabular-nums; }
+.auto-bar { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0 14px; }
+.auto-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width .2s linear; }
+.auto-now { min-height: 190px; }
+.auto-pick { font-weight: 700; color: var(--blue); }

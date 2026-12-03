@@ -62,6 +62,7 @@ function rollLife() {
     children: [], grandkids: 0, house: null,
     prob: 0.5 * fam.p * (ent.w / 100),
     slot: 0, turn: 0, seen: {}, count: {}, lastTurn: {}, log: [], badges: new Set(), dead: false, cause: null,
+    f: {}, friend: null, quietSeen: [], // f: 이어지는 이야기의 진행 상황, friend: 새터에서 만나는 단짝 동기
   };
   // 늦게 입학한 남학생은 이미 군대를 다녀왔을 수 있어요
   if (gender === "남" && ent.age >= 23) {
@@ -77,7 +78,17 @@ function beginLife(deptIndex) {
   S.prob *= 1 / DEPTS.length;
   apply(S.dept.bonus);
   S.phase = "univ";
+  // 대학 생활을 함께할 단짝 동기 (내 이름과 다른 이름으로)
+  S.friend = pick(NAMES.filter((n) => n !== S.name));
+  S.f.dream = pick(FRIEND_DREAMS);
   log(`${S.enrollAge}살, ${j(S.name, "이", "가")} 한양대 ERICA ${S.dept.name}에 입학했다. 🎓`);
+}
+
+// 이벤트의 제목·본문·선택지는 글자, 함수(S를 받아 글자), 배열(나올 때마다 다른 문장) 중 하나예요
+function val(x, ev) {
+  if (typeof x === "function") return x(S);
+  if (Array.isArray(x)) return x[((ev && S.count[ev.id]) || 0) % x.length];
+  return x;
 }
 
 function apply(fx) {
@@ -237,7 +248,7 @@ function chooseMajorEvent() {
   const pool = DEPTS.filter((d) => !d.lions && !d.pharm && d.college !== "예체능대학");
   const options = [];
   while (options.length < 4) { const d = pick(pool); if (!options.includes(d)) options.push(d); }
-  return { id: "chooseMajor", title: "🦁 전공 선택의 시간", text: "자율전공학부에서 1년을 보냈다. 이제 내 전공을 정할 때다!", choices: options.map((d) => ({
+  return { id: "chooseMajor", kind: "milestone", title: "🦁 전공 선택의 시간", text: "자율전공학부에서 1년을 보냈다. 이제 내 전공을 정할 때다!", choices: options.map((d) => ({
     label: `${d.icon} ${d.name}`,
     ok: { run: () => { S.lionsFrom = true; S.dept = d; apply(d.bonus); }, fx: { happy: 8 }, msg: `${j(d.name, "을", "를")} 전공으로 선택했다!` },
   }))};
@@ -255,13 +266,13 @@ function enlist(afterMil) {
 }
 
 function enlistAskEvent() {
-  return { id: "enlistAsk", once: true, title: "🪖 입대 시기 결정", text: "동기들이 하나둘 입대한다. 나는 언제 갈까?", choices: [
+  return { id: "enlistAsk", kind: "milestone", once: true, title: "🪖 입대 시기 결정", text: "동기들이 하나둘 입대한다. 나는 언제 갈까?", choices: [
     { label: "지금 휴학하고 입대한다", ok: { run: () => enlist("univ"), msg: () => S.enlistMsg } },
     { label: "졸업하고 가겠다", ok: { fx: { happy: 3 }, msg: "졸업 후에 입대하기로 했다." } },
   ]};
 }
 function dischargeEvent() {
-  return { id: "discharge", title: "🎖️ 전역!", text: "드디어 전역 날이다. 부대 정문을 나서며 하늘을 봤다.", choices: [
+  return { id: "discharge", kind: "milestone", title: "🎖️ 전역!", text: "드디어 전역 날이다. 부대 정문을 나서며 하늘을 봤다.", choices: [
     { label: "사회로 돌아간다", ok: { run: () => {
         S.military = "done"; S.badges.add("🎖️ 군필"); S.phase = S.afterMil || "univ";
         if (S.phase === "startup" && !S.startup) startStartup();
@@ -279,20 +290,23 @@ function afterGraduation(next) {
 
 function graduationEvent() {
   const d = S.dept;
-  return { id: "graduation", title: "🎓 졸업!", text: `${d.years || 4}년의 대학 생활이 끝났다. 최종 학점 ${S.gpa.toFixed(2)}. 이제 어디로 갈까?`, choices: [
+  // 3학년 때 정한 진로와 같은 선택지에는 ⭐ 표시
+  const plan = (k) => (S.f.path === k ? " ⭐ 3학년 때 정한 길" : "");
+  const planText = { job: "3학년 때 다짐한 대로 취업을 할까?", grad: "3학년 때 꿈꾼 대학원으로 갈까?", startup: "3학년 때 품은 창업의 꿈을 펼칠까?" }[S.f.path] || "이제 어디로 갈까?";
+  return { id: "graduation", kind: "milestone", title: "🎓 졸업!", text: `${d.years || 4}년의 대학 생활이 끝났다. 최종 학점 ${S.gpa.toFixed(2)}. ${planText}`, choices: [
     { label: "약사 국가고시 응시", show: () => d.pharm, p: () => clampP(0.6 + S.gpa / 15 + S.smart / 400),
       ok: { run: () => { S.degree = "학사"; S.license = true; afterGraduation("work"); if (S.phase === "work") startJob("pharm"); else S.afterMilJob = "pharm"; }, fx: { happy: 15 }, msg: "약사 국가고시 합격! 💊" },
       fail: { run: () => { S.degree = "학사"; afterGraduation("jobhunt"); }, fx: { happy: -10 }, msg: "국가고시에 떨어졌다. 내년에 다시 도전!" } },
-    { label: "취업 준비", ok: { run: () => { S.degree = "학사"; afterGraduation("jobhunt"); }, msg: "학사모를 던지고 취업 전선에 뛰어들었다." } },
-    { label: "석사 진학", p: () => clampP(0.35 + (S.gpa - 2.5) / 2.5 + (S.labExp ? 0.15 : 0)),
+    { label: "취업 준비" + plan("job"), ok: { run: () => { S.degree = "학사"; afterGraduation("jobhunt"); }, msg: "학사모를 던지고 취업 전선에 뛰어들었다." } },
+    { label: "석사 진학" + plan("grad"), p: () => clampP(0.35 + (S.gpa - 2.5) / 2.5 + (S.labExp ? 0.15 : 0)),
       ok: { run: () => { S.degree = "학사"; S.phase = "grad"; S.gradType = "master"; S.gradYears = 0; }, fx: { smart: 5 }, msg: "대학원에 합격했다. 연구자의 길로! 🔬" },
       fail: { run: () => { S.degree = "학사"; afterGraduation("jobhunt"); }, fx: { happy: -8 }, msg: "대학원 입시에 떨어져 취업을 준비하기로 했다." } },
-    { label: "창업 도전", ok: { run: () => { S.degree = "학사"; afterGraduation("startup"); }, fx: { happy: 5 }, msg: "졸업과 동시에 창업에 도전한다! 🚀" } },
+    { label: "창업 도전" + plan("startup"), ok: { run: () => { S.degree = "학사"; afterGraduation("startup"); }, fx: { happy: 5 }, msg: "졸업과 동시에 창업에 도전한다! 🚀" } },
   ]};
 }
 
 function masterDoneEvent() {
-  return { id: "masterDone", title: "📜 석사 졸업", text: "석사 학위를 받았다. 박사까지 갈까?", choices: [
+  return { id: "masterDone", kind: "milestone", title: "📜 석사 졸업", text: "석사 학위를 받았다. 박사까지 갈까?", choices: [
     { label: "박사 진학", p: () => clampP(0.45 + S.spec / 200),
       ok: { run: () => { S.degree = "석사"; S.gradType = "phd"; S.gradYears = 0; if (S.military === "todo") { S.military = "alt"; S.badges.add("🎖️ 전문연구요원"); } }, msg: () => `박사과정에 들어갔다.${S.military === "alt" ? " 전문연구요원으로 병역도 해결!" : ""}` },
       fail: { run: () => { S.degree = "석사"; afterGraduation("jobhunt"); }, fx: { happy: -5 }, msg: "박사 진학에 실패해 취업을 준비한다." } },
@@ -301,7 +315,7 @@ function masterDoneEvent() {
 }
 
 function phdDoneEvent() {
-  return { id: "phdDone", title: "🧑‍🎓 박사 학위 심사", text: "5년의 연구를 마무리하는 최종 심사 날이다.", choices: [
+  return { id: "phdDone", kind: "milestone", title: "🧑‍🎓 박사 학위 심사", text: "5년의 연구를 마무리하는 최종 심사 날이다.", choices: [
     { label: "심사에 들어간다", p: () => clampP(0.45 + S.spec / 200 + S.smart / 400),
       ok: { run: () => { S.degree = "박사"; S.badges.add("🧑‍🎓 박사"); S.phase = "jobhunt"; }, fx: { happy: 20 }, msg: "통과! 이제 나도 박사다. Dr. 🎉" },
       fail: { run: () => { S.gradYears = 4; }, fx: { happy: -12 }, msg: "졸업이 1년 미뤄졌다..." } },
@@ -317,7 +331,14 @@ function jobhuntEvent() {
     ok: { run: () => startJob(type), fx: { happy: 15 }, msg: () => `${j(S.job.title, "으로", "로")} 취업했다! 첫 연봉 ${won(S.job.salary)} 💼` },
     fail: { fx: { happy: -8 }, msg: "불합격... 내년을 기약하자." },
   });
-  return { id: "jobhunt", title: "📄 취업 준비", text: `${S.age}살, 어디에 지원해볼까? (학점 ${S.gpa.toFixed(2)} · 스펙 ${S.spec} · ${S.degree})`, choices: [
+  // 몇 번째 도전인지, 어떤 상황인지에 따라 장면이 바뀌어요
+  const n = S.count.jobhunt || 0;
+  const scene = S.jobs.length
+    ? pick(["📮 다시, 출발선", "🔁 새로운 시작", "🧭 두 번째 커리어"])
+    : ["📄 첫 취업 시즌", "🍂 두 번째 공채 시즌", "🌱 또 한 번의 봄", "🔥 이번엔 꼭"][Math.min(n, 3)];
+  const mood = S.jobs.length ? "이력서의 마지막 줄을 새로 써야 한다."
+    : n === 0 ? "학교 게시판이 채용 공고로 가득하다." : n === 1 ? "작년에 떨어진 회사에서 또 공고가 떴다." : "주변의 걱정 어린 시선이 느껴진다. 그래도 포기는 없다.";
+  return { id: "jobhunt", kind: "milestone", title: scene, text: `${S.age}살, ${mood} 어디에 지원해볼까? (학점 ${S.gpa.toFixed(2)} · 스펙 ${S.spec} · ${S.degree})`, choices: [
     { label: "약사 국가고시 재응시", show: () => S.dept.pharm && !S.license, p: () => clampP(0.7 + S.smart / 400),
       ok: { run: () => { S.license = true; startJob("pharm"); }, fx: { happy: 15 }, msg: "약사 국가고시 합격! 💊" }, fail: { fx: { happy: -10 }, msg: "또 떨어졌다..." } },
     option("교수 임용 지원", "prof", () => 0.03 + S.spec / 500, () => S.degree === "박사"),
@@ -337,7 +358,8 @@ function startStartup() {
 }
 function startupEvent() {
   const st = S.startup;
-  return { id: "startup", title: "🚀 스타트업 운영", text: `창업 ${st.years}년차. 회사 가치 ${won(st.value)}. 이번 해는 어떻게 할까?`, choices: [
+  const mood = ["사무실은 원룸, 직원은 나 혼자다.", "첫 직원이 들어왔다. 월급날이 무섭다.", "투자자 미팅이 연달아 잡혔다.", "경쟁사가 비슷한 서비스를 냈다.", "고객 리뷰에 '인생 서비스'라는 말이 달렸다.", "회사가 제법 회사다워졌다."][Math.min(st.years, 5)];
+  return { id: "startup", kind: "milestone", title: st.years === 0 ? "🚀 창업 첫해" : `🚀 창업 ${st.years + 1}년차`, text: `${mood} 회사 가치 ${won(st.value)}. 이번 해는 어떻게 할까?`, choices: [
     { label: "투자를 받아 공격적으로 키운다", custom: () => {
         const big = clampP(0.005 + S.spec / 3000 + S.social / 3000 + st.years * 0.002);
         const fail = 0.25;
@@ -354,18 +376,29 @@ function startupEvent() {
   ]};
 }
 
+// 승진 심사는 직급마다 장면이 달라요 (같은 질문처럼 느껴지지 않게)
+const PROMO_SCENES = [
+  { title: "📊 첫 진급 심사", text: (n) => `입사 동기들 사이에 묘한 긴장감이 흐른다. 누가 먼저 ${j(n, "이", "가")} 될까?`, go: "진급 면접을 준비한다", stay: "아직은 실무가 재밌다" },
+  { title: "🧩 실무의 허리", text: (n) => `${n} 승진 대상자 명단에 이름이 올랐다. 이제 후배들을 이끌어야 한다.`, go: "프로젝트 성과로 승부한다", stay: "지금 자리에서 전문성을 쌓는다" },
+  { title: "🗂️ 리더의 자리", text: (n) => `${n} 승진 심사. 이번엔 '사람을 이끄는 능력'을 본다고 한다.`, go: "팀원 평가를 믿고 도전한다", stay: "실무자로 남는다" },
+  { title: "🏢 조직을 맡을 사람", text: (n) => `${n} 자리가 하나 비었다. 후보는 나를 포함해 셋.`, go: "임원 면담에 들어간다", stay: "경쟁은 내 스타일이 아니다" },
+  { title: "⭐ 별을 달 수 있을까", text: (n) => `${n} 승진 발표를 앞두고 있다. 회사원의 꿈, 마지막 관문이다.`, go: "마지막 승부를 건다", stay: "여기까지 온 것도 충분하다" },
+];
 function promotionEvent() {
   const next = S.job.ranks[S.job.rank + 1];
-  return { id: "promotion", title: "📊 승진 심사", text: `${j(next, "으로", "로")} 승진할 수 있는 시기가 됐다.`, choices: [
-    { label: "승진에 도전한다", p: () => clampP(0.5 + S.social / 300 + S.spec / 400 - S.job.rank * 0.07),
+  const sc = PROMO_SCENES[Math.min(S.job.rank, PROMO_SCENES.length - 1)];
+  const retry = S.f && S.f.promoFail === S.job.rank ? " 지난번엔 아쉽게 떨어졌다. 이번엔 다르다." : "";
+  return { id: "promotion", kind: "milestone", title: sc.title, text: sc.text(next) + retry,
+    after: (S2, ci, ok) => { S.f.promoFail = ci === 0 && !ok ? S.job && S.job.rank : null; }, choices: [
+    { label: sc.go, p: () => clampP(0.5 + S.social / 300 + S.spec / 400 - S.job.rank * 0.07),
       ok: { run: () => promote(S), fx: { happy: 12 }, msg: () => `${j(S.job.ranks[S.job.rank], "으로", "로")} 승진했다! 연봉 ${won(S.job.salary)}` },
       fail: { run: () => { S.job.sincePromo = S.job.promoEvery - 2; }, fx: { happy: -8 }, msg: "이번엔 승진 명단에 없었다." } },
-    { label: "지금 자리가 편하다", ok: { run: () => { S.job.sincePromo = 0; }, fx: { happy: 5 }, msg: "워라밸을 택했다." } },
+    { label: sc.stay, ok: { run: () => { S.job.sincePromo = 0; }, fx: { happy: 5 }, msg: pick(["워라밸을 택했다.", "칼퇴의 맛을 지켰다.", "욕심을 내려놓으니 마음이 편하다."]) } },
   ]};
 }
 
 function retireEvent() {
-  return { id: "retire", title: "🌅 정년", text: `${S.age}살. 이제 일을 내려놓을 때가 됐다.`, choices: [
+  return { id: "retire", kind: "milestone", title: "🌅 정년", text: `${S.age}살. 이제 일을 내려놓을 때가 됐다.`, choices: [
     { label: "은퇴한다", ok: { run: () => {
         if (S.job) { S.money += Math.round(S.job.salary * S.job.years * 0.08); S.pension = S.job.pension; }
         else S.pension = 1500;
@@ -397,13 +430,34 @@ const QUIET_DAYS = [
   { id: "quiet", title: "🍳 집밥", text: "오랜만에 요리를 해볼까?", choices: [
     { label: "레시피 따라 요리", ok: { fx: { health: 3, happy: 3 }, msg: "생각보다 맛있다!" } },
     { label: "배달 앱을 연다", ok: { fx: { happy: 4, money: -3 }, msg: "역시 배달이 최고다." } }]},
+  { id: "quiet", title: "📷 사진첩 정리", text: "휴대폰 용량이 꽉 찼다. 사진첩을 넘기다 손이 멈춘다.", choices: [
+    { label: "추억에 잠긴다", ok: { fx: { happy: 5 }, msg: "이런 날도 있었구나." } },
+    { label: "과감하게 지운다", ok: { fx: { smart: 1, happy: 2 }, msg: "용량도 마음도 가벼워졌다." } }]},
+  { id: "quiet", title: "🚶 동네 산책", text: "늘 지나던 골목에 처음 보는 가게가 생겼다.", choices: [
+    { label: "들어가 본다", ok: { fx: { happy: 4, money: -2 }, msg: "새 단골집이 생겼다." } },
+    { label: "다음에 가 보자", ok: { fx: { health: 1 }, msg: "산책만 하고 돌아왔다." } }]},
+  { id: "quiet", title: "🎧 플레이리스트", text: "예전에 즐겨 듣던 노래가 갑자기 생각났다.", choices: [
+    { label: "크게 따라 부른다", ok: { fx: { happy: 5 }, msg: "그 시절로 잠깐 돌아갔다." } },
+    { label: "새 노래를 찾아 듣는다", ok: { fx: { happy: 3, smart: 1 }, msg: "취향이 하나 늘었다." } }]},
+  { id: "quiet", title: "🧹 서랍 속 물건", text: "서랍 깊숙한 곳에서 대학 시절 학생증이 나왔다.", when: (S) => S.phase !== "univ", choices: [
+    { label: "사진을 찍어 동기에게 보낸다", ok: { fx: { social: 3, happy: 4 }, msg: "단톡방이 오랜만에 시끄러워졌다." } },
+    { label: "조용히 다시 넣어 둔다", ok: { fx: { happy: 2 }, msg: "그때의 나에게 인사를 건넸다." } }]},
+  { id: "quiet", title: "🌅 일찍 깬 아침", text: "알람보다 한 시간 먼저 눈이 떠졌다.", choices: [
+    { label: "아침 운동을 한다", ok: { fx: { health: 3 }, msg: "상쾌한 하루의 시작." } },
+    { label: "다시 잔다", ok: { fx: { happy: 4 }, msg: "꿀잠 30분 추가." } }]},
+  { id: "quiet", title: "📚 오래된 책", text: "책장에서 반쯤 읽다 만 책을 발견했다.", choices: [
+    { label: "끝까지 읽는다", ok: { fx: { smart: 3, happy: 2 }, msg: "마지막 장이 생각보다 좋았다." } },
+    { label: "중고로 판다", ok: { fx: { money: 1 }, msg: "커피 한 잔 값이 생겼다." } }]},
+  { id: "quiet", title: "🌡️ 감기 기운", text: "목이 칼칼하다. 오늘은 쉬어야 할 것 같다.", choices: [
+    { label: "따뜻한 차를 마시고 쉰다", ok: { fx: { health: 3, happy: 2 }, msg: "하루 푹 쉬니 나아졌다." } },
+    { label: "약 먹고 할 일을 한다", ok: { fx: { health: -2, spec: 2 }, msg: "버텼다. 내일이 걱정이다." } }]},
 ];
 
 // ---------------- 이번 턴 이벤트 고르기 ----------------
-// 같은 질문이 지겹지 않게: 한 번 나온 이벤트는 기본 18턴(6년) 쉬고, 한 인생에서 기본 3번까지만 나와요
+// 같은 질문이 지겹지 않게: 한 번 나온 이벤트는 기본 18턴 쉬고, 한 인생에서 기본 2번까지만 나와요
 // (출산·프로포즈처럼 자주 나와야 하는 이벤트는 cooldown, max 로 따로 정해요)
 const COOLDOWN_TURNS = 18;
-const MAX_PER_LIFE = 3;
+const MAX_PER_LIFE = 1;
 function canHappen(e) {
   if (e.once && S.seen[e.id]) return false;
   const last = S.lastTurn[e.id];
@@ -413,15 +467,24 @@ function canHappen(e) {
   return !e.when || e.when(S);
 }
 
-// 1년 = 3턴. 대학생은 1학기·여름방학·2학기, 그 외에는 봄·여름·가을겨울
+// 1년에 몇 번 선택할까: 대학 시절은 길고 촘촘하게, 졸업 뒤로 갈수록 시간이 빨리 흘러요
+//   대학 4턴(1학기·여름방학·2학기·겨울방학) · 군대 3턴 · 사회생활 2턴(상반기·하반기) · 은퇴 후 1턴
+const SLOT_NAMES = {
+  univ: ["📘 1학기", "🏖️ 여름방학", "📗 2학기", "⛄ 겨울방학"],
+  military: ["🌸 봄", "☀️ 여름", "🍂 가을·겨울"],
+  retired: ["🍃 한 해"],
+  other: ["🌸 상반기", "🍂 하반기"],
+};
+function turnsPerYear() { return (SLOT_NAMES[S.phase] || SLOT_NAMES.other).length; }
 function slotName() {
-  return S.phase === "univ" ? ["📘 1학기", "🏖️ 여름방학", "📗 2학기"][S.slot] : ["🌸 봄", "☀️ 여름", "🍂 가을·겨울"][S.slot];
+  const names = SLOT_NAMES[S.phase] || SLOT_NAMES.other;
+  return names[Math.min(S.slot, names.length - 1)];
 }
 
-// 한 턴 진행: 3번째 턴이 끝나면 1년이 지나요
+// 한 턴 진행: 그해 마지막 턴이 끝나면 1년이 지나요
 function advanceTurn() {
   S.turn++;
-  if (S.slot < 2) { S.slot++; return []; }
+  if (S.slot + 1 < turnsPerYear()) { S.slot++; return []; }
   S.slot = 0;
   return endYear();
 }
@@ -434,15 +497,28 @@ function nextEvent() {
   const urgent = EVENTS.find((e) => e.urgent && canHappen(e));
   if (urgent) return urgent;
   const pools = {
-    univ: ["univ", "univ", "life"], military: ["military"], grad: ["grad", "life"],
-    work: ["work", "life", "life"], startup: ["life"], retired: ["old", "life"], jobhunt: ["life"],
+    univ: ["univ", "univ", "univ", "life"], military: ["military"], grad: ["grad", "life"],
+    work: ["work", "life", "life"], startup: ["life"], retired: ["old", "life"], jobhunt: ["jobhunt", "life"],
   }[S.phase] || ["life"];
+  // 이어지는 이야기(arc)의 다음 장면이 열려 있으면 그쪽을 먼저 (40%)
+  const arcs = EVENTS.filter((e) => e.arc && pools.includes(e.pool) && canHappen(e));
+  if (arcs.length && Math.random() < 0.4) return pick(arcs);
   const pool = pick(pools);
   let cands = EVENTS.filter((e) => e.pool === pool && canHappen(e));
   if (!cands.length) cands = EVENTS.filter((e) => pools.includes(e.pool) && canHappen(e));
   if (!cands.length) cands = EVENTS.filter((e) => e.pool === "life" && canHappen(e));
-  if (!cands.length) return pick(QUIET_DAYS);
-  return weightedPick(cands, (e) => (typeof e.weight === "function" ? e.weight(S) : e.weight ?? 1));
+  if (!cands.length) return quietDay();
+  // 아직 한 번도 안 나온 이벤트를 더 자주 골라요
+  return weightedPick(cands, (e) => (typeof e.weight === "function" ? e.weight(S) : e.weight ?? 1) * (S.count[e.id] ? 0.35 : 1));
+}
+
+// 고를 이벤트가 없을 때: 최근에 본 '평범한 나날'은 피해서
+function quietDay() {
+  const ok = QUIET_DAYS.filter((q) => !q.when || q.when(S));
+  const fresh = ok.filter((q) => !S.quietSeen.includes(q.title));
+  const q = pick(fresh.length ? fresh : ok);
+  S.quietSeen = [q.title, ...S.quietSeen].slice(0, 8);
+  return q;
 }
 
 function visibleChoices(ev) {
@@ -465,6 +541,7 @@ function resolve(ev, ci) {
     out = ok ? c.ok : c.fail || c.ok;
     apply(out.fx);
     if (out.run) out.run(S);
+    if (ev.after) ev.after(S, ci, ok); // 이어지는 이야기의 다음 단계를 열어요
     msg = typeof out.msg === "function" ? out.msg(S) : out.msg;
   }
   apply({}); // 능력치 범위 정리
@@ -613,7 +690,7 @@ function renderProfile() {
       ${bar("✨ 매력", S.looks, "#ec4899")}
       ${bar("🤝 인맥", S.social, "#10b981")}
     </div>
-    ${S.dead ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
+    ${S.dead || AUTO ? "" : '<button class="giveup" id="giveupBtn">🏳️ 처음부터 다시</button>'}`;
   if ($("giveupBtn")) $("giveupBtn").onclick = () => {
     if (confirm("지금 인생을 포기하고 처음 화면으로 돌아갈까요? (저장된 진행도 지워져요)")) { clearSave(); startScreen(); }
   };
@@ -633,6 +710,7 @@ function renderLog() {
 }
 
 function startScreen() {
+  stopAuto();
   S = null;
   $("profile").hidden = true;
   $("logWrap").hidden = true;
@@ -643,8 +721,13 @@ function startScreen() {
       <p>성별, 집안, 입학 나이는 운명이 정해요.<br>학과를 고르고, 매년 선택을 하며 마지막 순간까지 살아보세요.</p>
       <button class="btn" id="rollBtn">🎲 운명 뽑기</button>
       ${hasSave() ? `<button class="btn gray" id="continueBtn">▶ 이어하기 (${savedAge()}살)</button>` : ""}
+      <div class="auto-intro">
+        <button class="btn auto" id="autoBtn">⚡ 자동 인생 (30초)</button>
+        <small>학과도 선택도 전부 운에 맡겨요. 한 사람의 일생을 30초 안에 지켜보세요.</small>
+      </div>
     </div>
     ${hallOfFame()}`;
+  $("autoBtn").onclick = startAuto;
   $("rollBtn").onclick = () => { if (!hasSave() || confirm("저장된 인생이 사라져요. 새로 시작할까요?")) { clearSave(); rollScreen(); } };
   if ($("continueBtn")) $("continueBtn").onclick = () => { loadGame(); playTurn(); };
 }
@@ -728,21 +811,38 @@ function playTurn() {
   renderProfile();
   renderLog();
   const ev = nextEvent();
-  const text = typeof ev.text === "function" ? ev.text(S) : ev.text;
-  const dots = [0, 1, 2].map((k) => `<i class="${k < S.slot ? "done" : k === S.slot ? "now" : ""}"></i>`).join("");
+  const dots = Array.from({ length: turnsPerYear() }, (_, k) => k).map((k) => `<i class="${k < S.slot ? "done" : k === S.slot ? "now" : ""}"></i>`).join("");
   $("screen").innerHTML = `
     <div class="turn-head"><div class="stage">${S.age}살 · ${slotName()}</div><div class="dots">${dots}</div></div>
-    <div class="event-title">${ev.title}</div>
-    <p>${text}</p>
+    ${kindTag(ev)}
+    <div class="event-title">${val(ev.title, ev)}</div>
+    <p>${val(ev.text, ev)}</p>
+    ${chatBubbles(ev)}
     <div class="choices" id="choices"></div>`;
   visibleChoices(ev).forEach(({ c, i }, k) => {
     const p = c.custom ? undefined : probOf(c);
     const b = document.createElement("button");
     b.className = "choice";
-    b.innerHTML = `<span><kbd class="key">${k + 1}</kbd> ${c.label}</span>${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
+    b.innerHTML = `<span><kbd class="key">${k + 1}</kbd> ${val(c.label)}</span>${p !== undefined ? ` <span class="pct">${p < 0.01 ? "<1" : Math.round(p * 100)}%</span>` : ""}`;
     b.onclick = () => showResult(resolve(ev, i));
     $("choices").appendChild(b);
   });
+}
+
+// 질문의 종류 표시: 📖 이야기 · ❓ 퀴즈 · ⚖️ 딜레마 · 💬 메시지 · 🎲 운명 · 🌟 인생의 순간
+const KINDS = {
+  story: "📖 이어지는 이야기", quiz: "❓ 퀴즈", dilemma: "⚖️ 딜레마", chat: "💬 메시지",
+  luck: "🎲 운명의 장난", milestone: "🌟 인생의 순간", scene: "🎬 장면",
+};
+function kindTag(ev) {
+  const k = ev.kind || (ev.arc ? "story" : null);
+  return k && KINDS[k] ? `<span class="ev-kind ev-${k}">${KINDS[k]}</span>` : "";
+}
+// 카톡 대화처럼 보여주기: chat = [[보낸 사람, 내용], ...] (함수로 써도 돼요)
+function chatBubbles(ev) {
+  const chat = typeof ev.chat === "function" ? ev.chat(S) : ev.chat;
+  if (!chat) return "";
+  return `<div class="chat">${chat.map(([who, msg]) => `<div class="bubble"><b>${esc(who)}</b><span>${msg}</span></div>`).join("")}</div>`;
 }
 
 function showResult(r) {
@@ -754,7 +854,7 @@ function showResult(r) {
     <div class="result-msg ${r.rare ? "rare" : ""}">${r.p === undefined ? "📝" : r.ok ? "✅" : r.good ? "🎉" : "❌"} ${r.msg}</div>
     ${deltaChips(r.delta)}
     <div style="text-align:center;margin-top:18px">
-      <button class="btn" id="nextBtn">${S.slot < 2 ? "다음 ▶" : "1년 보내기 ⏩"}</button>
+      <button class="btn" id="nextBtn">${S.slot + 1 < turnsPerYear() ? "다음 ▶" : "1년 보내기 ⏩"}</button>
     </div>`;
   $("nextBtn").onclick = () => {
     const notes = advanceTurn();
@@ -764,10 +864,10 @@ function showResult(r) {
   };
 }
 
-function ending() {
+function ending(opts = {}) {
   const L = lifeSummary();
   saveRecord(L);
-  clearSave();
+  if (!opts.auto) clearSave(); // 자동 모드는 이어하던 인생을 건드리지 않아요
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -787,9 +887,11 @@ function ending() {
       <div class="badges">${L.badges.map((b) => `<span>${b}</span>`).join("") || "<span>평범하지만 소중한 인생</span>"}</div>
       <div class="odds">당신의 인생은 약 <b>${koreanNumber(L.odds)}</b>분의 1</div>
       ${legend ? '<p class="rare">🌍 지구 인구 80억 명 중에서도 다시 나오기 어려운 인생이에요!</p>' : ""}
-      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button><button class="btn" id="again">🔄 다시 태어나기</button></div>
+      ${opts.auto ? `<p class="muted">⚡ 자동 모드 · ${opts.sec}초 동안 ${S.turn}번의 선택 · ${S.dept.name}</p>` : ""}
+      <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button>${opts.auto ? '<button class="btn auto" id="autoAgain">⚡ 한 번 더 자동</button>' : ""}<button class="btn" id="again">🔄 다시 태어나기</button></div>
     </div>`;
   $("again").onclick = startScreen;
+  if ($("autoAgain")) $("autoAgain").onclick = startAuto;
   $("shareBtn").onclick = () => {
     const text = `🦁 에리카에서 살아남기 — ${S.name}의 인생
 ${S.enrollAge}살 ${S.dept.name} 입학 → ${L.age}살까지
@@ -804,6 +906,102 @@ ${location.href}`;
 }
 
 
+// =====================================================================
+// ⚡ 자동 모드 — 모든 선택을 운에 맡기고 한 인생을 30초 안에 끝까지
+// =====================================================================
+let AUTO = null;
+const AUTO_DELAY = 170;      // 처음 화면을 보여주는 시간 (ms)
+// 한 턴을 보여주는 시간: 이야기가 많은 대학·군대 시절은 천천히, 그 뒤는 빠르게 (한 인생은 보통 90~140턴)
+const autoDelay = () => (["univ", "military"].includes(S.phase) ? 260 : 150);
+const AUTO_LIMIT = 27000;    // 27초가 지나면 남은 인생을 한 번에 끝내서 30초를 넘기지 않아요
+
+function startAuto() {
+  stopAuto();
+  rollLife();
+  S.name = (typedName.trim() || pick(NAMES)).slice(0, 10);
+  beginLife(Math.floor(Math.random() * DEPTS.length));
+  AUTO = { elapsed: 0, timer: null, paused: false, last: null };
+  $("screen").innerHTML = `
+    <div class="turn-head"><div class="stage">⚡ 자동 인생 진행 중</div><div class="auto-time" id="autoTime">0.0초</div></div>
+    <div class="auto-bar"><i id="autoBar"></i></div>
+    <div class="auto-now">
+      <div class="stage" id="autoStage"></div>
+      <div id="autoKind"></div>
+      <div class="event-title" id="autoTitle">🎒 입학</div>
+      <div class="auto-pick" id="autoPick">${esc(S.name)}의 인생이 시작됐다. ${S.enrollAge}살, ${S.dept.icon} ${S.dept.name}</div>
+      <div class="result-msg" id="autoMsg">운명에 모든 선택을 맡긴다...</div>
+    </div>
+    <div class="row-btns">
+      <button class="btn gray" id="autoStop">⏹ 그만두기</button>
+      <button class="btn gray" id="autoPause">⏸ 일시정지</button>
+      <button class="btn" id="autoRush">⏭ 결과 바로 보기</button>
+    </div>`;
+  $("autoStop").onclick = () => { stopAuto(); startScreen(); };
+  $("autoPause").onclick = () => {
+    AUTO.paused = !AUTO.paused;
+    $("autoPause").textContent = AUTO.paused ? "▶ 계속" : "⏸ 일시정지";
+    if (!AUTO.paused) autoTick();
+    else clearTimeout(AUTO.timer);
+  };
+  $("autoRush").onclick = () => { AUTO.rush = true; clearTimeout(AUTO.timer); autoTick(); };
+  renderProfile();
+  renderLog();
+  AUTO.timer = setTimeout(autoTick, AUTO_DELAY * 3);
+}
+
+function stopAuto() {
+  if (AUTO && AUTO.timer) clearTimeout(AUTO.timer);
+  AUTO = null;
+}
+
+// 한 턴: 이벤트 → 무작위 선택 → 결과 → 시간 흐름
+function autoStep() {
+  const ev = nextEvent();
+  const vis = visibleChoices(ev);
+  const { c, i } = pick(vis);
+  const stage = `${S.age}살 · ${slotName()}`;
+  const title = val(ev.title, ev);
+  const r = resolve(ev, i);
+  AUTO.last = { stage, title, label: val(c.label), r, kind: kindTag(ev) };
+  if (!S.dead) { const notes = advanceTurn(); (notes || []).forEach((n) => log(n)); }
+  if (!S.dead && S.age >= 120) die(S, "노환"); // 안전장치
+}
+
+function autoTick() {
+  if (!AUTO || AUTO.paused) return;
+  if (AUTO.rush || AUTO.elapsed >= AUTO_LIMIT) {
+    let guard = 0;
+    while (!S.dead && guard++ < 5000) autoStep();
+  } else {
+    autoStep();
+    AUTO.elapsed += AUTO.wait || AUTO_DELAY;
+  }
+  if (S.dead) {
+    const sec = (AUTO.elapsed / 1000).toFixed(1);
+    stopAuto();
+    renderProfile();
+    return ending({ auto: true, sec });
+  }
+  renderAuto();
+  AUTO.wait = autoDelay();
+  AUTO.timer = setTimeout(autoTick, AUTO.wait);
+}
+
+function renderAuto() {
+  const L = AUTO.last;
+  renderProfile();
+  renderLog();
+  $("autoTime").textContent = `${(AUTO.elapsed / 1000).toFixed(1)}초`;
+  $("autoBar").style.width = `${Math.min(100, (AUTO.elapsed / 30000) * 100)}%`;
+  if (!L) return;
+  $("autoStage").textContent = L.stage;
+  $("autoKind").innerHTML = L.kind;
+  $("autoTitle").textContent = L.title;
+  $("autoPick").textContent = `👉 ${L.label}`;
+  $("autoMsg").textContent = `${L.r.p === undefined ? "📝" : L.r.ok ? "✅" : L.r.good ? "🎉" : "❌"} ${L.r.msg}`;
+  $("autoMsg").className = `result-msg ${L.r.rare ? "rare" : ""}`;
+}
+
 // 키보드로 플레이: 숫자 1~9 = 선택지 고르기, Enter/Space = 다음으로
 document.addEventListener("keydown", (e) => {
   if (!document.getElementById("screen") || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
@@ -811,7 +1009,7 @@ document.addEventListener("keydown", (e) => {
   const choices = document.querySelectorAll("#choices .choice, #deptGrid .choice");
   if (n >= 1 && n <= choices.length) { e.preventDefault(); choices[n - 1].click(); return; }
   if (e.key === "Enter" || e.code === "Space") {
-    const next = document.querySelector("#nextBtn, #accept, #rollBtn, #again");
+    const next = document.querySelector("#nextBtn, #accept, #autoRush, #rollBtn, #again");
     if (next) { e.preventDefault(); next.click(); }
   }
 });
@@ -874,6 +1072,10 @@ function loadGame() {
   const deptName = typeof data.dept === "number" ? LEGACY[data.dept] : data.dept;
   data.dept = DEPTS.find((d) => d.name === deptName) || DEPTS[0];
   data.family = FAMILIES.find((f) => f.key === data.family);
+  // 이야기 기능 이전에 저장된 게임: 단짝 동기와 진행 상황을 새로 만들어요
+  data.f = data.f || { dream: pick(FRIEND_DREAMS) };
+  data.friend = data.friend || pick(NAMES.filter((n) => n !== data.name));
+  data.quietSeen = data.quietSeen || [];
   S = data;
   return true;
 }

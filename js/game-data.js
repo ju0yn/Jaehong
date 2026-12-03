@@ -77,9 +77,9 @@ const FAMILIES = [
   { key: "dirt",   name: "흙수저", emoji: "🧱", p: 0.20, money: 0,    allowance: 0,    inherit: 0,      desc: "스스로 길을 열어야 해요" },
 ];
 
-// 입학 나이 19~32세 (w = 가중치, 합계 100)
+// 입학 나이 20~32세 (w = 가중치, 합계 100)
 const ENROLL_AGES = [
-  { age: 19, w: 40 }, { age: 20, w: 25 }, { age: 21, w: 10 }, { age: 22, w: 5 }, { age: 23, w: 4 },
+  { age: 20, w: 62 }, { age: 21, w: 12 }, { age: 22, w: 6 }, { age: 23, w: 4 },
   { age: 24, w: 3 }, { age: 25, w: 3 }, { age: 26, w: 2 }, { age: 27, w: 2 }, { age: 28, w: 2 },
   { age: 29, w: 1 }, { age: 30, w: 1 }, { age: 31, w: 1 }, { age: 32, w: 1 },
 ];
@@ -615,11 +615,12 @@ EVENTS.push(
     ["벤치에서 쉰다", { happy: 3 }, "햇살이 좋다."]]),
 );
 
-// 대학 이벤트가 나올 수 있는 시기 (0 = 1학기, 1 = 여름방학, 2 = 2학기)
+// 대학 이벤트가 나올 수 있는 시기 (0 = 1학기, 1 = 여름방학, 2 = 2학기, 3 = 겨울방학)
 const SLOT_RULES = {
   midterm: [0, 2], team: [0, 2], festival: [2], mt: [0], club: [0], shuttle: [0, 2], council: [2], scholar: [0, 2],
   sugang: [0, 2], roommate: [0, 2], hakssik: [0, 2], officehour: [0, 2], capstone: [2], drink: [0, 2],
-  allnighter: [0, 2], sportsday: [0, 2], toeic: [1], cert: [1], seasonal: [1], summerjob: [1], hackathon: [1], volunteer: [1],
+  allnighter: [0, 2], sportsday: [0, 2], toeic: [1, 3], cert: [1, 3], seasonal: [1, 3], summerjob: [1], hackathon: [1, 3], volunteer: [1, 3],
+  exchange: [0, 2], intern: [1, 3], lab: [0, 2], double: [0, 2], parttime: [0, 1, 2, 3], contest: [1, 3],
 };
 EVENTS.forEach((e) => { if (SLOT_RULES[e.id]) e.slots = SLOT_RULES[e.id]; });
 
@@ -783,8 +784,8 @@ EVENTS.push(
 );
 
 // ---------- 생일 이벤트 (10년마다 한 번, 그 나이가 되면 꼭 나와요) ----------
+// 스무 살은 입학과 겹쳐서 빼고, 대신 입학 첫 장면(새터)에서 시작해요
 [
-  [20, "🎉 스무 살", "드디어 성인이 됐다!", [["친구들과 첫 술", { happy: 8, social: 4 }, "어른이 된 기분이다."], ["가족과 조용히", { happy: 5 }, "부모님이 케이크를 사오셨다."]]],
   [30, "🎂 서른 살", "앞자리가 3으로 바뀌었다.", [["인생 계획을 세운다", { smart: 3, happy: 3 }, "30대 버킷리스트를 썼다."], ["파티를 연다", { happy: 8, social: 5, money: -30 }, "친구들이 서른 축하 노래를 불러줬다."]]],
   [40, "🎂 마흔 살", "불혹. 흔들리지 않는 나이라는데...", [["건강을 챙기기로", { health: 5 }, "영양제를 한 움큼 샀다."], ["가족과 외식", { happy: 6 }, "아이들이 손편지를 써줬다."]]],
   [50, "🎂 쉰 살", "지천명. 하늘의 뜻을 알 나이.", [["지난 50년을 돌아본다", { happy: 5, smart: 2 }, "참 열심히 살았다."], ["버킷리스트 여행", { happy: 10, money: -300 }, "오로라를 보러 떠났다."]]],
