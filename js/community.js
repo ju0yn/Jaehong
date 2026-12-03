@@ -535,15 +535,20 @@ function start(s) {
   window.addEventListener("hashchange", route);
   route();
 }
+// 서버에 못 붙었을 때: 빈 게시판 목록 칸은 숨기고, 안내는 한 번만 + 다시 시도 버튼
+window.cmShowOffline = () => {
+  if (store) return;
+  document.querySelector(".cm-layout").classList.add("offline");
+  $("cmBoards").hidden = true;
+  $("cmSide").hidden = true;
+  document.querySelector(".cm-notice").hidden = true;
+  $("cmMain").innerHTML = `<div class="cm-empty">⚠️ 지금은 에리카 광장 서버에 연결할 수 없어요.<br><small>인터넷 연결을 확인해 주세요. 학교·회사 와이파이에서 막혀 있을 수도 있어요.</small><br><button type="button" class="btn light" onclick="location.reload()" style="margin-top:14px">🔄 다시 시도</button></div>`;
+};
 if (window.FIREBASE_CONFIG) {
   // Firebase 저장소는 community-cloud.js(모듈)가 준비되면 알려 줘요
   $("cmMain").innerHTML = `<div class="cm-empty">커뮤니티를 불러오는 중…</div>`;
   window.addEventListener("cm-cloud-ready", (e) => start(e.detail), { once: true });
-  setTimeout(() => {
-    if (store) return;
-    $("cmMain").innerHTML = `<div class="cm-empty">⚠️ 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</div>`;
-    document.querySelector(".cm-notice").textContent = "⚠️ 지금은 에리카 광장 서버에 연결할 수 없어요. 학교·회사 와이파이에서 막혀 있을 수도 있어요.";
-  }, 10000);
+  setTimeout(() => { if (!store) window.cmShowOffline(); }, 10000);
 } else {
   start(createLocalStore());
 }

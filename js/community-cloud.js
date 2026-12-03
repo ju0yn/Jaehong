@@ -12,10 +12,7 @@ const cfg = window.FIREBASE_CONFIG;
 if (cfg) {
   init().catch((e) => {
     console.error("Firebase 연결 실패", e);
-    const main = document.getElementById("cmMain");
-    if (main) main.innerHTML = `<div class="cm-empty">⚠️ 서버에 연결하지 못했어요. 새로고침해 주세요.</div>`;
-    const notice = document.querySelector(".cm-notice");
-    if (notice) notice.textContent = "⚠️ 지금은 에리카 광장 서버에 연결할 수 없어요. 학교·회사 와이파이에서 막혀 있을 수도 있어요.";
+    if (window.cmShowOffline) window.cmShowOffline();
   });
 }
 
