@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="학기별 성적을 넣으면 평점을 계산해 주는 ERICA LIFE 학점 계산기">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>학점 계산기 | ERICA LIFE</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="logo">🦁 ERICA LIFE</a>
+    <ul>
+      <li><a href="study.html">📚 공부</a></li>
+      <li><a href="timetable.html">🗓️ 시간표</a></li>
+      <li><a href="grade.html" class="active" aria-current="page">🧮 학점</a></li>
+      <li><a href="todo.html">✅ 할 일</a></li>
+      <li><a href="money.html">💸 가계부</a></li>
+      <li><a href="food.html">🍚 맛집</a></li>
+      <li><a href="game.html">🎮 미니게임</a></li>
+      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">🧮 학점 계산기</h1>
+    <p class="page-sub">학기마다 과목, 학점, 성적을 넣으면 평점(4.5 만점)을 계산해요. P/NP 과목은 이수 학점에만 들어가요.
+      <br><small>※ 참고용 계산이에요. 공식 성적은 학교 포털에서 확인하세요.</small></p>
+
+    <div class="gr-stats">
+      <div class="card gr-stat"><small>전체 평점</small><b id="grAll">-</b><span>/ 4.5</span></div>
+      <div class="card gr-stat"><small>전공 평점</small><b id="grMajor">-</b><span>/ 4.5</span></div>
+      <div class="card gr-stat"><small>이수 학점</small><b id="grCredits">0</b><span>학점</span></div>
+    </div>
+
+    <section class="card">
+      <div class="gr-tabs" id="grTabs"></div>
+      <table class="gr-table">
+        <thead>
+          <tr><th>과목명</th><th class="c-credit">학점</th><th class="c-grade">성적</th><th class="c-major">전공</th><th class="c-del"></th></tr>
+        </thead>
+        <tbody id="grRows"></tbody>
+      </table>
+      <div class="gr-foot">
+        <div>
+          <button class="chip" id="grAddRow">➕ 과목 추가</button>
+          <button class="chip" id="grRenameSem">✏️ 학기 이름 바꾸기</button>
+          <button class="chip" id="grDelSem">이 학기 삭제</button>
+        </div>
+        <div class="sem-gpa" id="grSemGpa"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h3>📈 학기별 평점</h3>
+      <div class="gr-chart" id="grChart"></div>
+      <h3 style="margin-top:22px">🅰️ 성적 분포 <small style="color:var(--muted);font-weight:400">(학점 기준)</small></h3>
+      <div class="gr-dist" id="grDist"></div>
+      <div class="gr-legend" id="grLegend"></div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h3>🎯 목표 평점 계산</h3>
+      <p class="page-sub" style="margin:4px 0 12px">졸업할 때 원하는 평점과 앞으로 들을 학점을 넣으면, 남은 학기에 받아야 할 평균을 알려줘요.</p>
+      <div class="gr-goal">
+        <label>목표 평점 <input id="grGoal" type="number" min="0" max="4.5" step="0.01" placeholder="예: 3.8"></label>
+        <label>앞으로 들을 학점 <input id="grLeft" type="number" min="1" max="200" step="1" placeholder="예: 60"></label>
+      </div>
+      <div class="gr-goal-out" id="grGoalOut"></div>
+    </section>
+  </main>
+
+  <footer>© ERICA LIFE</footer>
+  <script src="js/grade.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>
