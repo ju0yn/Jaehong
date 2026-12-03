@@ -59,3 +59,46 @@ document.querySelectorAll("footer").forEach((f) => {
   config.onerror = () => console.warn("ERICA LIFE AI: Firebase 설정을 불러오지 못했습니다.");
   document.body.appendChild(config);
 })();
+
+
+// 5) 앱(PWA): 서비스 워커 등록 + '앱으로 설치' 버튼
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("앱 오프라인 준비 실패", e)));
+  }
+  const buttons = [...document.querySelectorAll("[data-install]")];
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!buttons.length || standalone) return;
+  const show = (on) => buttons.forEach((b) => (b.hidden = !on));
+
+  // 안드로이드·PC 크롬/엣지: 브라우저가 설치 창을 띄워 줘요
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; show(true); });
+  window.addEventListener("appinstalled", () => { deferred = null; show(false); });
+
+  // 아이폰·아이패드 사파리: 설치 창이 없어서 방법을 안내해요
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (ios) show(true);
+
+  function iosTip() {
+    let tip = document.querySelector(".install-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.className = "install-tip";
+      tip.setAttribute("role", "dialog");
+      tip.setAttribute("aria-label", "홈 화면에 추가하는 방법");
+      tip.innerHTML = `<b>ERICA LIFE를 앱처럼 쓰기</b>
+        <ol><li>사파리 아래쪽 <b>공유</b> 버튼을 눌러요</li><li><b>홈 화면에 추가</b>를 골라요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li></ol>
+        <button type="button">알겠어요</button>`;
+      tip.querySelector("button").onclick = () => tip.remove();
+      document.body.appendChild(tip);
+    }
+  }
+  buttons.forEach((b) => b.addEventListener("click", async () => {
+    if (deferred) {
+      deferred.prompt();
+      await deferred.userChoice.catch(() => {});
+      deferred = null; show(false);
+    } else if (ios) iosTip();
+  }));
+})();

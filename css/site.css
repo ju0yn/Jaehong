@@ -100,3 +100,13 @@ kbd { font-family: inherit; }
 @media print {
   .util, .home-head, .sub-hero, .home-foot { display: none !important; }
 }
+
+/* 앱 설치: 맨 위 '앱으로 설치' 버튼은 금색으로 눈에 띄게, 아이폰 안내 창 */
+.util [data-install] { color: var(--gold); font-weight: 700; }
+.install-tip { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1300; width: min(360px, calc(100vw - 32px));
+  background: #fff; color: #16202B; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 50px rgba(10,43,78,.25); padding: 20px 22px; }
+.install-tip b { color: var(--navy); }
+.install-tip ol { margin: 10px 0 14px 18px; line-height: 1.8; font-size: .95rem; }
+.install-tip button { width: 100%; padding: 11px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+/* 앱으로 열었을 때는 폰 상단과 맞닿는 헤더를 조금 여유 있게 */
+@media (display-mode: standalone) { .util { padding-top: env(safe-area-inset-top); } }
