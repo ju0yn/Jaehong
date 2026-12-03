@@ -41,7 +41,12 @@ Firebase Console → Firestore Database → Rules에서 저장소의 `firestore.
 3. Firestore에 `admins/{UID}` 문서를 생성합니다. 문서 내용은 빈 문서여도 됩니다.
 4. 다시 로그인하면 **관리자 문의함**이 표시됩니다.
 
-## 6. 확인
+## 6. Google 검색 그라운딩 (현재 꺼 둠)
+무료(Spark) 등급에서는 Google 검색 그라운딩 한도가 0이라 요청이 바로 429로 거절됩니다. 그래서 `js/assistant.js`의 `USE_GOOGLE_SEARCH`를 `false`로 두고, AI가 아는 범위에서 답하면서 확인할 곳(학교 공지·포털·학과 사무실)을 안내하게 했습니다.
+- 결제 계정(Blaze)을 연결하면 `USE_GOOGLE_SEARCH = true`로 바꿔 검색 결과와 출처 링크를 쓸 수 있습니다. 이때 검색 추천 표시는 사용 조건이므로 지우지 마세요.
+- 모델은 `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.6-flash` 순으로 시도합니다. 무료 등급에서는 Flash 모델이 자주 붐벼(500) Lite를 앞에 두었습니다.
+
+## 7. 확인
 - GitHub Pages 배포 후 페이지 오른쪽 아래에 🤖 버튼이 표시됩니다.
 - 익명 방문자가 질문하면 AI 답변이 채팅에 나타나고 대화가 Firestore에 저장됩니다.
 - 방문자가 관리자 상담을 요청하거나 AI가 사람의 확인이 필요하다고 판단하면 관리자 문의함에 표시됩니다.
@@ -56,7 +61,7 @@ Firebase Console → Firestore Database → Rules에서 저장소의 `firestore.
 
 ## 기술 구성
 - 브라우저: Firebase Web SDK 13.4.0
-- AI: Firebase AI Logic / Gemini Developer API / `gemini-3.6-flash`
+- AI: Firebase AI Logic / Gemini Developer API / `gemini-3.5-flash-lite` 외 대체 모델 (검색 그라운딩은 유료 등급에서만)
 - 대화 저장: Cloud Firestore
 - 방문자 인증: Firebase Anonymous Auth
 - 관리자 인증: Firebase Google Auth + 기존 `admins/{uid}` 문서

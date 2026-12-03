@@ -21,6 +21,6 @@ window.FIREBASE_CONFIG = {
   appId: "1:105753426575:web:416396f08bcc7c29e7cefa",
 };
 
-// Firebase AI Logic은 App Check(reCAPTCHA v3)로 보호합니다.
-// Firebase 콘솔 > App Check에서 사이트 키를 발급한 뒤 아래에 입력하세요.
+// App Check(선택): erica-life 프로젝트에서 만든 Fraud Defense(구 reCAPTCHA Enterprise) 사이트 키를 넣으면 켜집니다.
+// 비워 두면 App Check 없이 동작하므로, 콘솔 App Check에서 Firebase AI Logic 적용(Enforce)을 꺼 두어야 합니다.
 window.ERICA_APPCHECK_SITE_KEY = "";

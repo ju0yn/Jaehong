@@ -219,11 +219,20 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if signedIn() && (request.auth.uid == ownerUid || isAdmin());
         allow create: if signedIn()
-          && request.resource.data.keys().hasOnly(['role', 'text', 'createdAt', 'handoff', 'adminUid'])
+          && request.resource.data.keys().hasOnly(['role', 'text', 'createdAt', 'handoff', 'adminUid', 'sources', 'searchHtml'])
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt == request.time
+          // Google 검색 출처(최대 5개)와 검색 추천 HTML은 AI 답변에만 허용
+          && (!('sources' in request.resource.data)
+              || (request.resource.data.role == 'assistant'
+                  && request.resource.data.sources is list
+                  && request.resource.data.sources.size() <= 5))
+          && (!('searchHtml' in request.resource.data)
+              || (request.resource.data.role == 'assistant'
+                  && request.resource.data.searchHtml is string
+                  && request.resource.data.searchHtml.size() <= 20000))
           && (
             (request.auth.uid == ownerUid
               && request.resource.data.role in ['user', 'assistant']
