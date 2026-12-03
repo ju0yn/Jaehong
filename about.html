@@ -6,24 +6,41 @@
   <meta name="description" content="ERICA(Education Research Industry Cluster at Ansan) 캠퍼스 소개 - 학연산 클러스터, 연혁, 단과대학, 오시는 길">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>캠퍼스 소개 | ERICA LIFE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261203e">
+  <link rel="stylesheet" href="css/style.css?v=20261203f">
 </head>
 <body class="about-page">
-  <nav class="nav">
-    <div class="nav-left">
-      <a href="index.html" class="logo">🦁 ERICA LIFE</a>
-      <a href="ai.html" class="nav-ai" title="ERICAi와 큰 화면으로 대화하기"><img src="images/ericai-logo-white.svg" alt="ERICAi" width="84" height="18"></a>
+  <div class="util">
+    <div class="h-wrap">
+      <nav aria-label="학교 사이트">
+        <a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a>
+        <a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인(포털)</a>
+        <a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a>
+      </nav>
+      <nav aria-label="도움">
+        <a href="community.html">커뮤니티 로그인</a>
+        <button type="button" data-bug-report>오류 신고</button>
+      </nav>
     </div>
-    <ul>
-      <li><a href="study.html">📚 공부</a></li>
-      <li><a href="timetable.html">🗓️ 시간표</a></li>
-      <li><a href="grade.html">🧮 학점</a></li>
-      <li><a href="food.html">🍚 맛집</a></li>
-      <li><a href="community.html">💬 커뮤니티</a></li>
-      <li><a href="game.html">🎮 미니게임</a></li>
-      <li><a href="about.html" class="active" aria-current="page">🏫 캠퍼스 소개</a></li>
-    </ul>
-  </nav>
+  </div>
+
+  <header class="home-head">
+    <div class="h-wrap">
+      <a href="index.html" class="brand" aria-label="ERICA LIFE 메인">
+        <span class="mark" aria-hidden="true">EL</span>
+        <span><b>ERICA LIFE</b><small>한양대학교 ERICA 학생 생활 가이드</small></span>
+      </a>
+      <ul class="gnb">
+        <li><a href="about.html" aria-current="page">캠퍼스 소개</a></li>
+        <li><a href="study.html">공부</a></li>
+        <li><a href="timetable.html">시간표</a></li>
+        <li><a href="grade.html">학점</a></li>
+        <li><a href="food.html">맛집</a></li>
+        <li><a href="community.html">커뮤니티</a></li>
+        <li><a href="game.html">미니게임</a></li>
+        <li><a href="ai.html" class="ericai-link" title="ERICAi와 대화하기"><img src="images/ericai-logo.svg" alt="ERICAi" width="112" height="24"></a></li>
+      </ul>
+    </div>
+  </header>
 
   <!-- 1. 히어로 -->
   <header class="about-hero">
@@ -194,8 +211,20 @@
     </section>
   </main>
 
-  <footer>© ERICA LIFE · 학생 개인 프로젝트 (한양대학교 공식 사이트가 아닙니다)</footer>
+  <footer class="home-foot">
+    <div class="h-wrap cols">
+      <div class="about">
+        <b>ERICA LIFE</b>
+        <p>한양대학교 ERICA 학생이 만든 캠퍼스 생활 가이드입니다.<br>한양대학교 공식 사이트가 아닙니다.</p>
+      </div>
+      <div class="col"><b>학업</b><a href="study.html">공부 타이머</a><a href="timetable.html">시간표</a><a href="grade.html">학점 계산기</a></div>
+      <div class="col"><b>생활</b><a href="food.html">맛집 지도</a><a href="community.html">에리카 광장</a><a href="game.html">미니게임</a></div>
+      <div class="col"><b>학교 사이트</b><a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a><a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인 포털</a><a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a></div>
+    </div>
+    <div class="h-copy"><div class="h-wrap">© ERICA LIFE · 학생 개인 프로젝트</div></div>
+  </footer>
   <script src="js/about.js?v=20261202d"></script>
-  <script src="js/common.js?v=20261203e"></script>
+  <script src="js/bug-report.js?v=20261203a"></script>
+  <script src="js/common.js?v=20261203f"></script>
 </body>
 </html>
