@@ -1,0 +1,24 @@
+{
+  "name": "ERICA LIFE · 한양대학교 ERICA 생활 가이드",
+  "short_name": "ERICA LIFE",
+  "description": "오늘의 학식, 공부 타이머, 시간표, 학점 계산기, 캠퍼스 맛집, 커뮤니티, ERICAi까지 한양대 ERICA 생활을 한 곳에서",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0A2B4E",
+  "icons": [
+    { "src": "images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "시간표", "url": "timetable.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "공부 타이머", "url": "study.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "학점 계산기", "url": "grade.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ERICAi", "url": "ai.html", "icons": [{ "src": "images/ericai-icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
