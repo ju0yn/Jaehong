@@ -15,8 +15,6 @@
       <li><a href="study.html">📚 공부</a></li>
       <li><a href="timetable.html">🗓️ 시간표</a></li>
       <li><a href="grade.html" class="active" aria-current="page">🧮 학점</a></li>
-      <li><a href="todo.html">✅ 할 일</a></li>
-      <li><a href="money.html">💸 가계부</a></li>
       <li><a href="food.html">🍚 맛집</a></li>
       <li><a href="game.html">🎮 미니게임</a></li>
       <li><a href="about.html">🏫 캠퍼스 소개</a></li>
@@ -25,7 +23,8 @@
 
   <main class="container">
     <h1 class="page-title">🧮 학점 계산기</h1>
-    <p class="page-sub">학기마다 과목, 학점, 성적을 넣으면 평점(4.5 만점)을 계산해요. P/NP 과목은 이수 학점에만 들어가요.
+    <p class="page-sub">학기마다 과목, 학점, 성적을 넣으면 평점(4.5 만점)을 계산해요. P/NP 과목은 이수 학점에만 들어가고, 성적이 아직 안 나온 과목은 '미정'으로 두면 계산에서 빠져요.
+      <br><small>⌨️ 과목명 칸에서 <kbd>Enter</kbd>를 누르면 다음 줄로 넘어가요.</small>
       <br><small>※ 참고용 계산이에요. 공식 성적은 학교 포털에서 확인하세요.</small></p>
 
     <div class="gr-stats">
@@ -45,11 +44,13 @@
       <div class="gr-foot">
         <div>
           <button class="chip" id="grAddRow">➕ 과목 추가</button>
+          <button class="chip" id="grFromTT">🗓️ 시간표에서 불러오기</button>
           <button class="chip" id="grRenameSem">✏️ 학기 이름 바꾸기</button>
           <button class="chip" id="grDelSem">이 학기 삭제</button>
         </div>
         <div class="sem-gpa" id="grSemGpa"></div>
       </div>
+      <p class="gr-note" id="grNote" role="status"></p>
     </section>
 
     <section class="card" style="margin-top:20px">
@@ -68,6 +69,14 @@
         <label>앞으로 들을 학점 <input id="grLeft" type="number" min="1" max="200" step="1" placeholder="예: 60"></label>
       </div>
       <div class="gr-goal-out" id="grGoalOut"></div>
+    </section>
+
+    <section class="card" style="margin-top:20px">
+      <h3>💾 데이터 관리</h3>
+      <p class="page-sub" style="margin:4px 0 12px">성적은 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 혹시 모를 삭제에 대비해 백업 파일을 받아 두세요.</p>
+      <button class="chip" id="grExport">⬇️ 백업 파일 저장</button>
+      <label class="chip" style="cursor:pointer">⬆️ 백업 불러오기<input type="file" id="grImport" accept=".json,application/json" hidden></label>
+      <button class="chip" id="grReset">전체 초기화</button>
     </section>
   </main>
 

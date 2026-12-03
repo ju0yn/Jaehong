@@ -3,16 +3,20 @@
 
 const GR_KEY = "ericaGrades";
 const POINTS = { "A+": 4.5, "A0": 4.0, "B+": 3.5, "B0": 3.0, "C+": 2.5, "C0": 2.0, "D+": 1.5, "D0": 1.0, "F": 0 };
-const GRADES = [...Object.keys(POINTS), "P", "NP"];
+const GRADES = ["", ...Object.keys(POINTS), "P", "NP"];   // "" = 성적 미정 (계산에서 빠짐)
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// 겹치지 않는 정수 ID (같은 밀리초에 여러 개 만들어도 안전)
+let seq = 0;
+const uid = () => Date.now() * 100 + (seq++ % 100);
+
 let data = load();
 let current = data.semesters[0].id;
 
-function blankRow() { return { id: Date.now() + Math.random(), name: "", credit: 3, grade: "A+", major: false }; }
-function blankSemester(name) { return { id: Date.now() + Math.random(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
+function blankRow() { return { id: uid(), name: "", credit: 3, grade: "", major: false }; }
+function blankSemester(name) { return { id: uid(), name, rows: [blankRow(), blankRow(), blankRow()] }; }
 
 function load() {
   try {
@@ -26,11 +30,12 @@ function save() {
 }
 
 // 평점 계산: P/NP는 평점에서 빼고, P와 F 이외 성적은 이수 학점에 넣어요
+// 과목명을 아직 안 쓴 빈 줄은 계산에서 빼요
 function calc(rows) {
   let sum = 0, gpaCredits = 0, earned = 0;
   rows.forEach((r) => {
     const cr = Number(r.credit) || 0;
-    if (!r.name.trim() && !cr) return;
+    if (!r.name.trim() || !cr) return;
     if (r.grade in POINTS) {
       sum += POINTS[r.grade] * cr;
       gpaCredits += cr;
@@ -43,20 +48,20 @@ function calc(rows) {
 }
 const fmt = (g) => (g === null ? "-" : (Math.floor(g * 100) / 100).toFixed(2));
 
-const sem = () => data.semesters.find((s) => s.id === current);
+const sem = () => data.semesters.find((s) => String(s.id) === String(current));
 
 function renderTabs() {
   $("grTabs").innerHTML = data.semesters.map((s) =>
-    `<button class="${s.id === current ? "on" : ""}" data-id="${s.id}">${esc(s.name)}</button>`).join("")
+    `<button class="${String(s.id) === String(current) ? "on" : ""}" data-id="${s.id}" aria-pressed="${String(s.id) === String(current)}">${esc(s.name)}</button>`).join("")
     + `<button class="add" id="grAddSem">➕ 학기 추가</button>`;
 }
 
 function renderRows() {
   $("grRows").innerHTML = sem().rows.map((r) => `
     <tr data-id="${r.id}">
-      <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30"></td>
-      <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}"></td>
-      <td class="c-grade"><select data-k="grade">${GRADES.map((g) => `<option${g === r.grade ? " selected" : ""}>${g}</option>`).join("")}</select></td>
+      <td><input data-k="name" value="${esc(r.name)}" placeholder="과목명" maxlength="30" aria-label="과목명"></td>
+      <td class="c-credit"><input data-k="credit" type="number" min="0" max="6" step="0.5" value="${r.credit}" aria-label="학점"></td>
+      <td class="c-grade"><select data-k="grade" aria-label="성적">${GRADES.map((g) => `<option value="${g}"${g === r.grade ? " selected" : ""}>${g || "미정"}</option>`).join("")}</select></td>
       <td class="c-major"><input data-k="major" type="checkbox"${r.major ? " checked" : ""} aria-label="전공 과목"></td>
       <td class="c-del"><button class="del" aria-label="과목 지우기">✕</button></td>
     </tr>`).join("");
@@ -69,10 +74,12 @@ function renderStats() {
   const major = calc(data.semesters.flatMap((s) => s.rows).filter((r) => r.major));
   $("grMajor").textContent = fmt(major.gpa);
   const now = calc(sem().rows);
-  $("grSemGpa").innerHTML = `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
+  $("grSemGpa").innerHTML = now.gpa === null && !now.earned
+    ? `<span style="color:var(--muted);font-weight:400">과목명과 성적을 넣으면 이번 학기 평점이 나와요</span>`
+    : `이번 학기 평점 <b>${fmt(now.gpa)}</b> · ${now.earned}학점`;
   renderChart();
   renderDist();
-  if (typeof renderGoal === "function") renderGoal();
+  renderGoal();
 }
 
 // 학기별 평점 막대그래프
@@ -95,7 +102,7 @@ function renderDist() {
   const count = {};
   data.semesters.flatMap((s) => s.rows).forEach((r) => {
     const cr = Number(r.credit) || 0;
-    if (!r.name.trim() || !cr || r.grade === "NP") return;
+    if (!r.name.trim() || !cr || !r.grade || r.grade === "NP") return;
     const k = r.grade[0];
     count[k] = (count[k] || 0) + cr;
   });
@@ -119,6 +126,18 @@ $("grRows").addEventListener("input", (e) => {
   renderStats();
 });
 
+// 학점 칸은 입력을 마치면 0~6 사이, 0.5 단위로 맞춰요
+$("grRows").addEventListener("change", (e) => {
+  if (e.target.dataset.k !== "credit") return;
+  let v = Math.round((Number(e.target.value) || 0) * 2) / 2;
+  v = Math.min(6, Math.max(0, v));
+  e.target.value = v;
+  const tr = e.target.closest("tr");
+  sem().rows.find((r) => String(r.id) === tr.dataset.id).credit = v;
+  save();
+  renderStats();
+});
+
 $("grRows").addEventListener("click", (e) => {
   if (!e.target.classList.contains("del")) return;
   const id = e.target.closest("tr").dataset.id;
@@ -128,12 +147,23 @@ $("grRows").addEventListener("click", (e) => {
   renderStats();
 });
 
-$("grAddRow").addEventListener("click", () => {
+function addRow() {
   sem().rows.push(blankRow());
   save();
   renderRows();
   const inputs = $("grRows").querySelectorAll('input[data-k="name"]');
   inputs[inputs.length - 1].focus();
+}
+$("grAddRow").addEventListener("click", addRow);
+
+// 과목명 칸에서 Enter → 다음 줄로 (마지막 줄이면 새 줄 추가)
+$("grRows").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || e.isComposing || e.target.dataset.k !== "name") return;
+  e.preventDefault();
+  const inputs = [...$("grRows").querySelectorAll('input[data-k="name"]')];
+  const i = inputs.indexOf(e.target);
+  if (i < inputs.length - 1) inputs[i + 1].focus();
+  else addRow();
 });
 
 // 학기 탭: 누르면 이동, ➕로 다음 학기 추가
@@ -147,24 +177,39 @@ $("grTabs").addEventListener("click", (e) => {
     data.semesters.push(s);
     current = s.id;
   } else {
-    current = Number(b.dataset.id);
+    current = b.dataset.id;
   }
   save();
-  // 목표 평점에 필요한 남은 학기 평균
-function renderGoal() {
-  const goal = Number($("grGoal").value);
-  const left = Number($("grLeft").value);
-  const out = $("grGoalOut");
-  if (!goal || !left) { out.textContent = ""; return; }
-  const all = calc(data.semesters.flatMap((s) => s.rows));
-  const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
-  if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;
-  else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
-  else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
-}
-["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
+  renderAll();
+});
 
-renderAll();
+// 시간표에 넣은 수업을 이번 학기 과목으로 가져오기 (이미 있는 과목은 건너뜀)
+let noteTimer;
+function note(msg) {
+  $("grNote").textContent = msg;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => ($("grNote").textContent = ""), 4000);
+}
+$("grFromTT").addEventListener("click", () => {
+  let tt = [];
+  try { tt = JSON.parse(localStorage.getItem("ericaTimetable")) || []; } catch (e) { /* 없으면 빈 목록 */ }
+  if (!tt.length) { note("시간표에 수업이 없어요. 먼저 시간표 메뉴에서 수업을 넣어 주세요."); return; }
+  const rows = sem().rows;
+  const have = new Set(rows.map((r) => r.name.trim()).filter(Boolean));
+  let added = 0;
+  tt.forEach((c) => {
+    if (have.has(c.name)) return;
+    const empty = rows.find((r) => !r.name.trim());   // 빈 줄이 있으면 거기부터 채워요
+    const target = empty || blankRow();
+    if (!empty) rows.push(target);
+    target.name = c.name;
+    target.credit = c.credit;
+    have.add(c.name);
+    added++;
+  });
+  save();
+  renderAll();
+  note(added ? `시간표에서 ${added}과목을 가져왔어요. 성적만 골라 주세요!` : "시간표 과목이 이미 모두 들어 있어요.");
 });
 
 // 학기 이름 바꾸기 (예: 여름 계절학기)
@@ -179,24 +224,10 @@ $("grRenameSem").addEventListener("click", () => {
 $("grDelSem").addEventListener("click", () => {
   if (data.semesters.length === 1) { alert("학기가 하나뿐이라 지울 수 없어요."); return; }
   if (!confirm(`'${sem().name}' 성적을 모두 지울까요?`)) return;
-  data.semesters = data.semesters.filter((s) => s.id !== current);
+  data.semesters = data.semesters.filter((s) => String(s.id) !== String(current));
   current = data.semesters[data.semesters.length - 1].id;
   save();
-  // 목표 평점에 필요한 남은 학기 평균
-function renderGoal() {
-  const goal = Number($("grGoal").value);
-  const left = Number($("grLeft").value);
-  const out = $("grGoalOut");
-  if (!goal || !left) { out.textContent = ""; return; }
-  const all = calc(data.semesters.flatMap((s) => s.rows));
-  const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
-  if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;
-  else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
-  else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
-}
-["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
-
-renderAll();
+  renderAll();
 });
 
 // 목표 평점에 필요한 남은 학기 평균
@@ -211,6 +242,72 @@ function renderGoal() {
   else if (need <= 0) out.innerHTML = `🎉 이미 목표를 넘었어요! 지금 페이스만 유지하면 돼요.`;
   else out.innerHTML = `남은 ${left}학점 동안 평균 <b style="color:var(--blue)">${need.toFixed(2)}</b> 이상을 받으면 목표 <b>${goal.toFixed(2)}</b> 달성!`;
 }
-["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", renderGoal));
+// 백업 파일(JSON) 저장·불러오기, 전체 초기화
+$("grExport").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  const d = new Date();
+  a.href = URL.createObjectURL(blob);
+  a.download = `ERICA_학점_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("grImport").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      const ok = d && Array.isArray(d.semesters) && d.semesters.length &&
+        d.semesters.every((s) => s && s.name && Array.isArray(s.rows));
+      if (!ok) throw new Error("형식이 달라요");
+      if (!confirm("지금 성적을 백업 파일 내용으로 바꿀까요?")) return;
+      // 빠진 값은 기본값으로 채우고, 모르는 성적은 '미정'으로
+      data = {
+        goal: d.goal,
+        semesters: d.semesters.map((s) => ({
+          id: s.id || uid(),
+          name: String(s.name).slice(0, 20),
+          rows: s.rows.map((r) => ({
+            id: (r && r.id) || uid(),
+            name: String((r && r.name) || "").slice(0, 30),
+            credit: Math.min(6, Math.max(0, Number(r && r.credit) || 0)),
+            grade: GRADES.includes(r && r.grade) ? r.grade : "",
+            major: !!(r && r.major),
+          })),
+        })),
+      };
+      current = data.semesters[0].id;
+      save();
+      $("grGoal").value = (data.goal && data.goal.goal) || "";
+      $("grLeft").value = (data.goal && data.goal.left) || "";
+      renderAll();
+      note("백업을 불러왔어요.");
+    } catch (err) {
+      alert("ERICA LIFE 학점 백업 파일이 아니에요.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+});
+$("grReset").addEventListener("click", () => {
+  if (!confirm("모든 학기 성적을 지우고 처음 상태로 돌릴까요? (되돌릴 수 없어요)")) return;
+  data = { semesters: [blankSemester("1학년 1학기")] };
+  current = data.semesters[0].id;
+  save();
+  $("grGoal").value = "";
+  $("grLeft").value = "";
+  renderAll();
+});
+
+// 목표 평점·남은 학점도 저장해 두기
+if (data.goal) { $("grGoal").value = data.goal.goal || ""; $("grLeft").value = data.goal.left || ""; }
+["grGoal", "grLeft"].forEach((id) => $(id).addEventListener("input", () => {
+  data.goal = { goal: $("grGoal").value, left: $("grLeft").value };
+  save();
+  renderGoal();
+}));
 
 renderAll();

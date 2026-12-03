@@ -13,7 +13,7 @@
 .gr-tabs button.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 700; }
 .gr-tabs .add { border-style: dashed; color: var(--blue); }
 
-.gr-table { width: 100%; border-collapse: collapse; }
+.gr-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .gr-table th { text-align: left; font-size: .82rem; color: var(--muted); font-weight: 700; padding: 6px 4px; border-bottom: 1px solid #e2e8f0; }
 .gr-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 .gr-table input, .gr-table select { padding: 7px 10px; font-size: .92rem; }
@@ -27,8 +27,10 @@
 .gr-foot .sem-gpa { font-weight: 800; }
 .gr-foot .sem-gpa b { color: var(--blue); font-size: 1.2rem; }
 
-.gr-chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; margin-top: 14px; padding-top: 20px; }
-.gr-chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 34px; }
+.gr-note { min-height: 1.3em; margin-top: 8px; font-size: .85rem; color: var(--blue); }
+
+.gr-chart { display: flex; align-items: flex-end; justify-content: center; gap: 10px; height: 180px; margin-top: 14px; padding-top: 20px; }
+.gr-chart .col { flex: 0 1 90px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 34px; }
 .gr-chart .bar-v { width: 70%; max-width: 46px; background: var(--blue); border-radius: 8px 8px 0 0; position: relative; transition: height .4s; }
 .gr-chart .bar-v em { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: .78rem; font-weight: 800; }
 .gr-chart small { margin-top: 6px; font-size: .78rem; color: var(--muted); }
@@ -44,6 +46,13 @@
 .gr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
 
 @media (max-width: 640px) {
-  .gr-table .c-major { width: 40px; }
-  .gr-table th:nth-child(4) { font-size: .7rem; }
+  .gr-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .gr-stat { padding: 14px 6px; }
+  .gr-stat b { font-size: 1.5rem; }
+  .gr-table th, .gr-table td { padding: 5px 2px; }
+  .gr-table input, .gr-table select { padding: 7px 6px; font-size: .88rem; }
+  .gr-table .c-credit { width: 54px; }
+  .gr-table .c-grade { width: 76px; }
+  .gr-table .c-major { width: 34px; }
+  .gr-table .c-del { width: 26px; }
 }

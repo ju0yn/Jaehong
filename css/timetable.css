@@ -4,14 +4,16 @@
 .tt-form label:first-child { margin-top: 0; }
 .tt-days { display: flex; gap: 6px; flex-wrap: wrap; }
 .tt-days label { margin: 0; font-weight: 600; }
-.tt-days input { display: none; }
+/* 체크박스는 숨기되 키보드(Tab·Space)로는 고를 수 있게 */
+.tt-days input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .tt-days span {
   display: inline-block; padding: 6px 12px; border-radius: 999px; cursor: pointer;
   background: var(--sky); color: var(--blue); font-size: .9rem; user-select: none;
 }
 .tt-days input:checked + span { background: var(--blue); color: #fff; }
 .tt-days input:focus-visible + span { outline: 3px solid #f59e0b; outline-offset: 2px; }
-.tt-time { display: flex; gap: 8px; align-items: center; }
+.tt-time { display: flex; gap: 6px; align-items: center; }
+.tt-time input { flex: 1; min-width: 0; padding: 10px 8px; }
 .tt-colors { display: flex; gap: 8px; flex-wrap: wrap; }
 .tt-colors button {
   width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
@@ -19,13 +21,15 @@
 .tt-colors button.on { border-color: var(--text); }
 .tt-form .btn { width: 100%; margin-top: 16px; }
 .tt-form .tt-cancel { margin-top: 8px; }
+.tt-form [hidden] { display: none; }   /* .btn의 display보다 우선 */
 .tt-msg { min-height: 1.4em; font-size: .85rem; color: #dc2626; margin-top: 8px; }
 
 .tt-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tt-summary { font-size: .92rem; color: var(--muted); }
+.tt-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tt-summary b { color: var(--blue); }
 
-.tt-grid { --hour: 52px; display: grid; position: relative; overflow-x: auto; }
+.tt-grid { --hour: 52px; --colmin: 90px; --timecol: 44px; display: grid; position: relative; overflow-x: auto; }
 .tt-head { text-align: center; font-weight: 800; font-size: .9rem; padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
 .tt-head.today { color: #fff; background: var(--blue); border-radius: 8px 8px 0 0; }
 .tt-times { position: relative; }
@@ -43,16 +47,52 @@
   text-align: left; border: none; font-family: inherit;
 }
 .tt-block:hover { transform: scale(1.02); box-shadow: 0 6px 14px rgba(15, 40, 80, .25); z-index: 2; }
-.tt-block b { display: block; font-size: .82rem; }
+.tt-block b { display: block; font-size: .82rem; word-break: keep-all; overflow-wrap: anywhere; }
+.tt-block .tt-room, .tt-block small { display: block; opacity: .9; }
+.tt-block.short { padding: 2px 6px; }
+.tt-block.short .tt-room, .tt-block.short small { display: none; }
+.tt-block.short b { overflow: hidden; text-overflow: ellipsis; }
 .tt-block.clash { outline: 3px dashed #dc2626; outline-offset: -3px; }
 .tt-block.now { box-shadow: 0 0 0 3px #f59e0b, 0 6px 14px rgba(15, 40, 80, .25); }
 .tt-nowline { position: absolute; left: 0; right: 0; height: 2px; background: #ef4444; z-index: 3; pointer-events: none; }
 .tt-nowline::before { content: ""; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
 
+.tt-empty {
+  position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+  text-align: center; color: var(--muted); font-weight: 700; line-height: 1.5;
+  background: rgba(255, 255, 255, .9); padding: 18px 26px; border-radius: 14px; pointer-events: none;
+}
+.tt-empty small { font-weight: 400; }
+
 .tt-list { list-style: none; margin-top: 10px; }
 .tt-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid #eef2f7; font-size: .9rem; }
+.tt-list li[data-id] { cursor: pointer; border-radius: 8px; }
+.tt-list li[data-id]:hover { background: #f8fbff; }
 .tt-list .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 
 @media (max-width: 860px) {
   .tt-layout { grid-template-columns: 1fr; }
+  .tt-layout > .card:last-child { order: -1; }   /* 좁은 화면에서는 시간표를 먼저 */
+}
+
+/* 인쇄: 시간표와 수업 목록만 깔끔하게 */
+@media print {
+  .nav, footer, .to-top, .toast, .tt-form, .tt-tools, .page-sub, #ttList + *, .chip, label.chip { display: none !important; }
+  body { background: #fff; }
+  .container { padding: 0; max-width: none; }
+  .card { box-shadow: none; padding: 0; }
+  .tt-layout { grid-template-columns: 1fr; }
+  .tt-block, .tt-head.today { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .tt-nowline, .tt-empty { display: none; }
+  .tt-block.now { box-shadow: none; }
+}
+
+/* 폰: 한 화면에 월~금이 다 들어오게 칸을 좁혀요 */
+@media (max-width: 640px) {
+  .tt-layout > .card { padding: 16px 10px; }
+  .tt-grid { --hour: 46px; --colmin: 48px; --timecol: 26px; }
+  .tt-times div { font-size: .65rem; padding-right: 3px; }
+  .tt-block { left: 1px; right: 1px; padding: 3px 3px; font-size: .66rem; border-radius: 6px; }
+  .tt-block b { font-size: .7rem; }
+  .tt-block small { display: none; }
 }
