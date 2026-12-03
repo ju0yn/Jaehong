@@ -6,30 +6,54 @@
   <meta name="description" content="학기별 성적을 넣으면 평점을 계산해 주는 ERICA LIFE 학점 계산기">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>학점 계산기 | ERICA LIFE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261203e">
+  <link rel="stylesheet" href="css/style.css?v=20261203f">
 </head>
 <body>
-  <nav class="nav">
-    <div class="nav-left">
-      <a href="index.html" class="logo">🦁 ERICA LIFE</a>
-      <a href="ai.html" class="nav-ai" title="ERICAi와 큰 화면으로 대화하기"><img src="images/ericai-logo-white.svg" alt="ERICAi" width="84" height="18"></a>
+  <div class="util">
+    <div class="h-wrap">
+      <nav aria-label="학교 사이트">
+        <a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a>
+        <a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인(포털)</a>
+        <a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a>
+      </nav>
+      <nav aria-label="도움">
+        <a href="community.html">커뮤니티 로그인</a>
+        <button type="button" data-bug-report>오류 신고</button>
+      </nav>
     </div>
-    <ul>
-      <li><a href="study.html">📚 공부</a></li>
-      <li><a href="timetable.html">🗓️ 시간표</a></li>
-      <li><a href="grade.html" class="active" aria-current="page">🧮 학점</a></li>
-      <li><a href="food.html">🍚 맛집</a></li>
-      <li><a href="community.html">💬 커뮤니티</a></li>
-      <li><a href="game.html">🎮 미니게임</a></li>
-      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
-    </ul>
-  </nav>
+  </div>
 
-  <main class="container">
-    <h1 class="page-title">🧮 학점 계산기</h1>
-    <p class="page-sub">학기마다 과목, 학점, 성적을 넣으면 평점(4.5 만점)을 계산해요. P/NP 과목은 이수 학점에만 들어가고, 성적이 아직 안 나온 과목은 '미정'으로 두면 계산에서 빠져요.
-      <br><small>⌨️ 과목명 칸에서 <kbd>Enter</kbd>를 누르면 다음 줄로 넘어가요.</small>
+  <header class="home-head">
+    <div class="h-wrap">
+      <a href="index.html" class="brand" aria-label="ERICA LIFE 메인">
+        <span class="mark" aria-hidden="true">EL</span>
+        <span><b>ERICA LIFE</b><small>한양대학교 ERICA 학생 생활 가이드</small></span>
+      </a>
+      <ul class="gnb">
+        <li><a href="about.html">캠퍼스 소개</a></li>
+        <li><a href="study.html">공부</a></li>
+        <li><a href="timetable.html">시간표</a></li>
+        <li><a href="grade.html" aria-current="page">학점</a></li>
+        <li><a href="food.html">맛집</a></li>
+        <li><a href="community.html">커뮤니티</a></li>
+        <li><a href="game.html">미니게임</a></li>
+        <li><a href="ai.html" class="ericai-link" title="ERICAi와 대화하기"><img src="images/ericai-logo.svg" alt="ERICAi" width="112" height="24"></a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="h-wrap">
+      <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>학업<span aria-hidden="true">›</span><b>학점 계산기</b></nav>
+      <span class="eyebrow">GPA CALCULATOR</span>
+      <h1 class="serif">학점 계산기</h1>
+      <p>학기마다 과목, 학점, 성적을 넣으면 평점(4.5 만점)을 계산해요. P/NP 과목은 이수 학점에만 들어가고, 성적이 아직 안 나온 과목은 '미정'으로 두면 계산에서 빠져요.
+      <br><small>과목명 칸에서 <kbd>Enter</kbd>를 누르면 다음 줄로 넘어가요.</small>
       <br><small>※ 참고용 계산이에요. 공식 성적은 학교 포털에서 확인하세요.</small></p>
+    </div>
+  </section>
+  <main class="container">
+
 
     <div class="gr-stats">
       <div class="card gr-stat"><small>전체 평점</small><b id="grAll">-</b><span>/ 4.5</span></div>
@@ -58,15 +82,15 @@
     </section>
 
     <section class="card" style="margin-top:20px">
-      <h3>📈 학기별 평점</h3>
+      <h3>학기별 평점</h3>
       <div class="gr-chart" id="grChart"></div>
-      <h3 style="margin-top:22px">🅰️ 성적 분포 <small style="color:var(--muted);font-weight:400">(학점 기준)</small></h3>
+      <h3 style="margin-top:22px">성적 분포 <small style="color:var(--muted);font-weight:400">(학점 기준)</small></h3>
       <div class="gr-dist" id="grDist"></div>
       <div class="gr-legend" id="grLegend"></div>
     </section>
 
     <section class="card" style="margin-top:20px">
-      <h3>🎯 목표 평점 계산</h3>
+      <h3>목표 평점 계산</h3>
       <p class="page-sub" style="margin:4px 0 12px">졸업할 때 원하는 평점과 앞으로 들을 학점을 넣으면, 남은 학기에 받아야 할 평균을 알려줘요.</p>
       <div class="gr-goal">
         <label>목표 평점 <input id="grGoal" type="number" min="0" max="4.5" step="0.01" placeholder="예: 3.8"></label>
@@ -76,7 +100,7 @@
     </section>
 
     <section class="card" style="margin-top:20px">
-      <h3>💾 데이터 관리</h3>
+      <h3>데이터 관리</h3>
       <p class="page-sub" style="margin:4px 0 12px">성적은 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 혹시 모를 삭제에 대비해 백업 파일을 받아 두세요.</p>
       <button class="chip" id="grExport">⬇️ 백업 파일 저장</button>
       <label class="chip" style="cursor:pointer">⬆️ 백업 불러오기<input type="file" id="grImport" accept=".json,application/json" hidden></label>
@@ -84,8 +108,20 @@
     </section>
   </main>
 
-  <footer>© ERICA LIFE</footer>
+  <footer class="home-foot">
+    <div class="h-wrap cols">
+      <div class="about">
+        <b>ERICA LIFE</b>
+        <p>한양대학교 ERICA 학생이 만든 캠퍼스 생활 가이드입니다.<br>한양대학교 공식 사이트가 아닙니다.</p>
+      </div>
+      <div class="col"><b>학업</b><a href="study.html">공부 타이머</a><a href="timetable.html">시간표</a><a href="grade.html">학점 계산기</a></div>
+      <div class="col"><b>생활</b><a href="food.html">맛집 지도</a><a href="community.html">에리카 광장</a><a href="game.html">미니게임</a></div>
+      <div class="col"><b>학교 사이트</b><a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a><a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인 포털</a><a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a></div>
+    </div>
+    <div class="h-copy"><div class="h-wrap">© ERICA LIFE · 학생 개인 프로젝트</div></div>
+  </footer>
   <script src="js/grade.js?v=20261202d"></script>
-  <script src="js/common.js?v=20261203e"></script>
+  <script src="js/bug-report.js?v=20261203a"></script>
+  <script src="js/common.js?v=20261203f"></script>
 </body>
 </html>

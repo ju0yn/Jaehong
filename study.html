@@ -6,29 +6,53 @@
   <meta name="description" content="과목별 공부 시간을 재고 기록하는 ERICA LIFE 공부 타이머">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <title>공부 타이머 | ERICA LIFE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261203e">
+  <link rel="stylesheet" href="css/style.css?v=20261203f">
 </head>
 <body>
-  <nav class="nav">
-    <div class="nav-left">
-      <a href="index.html" class="logo">🦁 ERICA LIFE</a>
-      <a href="ai.html" class="nav-ai" title="ERICAi와 큰 화면으로 대화하기"><img src="images/ericai-logo-white.svg" alt="ERICAi" width="84" height="18"></a>
+  <div class="util">
+    <div class="h-wrap">
+      <nav aria-label="학교 사이트">
+        <a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a>
+        <a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인(포털)</a>
+        <a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a>
+      </nav>
+      <nav aria-label="도움">
+        <a href="community.html">커뮤니티 로그인</a>
+        <button type="button" data-bug-report>오류 신고</button>
+      </nav>
     </div>
-    <ul>
-      <li><a href="study.html" class="active" aria-current="page">📚 공부</a></li>
-      <li><a href="timetable.html">🗓️ 시간표</a></li>
-      <li><a href="grade.html">🧮 학점</a></li>
-      <li><a href="food.html">🍚 맛집</a></li>
-      <li><a href="community.html">💬 커뮤니티</a></li>
-      <li><a href="game.html">🎮 미니게임</a></li>
-      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
-    </ul>
-  </nav>
+  </div>
 
+  <header class="home-head">
+    <div class="h-wrap">
+      <a href="index.html" class="brand" aria-label="ERICA LIFE 메인">
+        <span class="mark" aria-hidden="true">EL</span>
+        <span><b>ERICA LIFE</b><small>한양대학교 ERICA 학생 생활 가이드</small></span>
+      </a>
+      <ul class="gnb">
+        <li><a href="about.html">캠퍼스 소개</a></li>
+        <li><a href="study.html" aria-current="page">공부</a></li>
+        <li><a href="timetable.html">시간표</a></li>
+        <li><a href="grade.html">학점</a></li>
+        <li><a href="food.html">맛집</a></li>
+        <li><a href="community.html">커뮤니티</a></li>
+        <li><a href="game.html">미니게임</a></li>
+        <li><a href="ai.html" class="ericai-link" title="ERICAi와 대화하기"><img src="images/ericai-logo.svg" alt="ERICAi" width="112" height="24"></a></li>
+      </ul>
+    </div>
+  </header>
+
+  <section class="sub-hero">
+    <div class="h-wrap">
+      <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">›</span>학업<span aria-hidden="true">›</span><b>공부 타이머</b></nav>
+      <span class="eyebrow">STUDY TIMER</span>
+      <h1 class="serif">공부 타이머</h1>
+      <p>과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다. 알람·백색소음을 켜고, 공부방에서 다른 사람들과 같이 공부할 수도 있어요.
+      <br><small>단축키: 과목 입력 후 <kbd>Enter</kbd> 시작 · <kbd>Space</kbd> 시작/일시정지</small></p>
+    </div>
+  </section>
   <main class="container">
-    <h1 class="page-title">📚 공부 타이머</h1>
-    <p class="page-sub">과목을 입력하고 시작을 누르세요. 기록은 이 브라우저에 자동 저장됩니다. 알람·백색소음을 켜고, 공부방에서 다른 사람들과 같이 공부할 수도 있어요.
-      <br><small>⌨️ 단축키: 과목 입력 후 <kbd>Enter</kbd> 시작 · <kbd>Space</kbd> 시작/일시정지</small></p>
+
 
     <div class="grid-2">
       <section class="card">
@@ -64,7 +88,7 @@
     <div class="grid-2" style="margin-top:20px">
       <section class="card alarm-card" aria-labelledby="alarmTitle">
         <div class="card-head">
-          <h3 id="alarmTitle">⏰ 알람</h3>
+          <h3 id="alarmTitle">알람</h3>
           <div class="seg" id="alarmTabs" role="group" aria-label="알람 종류">
             <button data-mode="after">공부 N분 뒤</button>
             <button data-mode="at">시각 지정</button>
@@ -112,7 +136,7 @@
 
       <section class="card noise-card" aria-labelledby="noiseTitle">
         <div class="card-head">
-          <h3 id="noiseTitle">🎧 백색소음</h3>
+          <h3 id="noiseTitle">백색소음</h3>
           <span class="noise-now" id="noiseNow"></span>
         </div>
         <p class="hint">누르면 켜지고, 여러 개를 섞을 수 있어요. 슬라이더로 소리마다 크기를 맞춰요.</p>
@@ -129,7 +153,7 @@
 
     <section class="card" style="margin-top:20px">
       <div class="card-head">
-        <h3>📅 최근 7일</h3>
+        <h3>최근 7일</h3>
         <span class="streak" id="streak"></span>
       </div>
       <div class="week" id="week"></div>
@@ -137,7 +161,7 @@
 
     <section class="card" style="margin-top:20px">
       <div class="card-head">
-        <h3>📝 공부 기록</h3>
+        <h3>공부 기록</h3>
         <div>
           <button class="chip" id="csvBtn">⬇️ CSV 내보내기</button>
           <button class="chip" id="clearBtn">전체 삭제</button>
@@ -159,12 +183,24 @@
     </div>
   </div>
 
-  <footer>© ERICA LIFE</footer>
+  <footer class="home-foot">
+    <div class="h-wrap cols">
+      <div class="about">
+        <b>ERICA LIFE</b>
+        <p>한양대학교 ERICA 학생이 만든 캠퍼스 생활 가이드입니다.<br>한양대학교 공식 사이트가 아닙니다.</p>
+      </div>
+      <div class="col"><b>학업</b><a href="study.html">공부 타이머</a><a href="timetable.html">시간표</a><a href="grade.html">학점 계산기</a></div>
+      <div class="col"><b>생활</b><a href="food.html">맛집 지도</a><a href="community.html">에리카 광장</a><a href="game.html">미니게임</a></div>
+      <div class="col"><b>학교 사이트</b><a href="https://www.hanyang.ac.kr" target="_blank" rel="noopener">한양대학교</a><a href="https://portal.hanyang.ac.kr" target="_blank" rel="noopener">한양인 포털</a><a href="https://life.hanyang.ac.kr" target="_blank" rel="noopener">HY-SQUARE</a></div>
+    </div>
+    <div class="h-copy"><div class="h-wrap">© ERICA LIFE · 학생 개인 프로젝트</div></div>
+  </footer>
   <script src="js/study.js?v=20261203a"></script>
   <script src="js/study-alarm.js?v=20261202p"></script>
   <script src="js/study-noise.js?v=20261203a"></script>
   <script src="js/firebase-config.js?v=20261202d"></script>
   <script type="module" src="js/study-room.js?v=20261202p"></script>
-  <script src="js/common.js?v=20261203e"></script>
+  <script src="js/bug-report.js?v=20261203a"></script>
+  <script src="js/common.js?v=20261203f"></script>
 </body>
 </html>

@@ -188,7 +188,7 @@ function check(c) {
 
 function resetForm() {
   editingId = null;
-  $("formTitle").textContent = "➕ 수업 추가";
+  $("formTitle").textContent = "수업 추가";
   $("ttSave").textContent = "시간표에 넣기";
   $("ttCancel").hidden = true;
   $("ttDelete").hidden = true;
@@ -260,7 +260,7 @@ function startEdit(id) {
   const c = classes.find((x) => x.id === id);
   if (!c) return;
   editingId = id;
-  $("formTitle").textContent = "✏️ 수업 고치기";
+  $("formTitle").textContent = "수업 고치기";
   $("ttSave").textContent = "고친 내용 저장";
   $("ttCancel").hidden = false;
   $("ttDelete").hidden = false;
