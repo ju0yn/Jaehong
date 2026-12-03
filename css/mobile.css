@@ -1,0 +1,84 @@
+/* ---------- 폰 전용 화면: 앱처럼 위에는 얇은 머리줄, 아래에는 탭 바 ----------
+   PC 화면은 그대로 두고, 폭 640px 이하에서만 바뀌어요.
+   common.js가 메뉴 서랍과 탭 바를 만든 뒤 <html>에 m-ready를 붙이면 그때부터 적용돼요.
+   (스크립트가 없는 페이지에서는 예전처럼 옆으로 밀어 보는 메뉴가 그대로 보여요) */
+
+.m-menu-btn, .m-drawer, .m-scrim, .m-tabbar { display: none; }
+
+@media (max-width: 640px) {
+  :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
+
+  /* 맨 위 남색 학교 링크 줄과 PC 메뉴는 서랍 안으로 */
+  .m-ready .util, .m-ready .gnb { display: none !important; }
+
+  /* 머리줄: 로고 + 메뉴 버튼, 스크롤해도 위에 붙어 있게 */
+  .m-ready .home-head { position: sticky; top: 0; padding-top: env(safe-area-inset-top); box-shadow: 0 1px 0 var(--line); border-bottom: 0; }
+  .m-ready .home-head .h-wrap { flex-wrap: nowrap; height: 56px; padding-top: 0; padding-bottom: 0; gap: 12px; }
+  .m-ready .brand { gap: 10px; min-width: 0; }
+  .m-ready .brand .mark { width: 32px; height: 32px; border-radius: 8px; font-size: .9rem; }
+  .m-ready .brand b { font-size: 1.08rem; }
+  .m-ready .brand small { display: none; }
+
+  .m-menu-btn { display: grid; place-items: center; flex: none; width: 42px; height: 42px; margin-right: -8px; border: 0; border-radius: 10px; background: none; color: var(--navy); cursor: pointer; }
+  .m-menu-btn:active { background: #EEF2F7; }
+  .m-menu-btn svg { width: 24px; height: 24px; }
+
+  /* 서랍 메뉴 (오른쪽에서 밀려 나옴) */
+  .m-scrim { display: block; position: fixed; inset: 0; z-index: 1400; background: rgba(6,26,48,.45); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .m-drawer { display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; z-index: 1401; width: min(320px, 86vw);
+    background: #fff; transform: translateX(100%); transition: transform .28s cubic-bezier(.2,.8,.2,1); visibility: hidden;
+    padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); overflow-y: auto; overscroll-behavior: contain; }
+  .m-open .m-scrim { opacity: 1; pointer-events: auto; }
+  .m-open .m-drawer { transform: none; visibility: visible; }
+  .m-open body { overflow: hidden; }
+
+  .m-drawer-head { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 20px; border-bottom: 1px solid var(--line); }
+  .m-drawer-head b { color: var(--navy); font-size: 1.05rem; font-weight: 900; }
+  .m-drawer-head button { width: 42px; height: 42px; border: 0; background: none; color: var(--navy); font-size: 1.6rem; line-height: 1; cursor: pointer; }
+
+  .m-ai { display: flex; align-items: center; gap: 12px; margin: 16px 16px 6px; padding: 14px 16px; border-radius: 12px; background: var(--navy); color: #DCE5EF; font-size: .82rem; }
+  .m-ai img.icon { width: 38px; height: 38px; border-radius: 10px; flex: none; }
+  .m-ai img.logo { display: block; height: 18px; width: auto; margin-bottom: 3px; }
+
+  .m-drawer h3 { margin: 18px 20px 6px; font-size: .74rem; font-weight: 700; letter-spacing: 2px; color: #8A97A6; }
+  .m-drawer ul { list-style: none; }
+  .m-drawer li a { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; color: #16202B; font-weight: 700; font-size: 1rem; }
+  .m-drawer li a::after { content: "›"; color: #A9B4C1; font-size: 1.2rem; font-weight: 400; }
+  .m-drawer li a[aria-current="page"] { color: var(--blue); background: #F1F6FC; box-shadow: inset 3px 0 0 var(--gold); }
+  .m-drawer li a:active { background: #F4F7FB; }
+  .m-drawer .m-ext a { font-weight: 500; font-size: .93rem; color: #3E4C5B; }
+  .m-drawer .m-ext a::after { content: "↗"; font-size: .85rem; }
+  .m-drawer-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding: 20px 16px 22px; border-top: 1px solid var(--line); }
+  .m-drawer-foot a, .m-drawer-foot button { flex: 1 1 auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #3E4C5B; font: inherit; font-size: .85rem; font-weight: 600; text-align: center; cursor: pointer; }
+  .m-drawer-foot [data-install] { border-color: var(--gold); background: #FFF8E6; color: #7A5A00; }
+  .m-drawer-foot [hidden] { display: none; }
+
+  /* 아래 탭 바 */
+  .m-tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 1150;
+    height: var(--tabbar); padding-bottom: env(safe-area-inset-bottom); background: rgba(255,255,255,.96); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(1.6) blur(12px); backdrop-filter: saturate(1.6) blur(12px); }
+  .m-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #7A8796; font-size: .68rem; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+  .m-tabbar svg { width: 24px; height: 24px; stroke: currentColor; }
+  .m-tabbar img { width: 26px; height: 26px; border-radius: 7px; }
+  .m-tabbar a[aria-current="page"] { color: var(--navy); font-weight: 800; }
+  .m-tabbar a[aria-current="page"] svg { stroke-width: 2.1; }
+  .m-tabbar a.on img { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--navy); }
+  .m-ready body { padding-bottom: var(--tabbar); }
+
+  /* ERICAi: 둥둥 떠 있는 i 버튼 대신 탭 바의 ERICAi로 열고, 창은 탭 바 바로 위에 */
+  .m-ready .ai-launcher { display: none; }
+  .m-ready .ai-panel:not(.ai-panel--page) { left: 8px; right: 8px; width: auto; bottom: calc(var(--tabbar) + 8px);
+    height: calc(100dvh - var(--tabbar) - 56px - env(safe-area-inset-top) - 16px); }
+  .m-ready .ai-panel.ai-panel--page { height: max(380px, calc(100dvh - var(--tabbar) - 56px - 150px)); }
+
+  /* 탭 바에 가리지 않게 다른 떠 있는 것들도 위로 */
+  .m-ready .to-top { right: 16px; bottom: calc(var(--tabbar) + 14px); width: 42px; height: 42px; font-size: 1.15rem; }
+  .m-ready .install-tip { bottom: calc(var(--tabbar) + 14px); }
+  .m-ready .toast { bottom: calc(var(--tabbar) + 14px); }
+
+  /* 푸터: 메뉴는 서랍에 있으니 소개와 저작권만 짧게 */
+  .m-ready .home-foot .cols { padding-top: 32px; padding-bottom: 24px; gap: 0; }
+  .m-ready .home-foot .col { display: none; }
+  .m-ready .home-foot .about { font-size: .84rem; }
+  .m-ready .home-foot .h-copy .h-wrap { padding-top: 14px; padding-bottom: 14px; font-size: .76rem; }
+}
