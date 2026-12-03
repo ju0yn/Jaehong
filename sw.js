@@ -4,7 +4,7 @@
 // - CSS·JS·사진은 '저장본 먼저 보여 주고 뒤에서 새로 받기'라 빠르게 열려요.
 // - 다른 사이트(Firebase, 지도 타일, 글꼴 CDN)는 건드리지 않아요.
 // 사이트를 크게 바꿨을 때 VERSION을 올리면 예전 저장본이 지워져요.
-const VERSION = "erica-life-v1";
+const VERSION = "erica-life-v2";
 const PAGES = ["./", "index.html", "about.html", "study.html", "timetable.html", "grade.html",
   "food.html", "community.html", "game.html", "ai.html", "404.html",
   "images/main.jpg", "images/app/icon-192.png", "images/ericai-logo.svg", "images/ericai-icon.svg", "favicon.svg"];
