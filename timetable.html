@@ -33,21 +33,16 @@
         <label for="ttName">과목명</label>
         <input id="ttName" placeholder="예: 일반화학및실험1" maxlength="30">
 
-        <label>요일</label>
-        <div class="tt-days" id="ttDays"></div>
+        <label>요일·시간</label>
+        <p class="tt-hint">요일마다 시간이 다르면 '다른 요일·시간 추가'로 한 줄 더 넣으세요.<br>(예: 화 10:30~12:00 + 목 13:00~14:30)</p>
+        <div id="ttSlots"></div>
+        <button type="button" class="chip tt-addslot" id="ttAddSlot">➕ 다른 요일·시간 추가</button>
 
-        <label>시간</label>
-        <div class="tt-time">
-          <input id="ttStart" type="time" value="09:00" step="300" aria-label="시작 시간">
-          <span>~</span>
-          <input id="ttEnd" type="time" value="10:30" step="300" aria-label="끝 시간">
+        <label class="tt-extra-toggle"><input type="checkbox" id="ttExtra"> 📍 강의실·교수님도 입력하기 <small>(선택)</small></label>
+        <div class="tt-extra">
+          <label for="ttProf">교수님 <small>(선택)</small></label>
+          <input id="ttProf" placeholder="예: 홍길동" maxlength="20">
         </div>
-
-        <label for="ttRoom">강의실</label>
-        <input id="ttRoom" placeholder="예: 제3공학관 301" maxlength="30">
-
-        <label for="ttProf">교수님</label>
-        <input id="ttProf" placeholder="선택 입력" maxlength="20">
 
         <label for="ttCredit">학점</label>
         <input id="ttCredit" type="number" min="0" max="6" step="0.5" value="3">

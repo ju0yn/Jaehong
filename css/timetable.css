@@ -1,24 +1,52 @@
 /* ---------- 시간표 ---------- */
-.tt-layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
-.tt-form label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
+.tt-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+.tt-form > label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
 .tt-form label:first-child { margin-top: 0; }
+.tt-hint { font-size: .78rem; color: var(--muted); margin: -2px 0 8px; line-height: 1.45; }
+.tt-slot { position: relative; padding: 12px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafcff; margin-bottom: 8px; }
+.tt-slot-head { display: flex; justify-content: space-between; align-items: center; font-size: .78rem; font-weight: 800; color: var(--blue); margin-bottom: 6px; }
+.tt-slot-del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: .82rem; font-family: inherit; }
+.tt-slot .tt-time { margin-top: 8px; }
+.tt-slot .tt-time input { font-size: .9rem; padding: 8px 6px; }
+.tt-slot .s-room { margin-top: 8px; padding: 8px 12px; font-size: .92rem; }
+.tt-extra-toggle { display: flex !important; align-items: center; gap: 8px; margin-top: 14px !important; padding: 10px 12px; border-radius: 10px; background: var(--sky); cursor: pointer; font-weight: 700; }
+.tt-extra-toggle input { width: 18px; height: 18px; accent-color: var(--blue); }
+.tt-extra-toggle small, .tt-extra label small { color: var(--muted); font-weight: 400; }
+.tt-extra label { display: block; font-weight: 700; font-size: .9rem; margin: 12px 0 4px; }
+/* 선택 입력을 끄면 강의실·교수님 칸을 숨겨요 */
+.tt-form:not(.with-extra) .tt-extra,
+.tt-form:not(.with-extra) .s-room { display: none; }
+.tt-addslot { width: 100%; border-style: dashed; color: var(--blue); }
+.tt-addslot:disabled { opacity: .5; cursor: not-allowed; }
 .tt-days { display: flex; gap: 6px; flex-wrap: wrap; }
 .tt-days label { margin: 0; font-weight: 600; }
 /* 체크박스는 숨기되 키보드(Tab·Space)로는 고를 수 있게 */
 .tt-days input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.tt-days label { position: relative; }
 .tt-days span {
-  display: inline-block; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  display: inline-block; padding: 5px 11px; border-radius: 999px; cursor: pointer;
   background: var(--sky); color: var(--blue); font-size: .9rem; user-select: none;
 }
 .tt-days input:checked + span { background: var(--blue); color: #fff; }
 .tt-days input:focus-visible + span { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .tt-time { display: flex; gap: 6px; align-items: center; }
 .tt-time input { flex: 1; min-width: 0; padding: 10px 8px; }
-.tt-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.tt-colors { display: grid; grid-template-columns: repeat(auto-fill, 28px); gap: 7px; }
 .tt-colors button {
-  width: 28px; height: 28px; border-radius: 50%; border: 3px solid transparent; cursor: pointer;
+  width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1px #e2e8f0; transition: transform .12s;
 }
-.tt-colors button.on { border-color: var(--text); }
+.tt-colors button:hover { transform: scale(1.12); }
+.tt-colors button.on { box-shadow: 0 0 0 2px var(--text); }
+.tt-custom {
+  position: relative; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; cursor: pointer;
+  box-shadow: 0 0 0 1px #e2e8f0; display: grid; place-items: center; overflow: hidden;
+  background: conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444);
+}
+.tt-custom.on { box-shadow: 0 0 0 2px var(--text); }
+.tt-custom span { color: #fff; font-weight: 900; font-size: .9rem; text-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; }
+.tt-custom.on span { display: none; }
+.tt-custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; border: none; cursor: pointer; }
 .tt-form .btn { width: 100%; margin-top: 16px; }
 .tt-form .tt-cancel { margin-top: 8px; }
 .tt-form [hidden] { display: none; }   /* .btn의 display보다 우선 */
