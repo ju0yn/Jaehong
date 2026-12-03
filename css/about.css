@@ -1,0 +1,162 @@
+/* ---------- 캠퍼스 소개 ---------- */
+.about-page main { overflow-x: hidden; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 72px 20px; }
+.band { background: var(--blue); color: #fff; }
+.band.soft { background: #eef4fb; color: var(--text); }
+.kicker { font-size: .8rem; font-weight: 800; letter-spacing: 3px; color: #3b82c4; }
+.title { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 900; line-height: 1.25; margin: 6px 0 32px; letter-spacing: -0.5px; }
+.as-of { font-size: .78rem; opacity: .65; margin-top: 18px; text-align: center; }
+
+/* 1. 히어로 */
+.about-hero {
+  min-height: 82vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: #fff; padding: 40px 20px; position: relative;
+  background:
+    linear-gradient(rgba(8, 25, 55, .62), rgba(8, 25, 55, .75)),
+    url("../images/campus.jpg") center / cover no-repeat,
+    radial-gradient(circle at 20% 20%, #3b82c4, transparent 50%),
+    linear-gradient(135deg, #0a3560, #0e4a84 60%, #1f6fb5);
+}
+.about-hero .eyebrow { letter-spacing: 5px; font-size: .8rem; opacity: .75; }
+.acro { display: flex; gap: clamp(6px, 2vw, 18px); margin: 18px 0 6px; }
+.acro span {
+  font-size: clamp(3.5rem, 13vw, 8rem); font-weight: 900; line-height: 1; cursor: default;
+  transition: transform .2s, color .2s; text-shadow: 0 6px 30px rgba(0,0,0,.25);
+}
+.acro span:hover, .acro span.on { color: #ffd166; transform: translateY(-8px); }
+.acro-caption { height: 1.6em; font-size: 1.15rem; font-weight: 700; color: #ffd166; }
+.hero-line { font-size: clamp(1.2rem, 3vw, 1.6rem); margin-top: 22px; opacity: .95; }
+.hero-line b { color: #ffd166; }
+.scroll-hint {
+  position: absolute; bottom: 24px; font-size: 1.6rem; opacity: .7;
+  animation: bob 1.6s ease-in-out infinite;
+}
+@keyframes bob { 50% { transform: translateY(8px); } }
+
+/* 2. 숫자 */
+.band .wrap { padding-top: 56px; padding-bottom: 48px; }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center; }
+.number .ico { font-size: 2rem; }
+.number b { display: block; font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.number span { opacity: .8; }
+
+/* 3. 학연산 클러스터 */
+.cluster { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.venn { position: relative; width: 100%; max-width: 380px; aspect-ratio: 1; margin: 0 auto; }
+.circle {
+  position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%;
+  display: flex; font-weight: 800; font-size: 1.05rem; text-align: center; line-height: 1.4;
+  mix-blend-mode: multiply;
+}
+.circle span { margin: auto; }
+.circle.c1 { top: 0; left: 21%; background: rgba(59, 130, 196, .35); }
+.circle.c1 span { margin: 22% auto auto; }
+.circle.c2 { bottom: 4%; left: 0; background: rgba(16, 185, 129, .32); }
+.circle.c2 span { margin: auto auto 22% 18%; }
+.circle.c3 { bottom: 4%; right: 0; background: rgba(245, 158, 11, .35); }
+.circle.c3 span { margin: auto 18% 22% auto; }
+.core {
+  position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%);
+  background: var(--blue); color: #fff; font-weight: 900; padding: 6px 14px; border-radius: 999px;
+  font-size: .9rem; box-shadow: 0 4px 14px rgba(14, 74, 132, .4);
+}
+.partners h3 { font-size: 1.1rem; margin-bottom: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips span {
+  background: #fff; border: 1px solid #dbe4ef; border-radius: 12px; padding: 10px 14px;
+  font-weight: 700; font-size: .92rem; box-shadow: 0 2px 8px rgba(15, 40, 80, .05);
+}
+.chips .more { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+.awards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 40px; }
+.award {
+  display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-radius: 16px;
+  background: linear-gradient(135deg, #fff7e6, #fffbeb); border: 1px solid #fde3b0;
+}
+.award .medal { font-size: 2.4rem; }
+.award b { display: block; font-size: 1.35rem; font-weight: 900; color: #b45309; }
+.award span { color: var(--muted); font-size: .88rem; }
+
+/* 4. 연구 분야 */
+.tiles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.tile {
+  background: #fff; border-radius: 16px; padding: 22px 8px; text-align: center; font-weight: 700; font-size: .95rem;
+  box-shadow: 0 4px 14px rgba(15, 40, 80, .06); transition: transform .2s;
+}
+.tile div { font-size: 2.2rem; margin-bottom: 8px; }
+.tile:hover { transform: translateY(-6px); }
+
+/* 5. 연혁 */
+.history-head { display: flex; justify-content: space-between; align-items: center; margin: -16px 0 14px; color: var(--muted); font-size: .9rem; }
+.arrow {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff;
+  font-size: 1.4rem; cursor: pointer; margin-left: 6px; line-height: 1;
+}
+.arrow:hover { background: var(--sky); }
+.history {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 18px;
+  scrollbar-width: thin;
+}
+.year-card {
+  flex: 0 0 190px; scroll-snap-align: start; background: #fff; border-radius: 18px; padding: 22px 18px;
+  box-shadow: 0 4px 16px rgba(15, 40, 80, .07); border-top: 5px solid #cfe0f3;
+}
+.year-card b { font-size: 1.9rem; font-weight: 900; color: var(--blue); }
+.year-card .em { font-size: 2rem; margin: 8px 0; }
+.year-card p { font-weight: 700; line-height: 1.45; }
+.year-card small { color: var(--muted); font-weight: 400; }
+.year-card.hot { border-top-color: #f59e0b; }
+
+/* 6. 단과대학 */
+.colleges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.college {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff; border-radius: 16px; padding: 16px 20px;
+  border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(15, 40, 80, .06); transition: transform .2s;
+}
+.college div { font-size: 1.9rem; }
+.college b { font-size: 1.05rem; color: var(--c); }
+.college b::after { content: "대학"; color: var(--text); font-weight: 700; }
+.college:hover { transform: translateY(-5px) rotate(-1deg); }
+
+/* 7. 오시는 길 */
+.route { display: flex; align-items: center; justify-content: center; gap: 0; }
+.stop { text-align: center; flex: 0 0 auto; }
+.stop .dot {
+  width: 84px; height: 84px; border-radius: 50%; background: var(--sky); display: flex;
+  align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 10px;
+  border: 3px solid var(--blue);
+}
+.stop b { display: block; font-size: 1.1rem; }
+.stop small { color: var(--muted); }
+.line { flex: 1; max-width: 280px; height: 4px; margin: 0 12px 52px; position: relative;
+  background: repeating-linear-gradient(90deg, var(--blue) 0 12px, transparent 12px 20px); }
+.line span {
+  position: absolute; left: 50%; top: -38px; transform: translateX(-50%); white-space: nowrap;
+  background: #fff7e6; color: #b45309; font-weight: 800; font-size: .9rem; padding: 4px 12px; border-radius: 999px;
+}
+.route-note { text-align: center; color: var(--muted); font-size: .88rem; margin-top: 8px; }
+.cta { text-align: center; margin-top: 28px; }
+
+.sources { margin-top: 56px; font-size: .82rem; color: var(--muted); }
+.sources summary { cursor: pointer; font-weight: 700; }
+.sources ul { margin: 10px 0 0 18px; }
+.sources a { color: var(--blue); text-decoration: underline; }
+
+/* 스크롤하면 하나씩 나타나는 효과 */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .scroll-hint { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .numbers { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
+  .cluster, .awards { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: repeat(3, 1fr); }
+  .colleges { grid-template-columns: repeat(2, 1fr); }
+  .college { padding: 12px 14px; gap: 10px; }
+  .stop .dot { width: 64px; height: 64px; font-size: 1.7rem; }
+  .line { margin: 0 6px 52px; }
+}
