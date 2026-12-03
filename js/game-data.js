@@ -9,18 +9,64 @@
 //   ok / fail      : { fx: 능력치 변화, run(S): 특별한 처리, msg: 결과 문장(문자열 또는 함수) }
 //   능력치: health 건강, happy 행복, smart 지능, looks 매력, social 인맥, money 돈(만원), gpa 학점, spec 스펙
 
+// 한양대학교 ERICA 2026학년도 모집단위 (정시 모집요강 기준, 10개 대학 · 42개 학과/전공)
+//   role: 졸업 후 직업 이름에 쓰여요   years: 수업 연한(기본 4년)   titles: 직장 종류별 직업 이름을 따로 정할 때
 const DEPTS = [
-  { name: "컴퓨터학부", icon: "💻", role: "개발자", bonus: { smart: 5 } },
-  { name: "인공지능학과", icon: "🤖", role: "AI 엔지니어", bonus: { smart: 8 } },
-  { name: "기계공학과", icon: "⚙️", role: "기계 설계 엔지니어", bonus: { health: 5 } },
-  { name: "건축학부", icon: "🏛️", role: "건축가", bonus: { spec: 5, happy: -5 }, years: 5 },
-  { name: "약학과", icon: "💊", role: "약사", bonus: { smart: 10, happy: -5 }, years: 6, pharm: true },
-  { name: "경영학부", icon: "📈", role: "기획자", bonus: { social: 10 } },
-  { name: "광고홍보학과", icon: "📣", role: "마케터", bonus: { social: 8 } },
-  { name: "커뮤니케이션디자인학과", icon: "🎨", role: "UX 디자이너", bonus: { looks: 5 } },
-  { name: "문화인류학과", icon: "🌏", role: "리서처", bonus: { happy: 8 } },
-  { name: "실용음악학과", icon: "🎸", role: "뮤지션", bonus: { looks: 5, happy: 5 },
+  // ---------- 공학대학 ----------
+  { college: "공학대학", name: "건축학부 건축학전공", icon: "🏛️", role: "건축가", bonus: { spec: 5, happy: -5 }, years: 5 },
+  { college: "공학대학", name: "건축학부 건축공학전공", icon: "🏗️", role: "건축공학 엔지니어", bonus: { spec: 5 } },
+  { college: "공학대학", name: "건설환경공학과", icon: "🌉", role: "토목 엔지니어", bonus: { health: 5 } },
+  { college: "공학대학", name: "교통·물류공학과", icon: "🚚", role: "물류 전문가", bonus: { social: 5 } },
+  { college: "공학대학", name: "전자공학부", icon: "🔌", role: "전자 엔지니어", bonus: { smart: 6 } },
+  { college: "공학대학", name: "배터리소재화학공학과", icon: "🔋", role: "배터리 연구원", bonus: { smart: 6 } },
+  { college: "공학대학", name: "기계공학과", icon: "⚙️", role: "기계 설계 엔지니어", bonus: { health: 5 } },
+  { college: "공학대학", name: "산업경영공학과", icon: "📊", role: "생산관리 엔지니어", bonus: { social: 6 } },
+  { college: "공학대학", name: "로봇공학과", icon: "🦾", role: "로봇 엔지니어", bonus: { smart: 5, spec: 3 } },
+  { college: "공학대학", name: "에너지바이오학과", icon: "🌱", role: "에너지 연구원", bonus: { smart: 5 } },
+  { college: "공학대학", name: "해양융합공학과", icon: "🌊", role: "해양 엔지니어", bonus: { health: 6 } },
+  { college: "공학대학", name: "융합시스템공학과", icon: "🛠️", role: "시스템 엔지니어", bonus: { spec: 6 } },
+  { college: "공학대학", name: "스마트융합공학부", icon: "🏭", role: "스마트팩토리 엔지니어", bonus: { spec: 8 } },
+  // ---------- 소프트웨어융합대학 ----------
+  { college: "소프트웨어융합대학", name: "컴퓨터학부 컴퓨터전공", icon: "💻", role: "개발자", bonus: { smart: 5 } },
+  { college: "소프트웨어융합대학", name: "컴퓨터학부 지능형클라우드전공", icon: "☁️", role: "클라우드 엔지니어", bonus: { smart: 5 } },
+  { college: "소프트웨어융합대학", name: "ICT융합학부 데이터인텔리전스전공", icon: "📈", role: "데이터 분석가", bonus: { smart: 6 } },
+  { college: "소프트웨어융합대학", name: "ICT융합학부 디자인컨버전스전공", icon: "🖥️", role: "UX 엔지니어", bonus: { looks: 4, smart: 3 } },
+  { college: "소프트웨어융합대학", name: "인공지능학과", icon: "🤖", role: "AI 엔지니어", bonus: { smart: 8 } },
+  { college: "소프트웨어융합대학", name: "수리데이터사이언스학과", icon: "🔢", role: "데이터 사이언티스트", bonus: { smart: 8 } },
+  // ---------- 약학대학 ----------
+  { college: "약학대학", name: "약학과", icon: "💊", role: "약사", bonus: { smart: 10, happy: -5 }, years: 6, pharm: true },
+  // ---------- 첨단융합대학 ----------
+  { college: "첨단융합대학", name: "차세대반도체융합공학부 신소재·반도체공학전공", icon: "💾", role: "반도체 엔지니어", bonus: { smart: 6, spec: 3 } },
+  { college: "첨단융합대학", name: "차세대반도체융합공학부 반도체·디스플레이공학전공", icon: "📺", role: "디스플레이 엔지니어", bonus: { smart: 6, spec: 3 } },
+  { college: "첨단융합대학", name: "바이오신약융합학부 분자의약전공", icon: "🧬", role: "신약 연구원", bonus: { smart: 7 } },
+  { college: "첨단융합대학", name: "바이오신약융합학부 바이오나노공학전공", icon: "🔬", role: "바이오 엔지니어", bonus: { smart: 7 } },
+  { college: "첨단융합대학", name: "국방지능정보융합공학부 지능정보양자공학전공", icon: "⚛️", role: "양자 연구원", bonus: { smart: 8 } },
+  { college: "첨단융합대학", name: "국방지능정보융합공학부 국방전략기술공학과", icon: "🛡️", role: "국방 연구원", bonus: { health: 5, spec: 5 } },
+  // ---------- 글로벌문화통상대학 ----------
+  { college: "글로벌문화통상대학", name: "글로벌문화통상학부", icon: "🌏", role: "해외영업 전문가", bonus: { social: 8 } },
+  // ---------- 커뮤니케이션&컬처대학 ----------
+  { college: "커뮤니케이션&컬처대학", name: "광고홍보학과", icon: "📣", role: "마케터", bonus: { social: 8 } },
+  { college: "커뮤니케이션&컬처대학", name: "미디어학과", icon: "🎥", role: "PD", bonus: { social: 6, looks: 3 } },
+  { college: "커뮤니케이션&컬처대학", name: "문화인류학과", icon: "🗿", role: "리서처", bonus: { happy: 8 } },
+  { college: "커뮤니케이션&컬처대학", name: "문화콘텐츠학과", icon: "🎬", role: "콘텐츠 기획자", bonus: { happy: 5, social: 4 } },
+  // ---------- 경상대학 ----------
+  { college: "경상대학", name: "경제학부", icon: "💹", role: "이코노미스트", bonus: { smart: 6 } },
+  { college: "경상대학", name: "경영학부", icon: "📈", role: "기획자", bonus: { social: 10 } },
+  { college: "경상대학", name: "보험계리학과", icon: "🧮", role: "보험계리사", bonus: { smart: 7 } },
+  { college: "경상대학", name: "회계세무학과", icon: "🧾", role: "회계사", bonus: { smart: 6, spec: 3 } },
+  // ---------- 디자인대학 ----------
+  { college: "디자인대학", name: "주얼리·패션디자인학과", icon: "💍", role: "패션 디자이너", bonus: { looks: 8 } },
+  { college: "디자인대학", name: "융합디자인학부", icon: "🎨", role: "UX 디자이너", bonus: { looks: 5 } },
+  { college: "디자인대학", name: "영상디자인학과", icon: "🎞️", role: "영상 디자이너", bonus: { looks: 4, happy: 3 } },
+  // ---------- 예체능대학 ----------
+  { college: "예체능대학", name: "스포츠과학부", icon: "⚽", role: "스포츠 트레이너", bonus: { health: 12 },
+    titles: { big: "프로구단 트레이너", mid: "스포츠센터 트레이너", small: "체육관 코치" } },
+  { college: "예체능대학", name: "무용예술학과", icon: "💃", role: "무용수", bonus: { health: 8, looks: 5 },
+    titles: { big: "국립무용단 단원", mid: "무용단 단원", small: "무용학원 강사" } },
+  { college: "예체능대학", name: "실용음악학과", icon: "🎸", role: "뮤지션", bonus: { looks: 5, happy: 5 },
     titles: { big: "대형 기획사 소속 뮤지션", mid: "세션 뮤지션", small: "실용음악 학원 강사" } },
+  // ---------- LIONS칼리지 (자율전공: 2학년 때 전공을 골라요) ----------
+  { college: "LIONS칼리지", name: "LIONS자율전공학부", icon: "🦁", role: "기획자", bonus: { happy: 5, social: 3 }, lions: true },
 ];
 
 // 태어난 집안 (p = 뽑힐 확률, money = 시작 자금, allowance = 대학 때 매년 용돈, inherit = 상속 기대액, 단위: 만원)

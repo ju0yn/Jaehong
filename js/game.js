@@ -211,6 +211,7 @@ function forcedEvent() {
   const d = S.dept;
   if (netWorth() < -30000) return bankruptcyEvent();
   if (S.phase === "univ") {
+    if (d.lions && S.univYear >= 1 && !S.seen.chooseMajor) return chooseMajorEvent();
     if (S.univYear >= (d.years || 4)) return graduationEvent();
     if (S.military === "todo" && S.univYear >= 1 && S.univYear <= 2 && !S.seen.enlistAsk) return enlistAskEvent();
   }
@@ -229,6 +230,17 @@ function forcedEvent() {
     if (S.job.sincePromo >= S.job.promoEvery && S.job.rank < S.job.ranks.length - 1) return promotionEvent();
   }
   return null;
+}
+
+// LIONS자율전공학부: 2학년이 되면 전공을 골라요 (약학·예체능 제외, 4개 중 선택)
+function chooseMajorEvent() {
+  const pool = DEPTS.filter((d) => !d.lions && !d.pharm && d.college !== "예체능대학");
+  const options = [];
+  while (options.length < 4) { const d = pick(pool); if (!options.includes(d)) options.push(d); }
+  return { id: "chooseMajor", title: "🦁 전공 선택의 시간", text: "자율전공학부에서 1년을 보냈다. 이제 내 전공을 정할 때다!", choices: options.map((d) => ({
+    label: `${d.icon} ${d.name}`,
+    ok: { run: () => { S.lionsFrom = true; S.dept = d; apply(d.bonus); }, fx: { happy: 8 }, msg: `${j(d.name, "을", "를")} 전공으로 선택했다!` },
+  }))};
 }
 
 function enlist(afterMil) {
@@ -682,15 +694,33 @@ function deptScreen() {
   $("screen").innerHTML = `
     <div class="stage">${S.enrollAge}살 · 입학</div>
     <div class="event-title">🦁 한양대학교 ERICA 합격을 축하합니다!</div>
-    <p>어느 학과에 입학할까요?</p>
-    <div class="dept-grid" id="deptGrid"></div>`;
-  DEPTS.forEach((d, i) => {
-    const b = document.createElement("button");
-    b.className = "choice";
-    b.innerHTML = `${d.icon} <b>${d.name}</b>${d.years ? ` <small>(${d.years}년제)</small>` : ""}`;
-    b.onclick = () => { beginLife(i); playTurn(); };
-    $("deptGrid").appendChild(b);
-  });
+    <p>어느 학과에 입학할까요? <small class="muted">(2026학년도 모집단위 ${DEPTS.length}개)</small></p>
+    <input id="deptSearch" type="search" placeholder="🔍 학과 검색 (예: 반도체, 디자인)" aria-label="학과 검색">
+    <div id="deptGrid"></div>`;
+  const render = () => {
+    const q = $("deptSearch").value.trim();
+    const grid = $("deptGrid");
+    grid.innerHTML = "";
+    const colleges = [...new Set(DEPTS.map((d) => d.college))];
+    colleges.forEach((col) => {
+      const list = DEPTS.map((d, i) => ({ d, i })).filter(({ d }) => d.college === col && (!q || d.name.includes(q) || col.includes(q)));
+      if (!list.length) return;
+      const sec = document.createElement("div");
+      sec.className = "college-group";
+      sec.innerHTML = `<h4>${col} <small>${list.length}</small></h4><div class="dept-grid"></div>`;
+      list.forEach(({ d, i }) => {
+        const b = document.createElement("button");
+        b.className = "choice";
+        b.innerHTML = `${d.icon} <b>${d.name}</b>${d.years ? ` <small>(${d.years}년제)</small>` : ""}${d.lions ? " <small>(2학년 때 전공 선택)</small>" : ""}`;
+        b.onclick = () => { beginLife(i); playTurn(); };
+        sec.querySelector(".dept-grid").appendChild(b);
+      });
+      grid.appendChild(sec);
+    });
+    if (!grid.children.length) grid.innerHTML = '<p class="muted">검색 결과가 없어요.</p>';
+  };
+  $("deptSearch").oninput = render;
+  render();
 }
 
 function playTurn() {
@@ -831,7 +861,7 @@ function hallOfFame() {
 const SAVE_KEY = "erica-game-save";
 function saveGame() {
   if (!S || S.dead || !S.dept) return;
-  const data = { ...S, badges: [...S.badges], dept: DEPTS.indexOf(S.dept), family: S.family.key };
+  const data = { ...S, badges: [...S.badges], dept: S.dept.name, family: S.family.key };
   localStorage.setItem(SAVE_KEY, JSON.stringify(data));
 }
 function loadGame() {
@@ -839,7 +869,10 @@ function loadGame() {
   if (!data) return false;
   data.badges = new Set(data.badges);
   data.name = data.name || "에리카인"; // 이름 기능 이전에 저장된 게임
-  data.dept = DEPTS[data.dept];
+  // 학과는 이름으로 저장해요. 학과 목록을 바꾸기 전(번호로 저장)의 게임도 이어할 수 있게 옛 목록으로 변환
+  const LEGACY = ["컴퓨터학부 컴퓨터전공", "인공지능학과", "기계공학과", "건축학부 건축학전공", "약학과", "경영학부", "광고홍보학과", "융합디자인학부", "문화인류학과", "실용음악학과"];
+  const deptName = typeof data.dept === "number" ? LEGACY[data.dept] : data.dept;
+  data.dept = DEPTS.find((d) => d.name === deptName) || DEPTS[0];
   data.family = FAMILIES.find((f) => f.key === data.family);
   S = data;
   return true;
