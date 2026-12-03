@@ -806,7 +806,12 @@ function deptScreen() {
   render();
 }
 
+// 지금 보고 있는 화면: "turn"(선택지) / "result"(결과) — 자동 모드로 넘길 때 필요해요
+let UI = null;
+const autoSwitchHtml = `<div class="auto-switch"><button type="button" id="toAuto">⚡ 지루하면? 남은 인생은 자동으로 넘기기</button></div>`;
+
 function playTurn() {
+  UI = "turn";
   saveGame();
   renderProfile();
   renderLog();
@@ -818,7 +823,9 @@ function playTurn() {
     <div class="event-title">${val(ev.title, ev)}</div>
     <p>${val(ev.text, ev)}</p>
     ${chatBubbles(ev)}
-    <div class="choices" id="choices"></div>`;
+    <div class="choices" id="choices"></div>
+    ${autoSwitchHtml}`;
+  $("toAuto").onclick = switchToAuto;
   visibleChoices(ev).forEach(({ c, i }, k) => {
     const p = c.custom ? undefined : probOf(c);
     const b = document.createElement("button");
@@ -846,6 +853,7 @@ function chatBubbles(ev) {
 }
 
 function showResult(r) {
+  UI = "result";
   renderProfile();
   renderLog();
   if (S.dead) return ending();
@@ -855,7 +863,9 @@ function showResult(r) {
     ${deltaChips(r.delta)}
     <div style="text-align:center;margin-top:18px">
       <button class="btn" id="nextBtn">${S.slot + 1 < turnsPerYear() ? "다음 ▶" : "1년 보내기 ⏩"}</button>
-    </div>`;
+    </div>
+    ${autoSwitchHtml}`;
+  $("toAuto").onclick = switchToAuto;
   $("nextBtn").onclick = () => {
     const notes = advanceTurn();
     if (S.dead) { renderProfile(); return ending(); }
@@ -865,9 +875,10 @@ function showResult(r) {
 }
 
 function ending(opts = {}) {
+  UI = null;
   const L = lifeSummary();
   saveRecord(L);
-  if (!opts.auto) clearSave(); // 자동 모드는 이어하던 인생을 건드리지 않아요
+  if (!opts.auto || opts.fromManual) clearSave(); // 처음부터 자동 모드였다면 이어하던 인생을 건드리지 않아요
   log(`${L.age}살, ${L.cause === "노환" ? "가족들의 배웅 속에 편안히 눈을 감았다." : `${j(L.cause, "으로", "로")} 세상을 떠났다.`}`, true);
   renderProfile();
   renderLog();
@@ -887,7 +898,7 @@ function ending(opts = {}) {
       <div class="badges">${L.badges.map((b) => `<span>${b}</span>`).join("") || "<span>평범하지만 소중한 인생</span>"}</div>
       <div class="odds">당신의 인생은 약 <b>${koreanNumber(L.odds)}</b>분의 1</div>
       ${legend ? '<p class="rare">🌍 지구 인구 80억 명 중에서도 다시 나오기 어려운 인생이에요!</p>' : ""}
-      ${opts.auto ? `<p class="muted">⚡ 자동 모드 · ${opts.sec}초 동안 ${S.turn}번의 선택 · ${S.dept.name}</p>` : ""}
+      ${opts.auto ? `<p class="muted">⚡ ${opts.fromManual ? `${opts.fromAge}살부터 자동 모드` : "자동 모드"} · ${opts.sec}초 동안 ${opts.fromManual ? `${S.turn - opts.fromTurn}번` : `${S.turn}번`}의 선택 · ${S.dept.name}</p>` : ""}
       <div class="row-btns"><button class="btn gray" id="shareBtn">📋 결과 복사하기</button>${opts.auto ? '<button class="btn auto" id="autoAgain">⚡ 한 번 더 자동</button>' : ""}<button class="btn" id="again">🔄 다시 태어나기</button></div>
     </div>`;
   $("again").onclick = startScreen;
@@ -920,23 +931,42 @@ function startAuto() {
   rollLife();
   S.name = (typedName.trim() || pick(NAMES)).slice(0, 10);
   beginLife(Math.floor(Math.random() * DEPTS.length));
-  AUTO = { elapsed: 0, timer: null, paused: false, last: null };
+  runAuto(false);
+}
+
+// 직접 고르다가 지루하면: 지금 인생 그대로 남은 선택을 자동으로
+function switchToAuto() {
+  if (!S || S.dead || AUTO) return;
+  if (!confirm("지금부터 남은 인생을 자동으로 진행할까요?\n중간에 '✋ 다시 직접 고르기'로 언제든 돌아올 수 있어요.")) return;
+  if (UI === "result") {
+    // 결과 화면이었다면 '다음'을 누른 것처럼 시간을 먼저 보내요 (같은 선택을 두 번 하지 않게)
+    const notes = advanceTurn();
+    if (S.dead) { renderProfile(); return ending(); }
+    (notes || []).forEach((n) => log(n));
+  }
+  runAuto(true);
+}
+
+function runAuto(fromManual) {
+  UI = "auto";
+  AUTO = { elapsed: 0, timer: null, paused: false, last: null, fromManual, fromAge: S.age, fromTurn: S.turn };
   $("screen").innerHTML = `
-    <div class="turn-head"><div class="stage">⚡ 자동 인생 진행 중</div><div class="auto-time" id="autoTime">0.0초</div></div>
+    <div class="turn-head"><div class="stage">⚡ ${fromManual ? "남은 인생 자동 진행 중" : "자동 인생 진행 중"}</div><div class="auto-time" id="autoTime">0.0초</div></div>
     <div class="auto-bar"><i id="autoBar"></i></div>
     <div class="auto-now">
       <div class="stage" id="autoStage"></div>
       <div id="autoKind"></div>
-      <div class="event-title" id="autoTitle">🎒 입학</div>
-      <div class="auto-pick" id="autoPick">${esc(S.name)}의 인생이 시작됐다. ${S.enrollAge}살, ${S.dept.icon} ${S.dept.name}</div>
+      <div class="event-title" id="autoTitle">${fromManual ? "⚡ 자동 모드로 전환" : "🎒 입학"}</div>
+      <div class="auto-pick" id="autoPick">${fromManual ? `${esc(S.name)}, ${S.age}살. 여기서부터는 운명에 맡긴다.` : `${esc(S.name)}의 인생이 시작됐다. ${S.enrollAge}살, ${S.dept.icon} ${S.dept.name}`}</div>
       <div class="result-msg" id="autoMsg">운명에 모든 선택을 맡긴다...</div>
     </div>
     <div class="row-btns">
-      <button class="btn gray" id="autoStop">⏹️ 그만두기</button>
+      ${fromManual ? '<button class="btn gray" id="autoManual">✋ 다시 직접 고르기</button>' : '<button class="btn gray" id="autoStop">⏹️ 그만두기</button>'}
       <button class="btn gray" id="autoPause">⏸️ 일시정지</button>
       <button class="btn" id="autoRush">⏭️ 결과 바로 보기</button>
     </div>`;
-  $("autoStop").onclick = () => { stopAuto(); startScreen(); };
+  if ($("autoStop")) $("autoStop").onclick = () => { stopAuto(); startScreen(); };
+  if ($("autoManual")) $("autoManual").onclick = () => { stopAuto(); playTurn(); };
   $("autoPause").onclick = () => {
     AUTO.paused = !AUTO.paused;
     $("autoPause").textContent = AUTO.paused ? "▶ 계속" : "⏸️ 일시정지";
@@ -978,10 +1008,12 @@ function autoTick() {
   }
   if (S.dead) {
     const sec = (AUTO.elapsed / 1000).toFixed(1);
+    const { fromManual, fromAge, fromTurn } = AUTO;
     stopAuto();
     renderProfile();
-    return ending({ auto: true, sec });
+    return ending({ auto: true, sec, fromManual, fromAge, fromTurn });
   }
+  if (AUTO.fromManual) saveGame();   // 직접 하던 인생은 자동 진행 중에도 저장 (창을 닫아도 이어하기)
   renderAuto();
   AUTO.wait = autoDelay();
   AUTO.timer = setTimeout(autoTick, AUTO.wait);
@@ -1082,6 +1114,19 @@ function loadGame() {
 function hasSave() { return !!localStorage.getItem(SAVE_KEY); }
 function savedAge() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)).age; } catch (e) { return "?"; } }
 function clearSave() { localStorage.removeItem(SAVE_KEY); }
+
+// 🐞 오류 신고에 붙일 지금 게임 상태
+window.BugContext = () => {
+  if (!S) return "시작 화면";
+  const ev = document.querySelector("#screen .event-title");
+  return [
+    `${S.name} · ${S.age}살 · ${S.gender} · ${S.dept && S.dept.name} · ${S.phase} · ${S.turn}번째 선택 · 슬롯 ${S.slot}`,
+    `화면: ${UI || "-"}${AUTO ? " (자동 모드)" : ""}${S.dead ? " · 사망" : ""}`,
+    ev ? "지금 장면: " + ev.textContent.trim().slice(0, 120) : "",
+    `능력치: 건강 ${S.health} 행복 ${S.happy} 지능 ${S.smart} 매력 ${S.looks} 인맥 ${S.social} · 돈 ${S.money}`,
+    "최근 기록: " + S.log.slice(-4).map((l) => `${l.age}살 ${l.text}`).join(" / "),
+  ].filter(Boolean).join("\n");
+};
 
 // 모든 함수가 준비된 뒤에 시작 화면을 띄워요
 if (document.getElementById("screen")) startScreen();

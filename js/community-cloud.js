@@ -229,6 +229,11 @@ async function init() {
       return snap.docs.map((d) => { const x = d.data(); return { id: d.id, postId: x.postId, commentId: x.commentId, reason: x.reason, at: ts(x.createdAt) }; });
     },
     resolveReport: (id) => deleteDoc(doc(db, "reports", id)),
+    async loadBugs() {
+      const snap = await getDocs(query(collection(db, "bugReports"), orderBy("createdAt", "desc"), limit(100)));
+      return snap.docs.map((d) => { const x = d.data(); return { id: d.id, page: x.page || "", kind: x.kind, text: x.text || "", context: x.context || "", ua: x.ua || "", at: ts(x.createdAt) }; });
+    },
+    resolveBug: (id) => deleteDoc(doc(db, "bugReports", id)),
   };
 
   window.dispatchEvent(new CustomEvent("cm-cloud-ready", { detail: store }));
