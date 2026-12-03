@@ -48,7 +48,7 @@ footer { text-align: center; color: var(--muted); padding: 30px; font-size: .85r
 
 /* 맨 위로 버튼 */
 .to-top {
-  /* 오른쪽 아래 🤖 AI 버튼(62px) 위에 놓아서 서로 가리지 않게 */
+  /* 오른쪽 아래 ERICAi 버튼(62px) 위에 놓아서 서로 가리지 않게 */
   position: fixed; right: 30px; bottom: 100px; z-index: 900;
   width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--blue); color: #fff; font-size: 1.3rem; font-weight: 800;

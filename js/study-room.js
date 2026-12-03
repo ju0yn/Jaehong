@@ -55,7 +55,7 @@ async function init() {
     deleteDoc, deleteField, writeBatch, serverTimestamp } = fs;
   const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, onAuthStateChanged } = au;
 
-  // AI 비서도 같은 Firebase 앱을 쓰므로, 이미 만들어져 있으면 그걸 써요
+  // ERICAi도 같은 Firebase 앱을 쓰므로, 이미 만들어져 있으면 그걸 써요
   const app = appSdk.getApps().length ? appSdk.getApp() : appSdk.initializeApp(window.FIREBASE_CONFIG);
   const db = getFirestore(app);
   const auth = getAuth(app);
@@ -78,7 +78,7 @@ async function init() {
 
   // ---------------- 로그인 ----------------
   onAuthStateChanged(auth, async (u) => {
-    // AI 비서가 만드는 익명 로그인은 '로그인 안 함'으로 봐요 (방에는 구글 로그인으로만)
+    // ERICAi가 만드는 익명 로그인은 '로그인 안 함'으로 봐요 (방에는 구글 로그인으로만)
     const user = u && !u.isAnonymous ? u : null;
     const changed = (user && user.uid) !== (S.user && S.user.uid);
     S.user = user;
