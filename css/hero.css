@@ -1,15 +1,34 @@
 /* ---------- 메인 히어로 ---------- */
 .hero {
-  min-height: 78vh;
+  /* 화면 너비에 맞춘 높이: 사진(4:3)이 덜 잘리도록 */
+  min-height: clamp(460px, 62vw, 88vh);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; color: #fff; padding: 40px 20px;
-  /* images/campus.jpg 를 넣으면 캠퍼스 사진이 배경으로 나옵니다 */
-  background:
-    linear-gradient(rgba(10, 30, 60, .55), rgba(10, 30, 60, .55)),
-    url("../images/campus.jpg") center / cover no-repeat,
-    linear-gradient(135deg, #0e4a84, #3b82c4);
+  text-align: center; color: #fff; padding: 40px 20px; position: relative;
+  overflow: hidden; isolation: isolate; background: #0a1f3a;
 }
-.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; }
+/* 뒤쪽: 같은 사진을 흐리게 깔아서 양옆 빈 곳을 자연스럽게 채워요 */
+.hero::before {
+  content: ""; position: absolute; inset: -40px; z-index: -2;
+  background: url("../images/campus.jpg") center / cover no-repeat;
+  filter: blur(28px) brightness(.7) saturate(1.1);
+}
+/* 앞쪽: 사진 전체가 잘리지 않고 보이게 (contain) + 글씨가 잘 보이도록 어두운 막 */
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(rgba(10, 30, 60, .35), rgba(10, 30, 60, .65)),
+    url("../images/campus.jpg") center / contain no-repeat;
+}
+/* 폰처럼 좁은 화면에서는 화면을 꽉 채우는 편이 보기 좋아요 */
+@media (max-width: 760px) {
+  .hero { min-height: 70vh; }
+  .hero::after {
+    background:
+      linear-gradient(rgba(10, 30, 60, .45), rgba(10, 30, 60, .7)),
+      url("../images/campus.jpg") center 70% / cover no-repeat;
+  }
+}
+.hero h1 { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
 .hero p { font-size: 1.15rem; margin-top: 10px; opacity: .92; }
 .hero .btn { margin-top: 28px; }
 
@@ -24,3 +43,7 @@
 .btn.gray { background: #cbd5e1; color: var(--text); }
 .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
+
+/* 사진 출처 (CC BY-SA 4.0 라이선스 표시) */
+.photo-credit { position: absolute; right: 14px; bottom: 10px; font-size: .72rem; opacity: .75; }
+.photo-credit a { text-decoration: underline; }
