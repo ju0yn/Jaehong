@@ -1,0 +1,157 @@
+/* ---------- 메인 화면 (index.html 전용) ---------- */
+.home { background: #fff; color: #16202B; }
+.home .h-wrap { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.home .serif { font-family: "Noto Serif KR", serif; }
+.home .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: 2px; color: var(--blue); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 맨 위 학교 링크 줄 */
+.util { background: #0A2B4E; color: #C9D6E5; font-size: .82rem; }
+.util .h-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 8px; padding-bottom: 8px; }
+.util nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.util a, .util button { color: #C9D6E5; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.util a:hover, .util button:hover { color: #fff; text-decoration: underline; }
+
+/* 헤더 */
+.home-head { background: #fff; border-bottom: 1px solid #E3E8EF; position: sticky; top: 0; z-index: 1000; }
+.home-head .h-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding-top: 16px; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; color: #0A2B4E; }
+.brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; letter-spacing: -1px; }
+.brand b { display: block; font-size: 1.25rem; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; }
+.brand small { font-size: .75rem; color: #5B6B7D; }
+.gnb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; list-style: none; font-weight: 700; }
+.gnb a:hover { color: var(--blue); }
+.gnb .ai { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; background: var(--blue); color: #fff; }
+.gnb .ai:hover { background: var(--blue-dark); color: #fff; }
+
+/* 첫 화면 사진 */
+.home-hero { position: relative; height: 620px; overflow: hidden; background: #0A2B4E; color: #fff; }
+.home-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; }
+.home-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,26,48,.82) 0%, rgba(6,26,48,.55) 45%, rgba(6,26,48,.05) 80%); }
+.home-hero .h-wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; padding-bottom: 96px; box-sizing: border-box; }
+.home-hero .eyebrow { color: #F4C04E; font-size: .9rem; letter-spacing: 3px; }
+/* 큰 문구 자리 (지금은 비워 둠) */
+.home-hero .headline { margin-top: 18px; min-height: 150px; font-size: clamp(2.2rem, 5vw, 3.75rem); line-height: 1.25; font-weight: 700; letter-spacing: -1px; }
+.home-hero .lead { margin-top: 20px; max-width: 520px; font-size: 1.1rem; line-height: 1.7; color: #DCE5EF; }
+.home-hero .ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+.h-cta { padding: 14px 27px; border-radius: 6px; border: 1px solid #fff; background: #fff; color: #0A2B4E; font-weight: 700; }
+.h-cta.h-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+.h-cta:hover { transform: translateY(-1px); }
+
+/* 바로가기 */
+.quick { position: relative; z-index: 2; margin-top: -72px; }
+.quick ul { list-style: none; background: #fff; border-radius: 12px; box-shadow: 0 12px 40px rgba(10,43,78,.14); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; }
+.quick li + li { border-left: 1px solid #EDF1F5; }
+.quick a { height: 100%; padding: 28px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; transition: background .2s; }
+.quick a:hover { background: #F2F6FB; }
+.quick svg { width: 32px; height: 32px; stroke: var(--blue); }
+.quick b { font-size: 1rem; }
+.quick small { font-size: .82rem; color: #5B6B7D; }
+
+/* 섹션 공통 */
+.sec { padding-top: 80px; padding-bottom: 88px; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 32px; }
+.sec-head h2 { margin-top: 8px; font-size: 2.1rem; letter-spacing: -.5px; }
+.sec-head .date { color: #5B6B7D; }
+.panel { border: 1px solid #E3E8EF; border-radius: 12px; padding: 28px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.panel-head h3 { font-size: 1.25rem; }
+.panel-head a { font-size: .88rem; color: #5B6B7D; }
+.panel-head a:hover { color: var(--blue); }
+.today { display: flex; flex-wrap: wrap; gap: 24px; }
+.today .meal { flex: 7 1 520px; }
+.today .board { flex: 5 1 340px; }
+
+/* 오늘의 학식 */
+.tabs { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tabs button { font: inherit; font-size: .88rem; font-weight: 700; padding: 9px 16px; border-radius: 999px; border: 1px solid #D5DDE7; background: #fff; color: #3E4C5B; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.meal-info { margin-top: 16px; font-size: .88rem; color: #5B6B7D; }
+.meal-list { list-style: none; margin-top: 12px; }
+.meal-list li { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid #EDF1F5; }
+.meal-list .kind { flex: none; width: 48px; padding: 4px 0; text-align: center; border-radius: 4px; background: #EEF3F9; color: var(--blue); font-size: .82rem; font-weight: 700; }
+.meal-list .name { flex: 1; min-width: 0; }
+.meal-list .name b { display: block; }
+.meal-list .name small { color: #5B6B7D; font-size: .82rem; }
+.meal-list .h-price { flex: none; font-weight: 700; }
+.meal-empty { margin-top: 16px; padding: 28px 0; color: #5B6B7D; border-top: 1px solid #EDF1F5; }
+.meal-src { margin-top: 12px; font-size: .75rem; color: #5B6B7D; }
+
+/* 에리카 광장 */
+.boards { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; list-style: none; }
+.boards a { display: block; padding: 12px 0; border-top: 1px solid #EDF1F5; }
+.boards a:hover { color: var(--blue); }
+
+/* 숫자로 보는 ERICA */
+.numbers-band { background: #F2F6FB; }
+.numbers-band .h-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 40px; padding-top: 80px; padding-bottom: 80px; }
+.numbers-band .h-intro { flex: 1 1 280px; }
+.numbers-band .h-intro h2 { margin-top: 8px; font-size: 2.1rem; letter-spacing: -.5px; }
+.numbers-band .h-intro p { margin-top: 14px; line-height: 1.7; color: #3E4C5B; }
+.numbers-band .h-intro a { display: inline-block; margin-top: 20px; font-weight: 700; color: var(--blue); }
+.stats { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.ranks, .counts { display: grid; gap: 16px; }
+.ranks { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.counts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.stat { background: #fff; border-radius: 12px; padding: 28px 24px; }
+.stat b { display: block; font-size: 2.4rem; font-weight: 900; color: #0A2B4E; letter-spacing: -1px; line-height: 1.3; }
+.stat span { color: #5B6B7D; }
+.stat.rank { background: #0A2B4E; color: #fff; }
+.stat.rank .what { font-size: .82rem; font-weight: 700; color: #F4C04E; }
+.stat.rank b { color: #fff; margin-top: 4px; }
+.stat.rank span { font-size: .88rem; color: #C9D6E5; }
+.stat.rank a { color: #C9D6E5; text-decoration: underline; }
+
+/* 캠퍼스 소개 · 미니게임 */
+.highlights { display: flex; flex-wrap: wrap; gap: 24px; }
+.highlights > a { flex: 1 1 460px; min-width: 0; height: 360px; border-radius: 12px; overflow: hidden; position: relative; color: #fff; }
+.highlights .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 80%; transition: transform .4s; }
+.highlights .photo:hover img { transform: scale(1.03); }
+.highlights .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6,26,48,.85), rgba(6,26,48,0) 65%); }
+.highlights .photo .txt { position: absolute; left: 32px; right: 32px; bottom: 28px; z-index: 1; }
+.highlights .photo .credit { position: absolute; top: 12px; right: 14px; z-index: 1; font-size: .7rem; color: #DCE5EF; }
+.highlights .eyebrow { color: #F4C04E; }
+.highlights .h-title { margin-top: 8px; font-size: 1.6rem; font-weight: 700; }
+.highlights .h-desc { margin-top: 6px; color: #DCE5EF; }
+.highlights .game { background: #0A2B4E; padding: 32px; display: flex; flex-direction: column; justify-content: space-between; }
+.highlights .game .h-title { font-size: 1.9rem; line-height: 1.35; }
+.highlights .game .h-desc { max-width: 400px; margin-top: 12px; line-height: 1.7; color: #C9D6E5; }
+.highlights .game .h-cta { align-self: flex-start; }
+
+/* 푸터 */
+.home-foot { background: #0A2B4E; color: #A9B9CB; font-size: .88rem; text-align: left; padding: 0; }
+.home-foot .cols { display: flex; flex-wrap: wrap; gap: 40px 64px; padding-top: 56px; padding-bottom: 40px; }
+.home-foot .about { flex: 2 1 280px; line-height: 1.7; }
+.home-foot .about b { font-size: 1.25rem; font-weight: 900; color: #fff; }
+.home-foot .about p { margin-top: 12px; }
+.home-foot .col { flex: 1 1 140px; display: flex; flex-direction: column; gap: 10px; }
+.home-foot .col b { color: #fff; }
+.home-foot a:hover { color: #fff; }
+.home-foot .h-copy { border-top: 1px solid rgba(255,255,255,.12); }
+.home-foot .h-copy .h-wrap { padding-top: 20px; padding-bottom: 20px; font-size: .82rem; }
+
+/* 태블릿 */
+@media (max-width: 900px) {
+  .quick ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick li:nth-child(4) { border-left: 0; }
+  .quick li:nth-child(n+4) { border-top: 1px solid #EDF1F5; }
+}
+/* 폰 */
+@media (max-width: 640px) {
+  .home .h-wrap { padding-left: 16px; padding-right: 16px; }
+  .home-head { position: static; }
+  .home-head .h-wrap { gap: 12px; }
+  .gnb { gap: 4px 16px; font-size: .95rem; }
+  .home-hero { height: 520px; }
+  .home-hero::after { background: linear-gradient(rgba(6,26,48,.55), rgba(6,26,48,.82)); }
+  .home-hero .headline { min-height: 90px; }
+  .home-hero .lead { font-size: 1rem; }
+  .quick a { padding: 20px 6px; }
+  .quick small { display: none; }
+  .sec { padding-top: 64px; padding-bottom: 56px; }
+  .sec-head h2, .numbers-band .h-intro h2 { font-size: 1.7rem; }
+  .panel { padding: 22px 18px; }
+  .meal-list li { gap: 10px; }
+  .highlights > a { height: 300px; }
+  .highlights .game { padding: 24px; }
+}
