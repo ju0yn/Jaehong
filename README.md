@@ -44,8 +44,11 @@ Test-Jaehong/
 │   ├── study.js      # 공부 타이머 기능
 │   ├── timetable.js  # 시간표 (그리기·겹침 처리·이미지 저장·백업)
 │   ├── grade.js      # 학점 계산기 (평점·그래프·목표 평점·백업)
-│   ├── community-data.js  # 커뮤니티 게시판 목록·예시 글·저장
-│   ├── community.js  # 커뮤니티 화면 (목록·글 보기·글쓰기·댓글·검색)
+│   ├── community-data.js   # 커뮤니티 게시판 목록·예시 글
+│   ├── community-local.js  # 커뮤니티 저장소: 이 브라우저에만 저장 (Firebase 설정이 없을 때)
+│   ├── community-cloud.js  # 커뮤니티 저장소: Firebase (모두에게 공개)
+│   ├── firebase-config.js  # Firebase 설정값 (비어 있으면 브라우저 저장 모드)
+│   ├── community.js  # 커뮤니티 화면 (목록·글 보기·글쓰기·댓글·검색·신고)
 │   ├── food-data.js  # 맛집 데이터 (메뉴·가격·좌표·영업시간)
 │   ├── food.js       # 맛집 지도 기능
 │   ├── game-data.js  # 미니게임 학과·집안·이벤트 데이터
@@ -65,11 +68,25 @@ Test-Jaehong/
 - **맛집 추가하기:** `js/food-data.js`의 `restaurants` 목록에 이름, 종류, 가격, 좌표(lat/lng)를 추가하세요.
 - **미니게임 이벤트 추가하기:** `js/game-data.js`의 `EVENTS` 목록에 새 이벤트를 추가하세요.
 
+## 커뮤니티를 모두에게 공개하기 (Firebase)
+
+`js/firebase-config.js`가 비어 있으면 커뮤니티 글은 각자 브라우저에만 저장돼요. 아래처럼 설정하면 모든 방문자가 같은 글을 봐요.
+
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들고 **웹 앱**을 등록해요.
+2. 나오는 `firebaseConfig` 값을 `js/firebase-config.js`의 `window.FIREBASE_CONFIG`에 넣어요.
+3. **Firestore Database**를 만들어요 (위치: asia-northeast3 서울, 프로덕션 모드).
+4. Firestore → **규칙** 탭에 저장소의 `firestore.rules` 내용을 통째로 붙여 넣고 게시해요.
+5. **Authentication** → 로그인 방법에서 **Google**을 켜고, 설정 → 승인된 도메인에 `ju0yn.github.io`를 추가해요.
+6. (관리자 지정) 사이트에서 한 번 로그인한 뒤, Authentication → 사용자 목록에서 내 **사용자 UID**를 복사해요. Firestore에서 `admins` 컬렉션을 만들고, 문서 ID를 그 UID로 해서 빈 문서를 추가하면 신고 목록과 관리자 삭제 기능이 보여요.
+
+익명 보호: 글·댓글에는 계정 ID를 저장하지 않고, `계정ID|글ID`를 SHA-256으로 바꾼 값만 저장해요. 같은 글 안에서만 같은 사람임을 알 수 있어서(익명1, 익명2…) 다른 글과는 연결되지 않아요. 보안 규칙이 같은 방식으로 계산해 위조를 막아요.
+
 ## 사용 기술
 
 - HTML / CSS / JavaScript (별도 설치 없이 동작)
 - [Leaflet](https://leafletjs.com/) + [OpenStreetMap](https://www.openstreetmap.org/) (OSM France HOT 타일) — 맛집 지도
 - [Pretendard](https://github.com/orioncactus/pretendard) — 웹폰트
+- [Firebase](https://firebase.google.com/) (Firestore, Authentication) — 커뮤니티 공개 모드
 - GitHub Pages — 배포
 
 ## 실행 방법
