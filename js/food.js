@@ -5,6 +5,11 @@ const ERICA = [37.2966682, 126.8350067];   // 한양대학교 ERICA (한양대�
 const STATION = [37.3098821, 126.8538261]; // 한대앞역
 
 const $ = (id) => document.getElementById(id);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// 즐겨찾기한 가게 (브라우저에 저장)
+const FAV_KEY = "erica-food-favs";
+const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
 const map = L.map("map");
@@ -119,7 +124,7 @@ function renderDetail(r) {
     <div class="head">
       <span class="e">${emoji[r.category] || "🍽️"}</span>
       <div>
-        <h3>${r.name}</h3>
+        <h3>${r.name} <button class="fav ${favs.has(r.name) ? "on" : ""}" id="favBtn" aria-label="즐겨찾기">${favs.has(r.name) ? "★" : "☆"}</button></h3>
         <span class="badge">${r.category}</span><span class="badge">${priceLevel(r.price)}</span>
       </div>
     </div>
@@ -144,6 +149,13 @@ function renderDetail(r) {
       <div>${r.address} <button class="copy" id="copyBtn">복사</button></div>
     </div>
 
+    ${r.hours || r.phone ? `
+    <div class="section">
+      <h4>🕐 영업 정보</h4>
+      ${r.hours ? `<div>${r.hours}</div>` : ""}
+      ${r.phone ? `<div>📞 <a href="tel:${r.phone.replace(/-/g, "")}" class="tel">${r.phone}</a></div>` : ""}
+    </div>` : ""}
+
     <div class="section">
       <h4>🚶 거리</h4>
       <div class="dist">
@@ -156,6 +168,13 @@ function renderDetail(r) {
       <a class="naver" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 지도</a>
       <a class="kakao" href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener">카카오맵</a>
     </div>`;
+
+  $("favBtn").onclick = () => {
+    if (favs.has(r.name)) favs.delete(r.name); else favs.add(r.name);
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+    renderDetail(r);
+    renderList();
+  };
 
   $("copyBtn").onclick = () => {
     navigator.clipboard.writeText(r.address).then(() => ($("copyBtn").textContent = "복사됨 ✓"));
@@ -175,7 +194,7 @@ function renderPlaceholder() {
 let currentFilter = "전체";
 
 function renderFilters() {
-  const cats = ["전체", ...new Set(restaurants.map((r) => r.category)), "1만원 이하"];
+  const cats = ["전체", ...new Set(restaurants.map((r) => r.category)), "1만원 이하", "⭐ 즐겨찾기"];
   const box = $("filters");
   box.innerHTML = "";
   cats.forEach((c) => {
@@ -188,10 +207,34 @@ function renderFilters() {
 }
 
 function matches(r) {
+  // 검색어: 가게 이름, 대표 메뉴, 다른 메뉴, 소개에서 찾아요
+  const q = $("search").value.trim().toLowerCase();
+  if (q && ![r.name, r.menu, r.desc, ...(r.menus || [])].join(" ").toLowerCase().includes(q)) return false;
   if (currentFilter === "전체") return true;
+  if (currentFilter === "⭐ 즐겨찾기") return favs.has(r.name);
   if (currentFilter === "1만원 이하") return r.price <= 10000;
   return r.category === currentFilter;
 }
+$("search").addEventListener("input", () => { renderList(); updateMarkers(); });
+$("sort").addEventListener("change", renderList);
+
+// 오늘 뭐 먹지? — 지금 필터에 맞는 가게 중 하나를 무작위로 골라줘요
+$("randomBtn").onclick = () => {
+  const pool = items.map((it, i) => ({ ...it, i })).filter(({ data }) => matches(data));
+  if (!pool.length) return alert("조건에 맞는 가게가 없어요!");
+  const btn = $("randomBtn");
+  let n = 0;
+  const spin = setInterval(() => {
+    btn.textContent = `🎲 ${pick(pool).data.name}`;
+    if (++n >= 10) {
+      clearInterval(spin);
+      const chosen = pick(pool);
+      btn.textContent = `🎉 ${chosen.data.name}!`;
+      select(chosen.i);
+      setTimeout(() => (btn.textContent = "🎲 오늘 뭐 먹지?"), 3000);
+    }
+  }, 80);
+};
 
 function updateMarkers() {
   items.forEach(({ data, marker }) => {
@@ -204,19 +247,34 @@ function updateMarkers() {
 function renderList() {
   const list = $("foodList");
   list.innerHTML = "";
+  const sortBy = $("sort").value;
+  const dist = (d, from) => map.distance(from, [d.lat, d.lng]);
+  const sorters = {
+    price: (a, b) => a.price - b.price,
+    priceDesc: (a, b) => b.price - a.price,
+    campus: (a, b) => dist(a, ERICA) - dist(b, ERICA),
+    station: (a, b) => dist(a, STATION) - dist(b, STATION),
+    name: (a, b) => a.name.localeCompare(b.name, "ko"),
+  };
   const shown = items
     .map((it, i) => ({ ...it, i }))
     .filter(({ data }) => matches(data))
-    .sort((a, b) => a.data.price - b.data.price);
+    .sort((a, b) => sorters[sortBy](a.data, b.data));
 
-  $("count").textContent = `${shown.length}곳 · 가격 낮은 순`;
+  $("count").textContent = `${shown.length}곳 · ${$("sort").selectedOptions[0].textContent}`;
+
+  if (!shown.length) list.innerHTML = '<li class="empty">😢 조건에 맞는 가게가 없어요. 검색어나 필터를 바꿔보세요.</li>';
 
   shown.forEach(({ data, i }) => {
     const li = document.createElement("li");
     if (i === selected) li.className = "selected";
-    li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}</div>
+    const near = distanceInfo(ERICA, [data.lat, data.lng]).walk <= distanceInfo(STATION, [data.lat, data.lng]).walk
+      ? `🏫 캠퍼스 도보 ${distanceInfo(ERICA, [data.lat, data.lng]).walk}분`
+      : `🚇 한대앞역 도보 ${distanceInfo(STATION, [data.lat, data.lng]).walk}분`;
+    li.innerHTML = `<div class="name">${emoji[data.category] || "🍽️"} ${data.name}${favs.has(data.name) ? " ⭐" : ""}</div>
       <div class="meta">${data.category} · ${data.menu}</div>
-      <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>`;
+      <div><span class="price">${data.price.toLocaleString()}원</span> <small>${priceLevel(data.price)}</small></div>
+      <div class="meta">${near}</div>`;
     li.onclick = () => {
       select(i);
       $("map").scrollIntoView({ behavior: "smooth", block: "center" });

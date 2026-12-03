@@ -33,6 +33,7 @@
       <button class="chip" data-area="campus">🏫 정문 앞 맛집 보기</button>
       <button class="chip" data-area="station">🚇 한대앞역 맛집 보기</button>
       <button class="chip" data-area="all">🗺️ 전체 보기</button>
+      <button class="chip random" id="randomBtn">🎲 오늘 뭐 먹지?</button>
     </div>
 
     <div class="food-layout">
@@ -40,7 +41,19 @@
       <aside class="card detail" id="detail"></aside>
     </div>
 
-    <h2 class="list-title">📋 전체 목록 <small id="count"></small></h2>
+    <div class="list-head">
+      <h2 class="list-title">📋 전체 목록 <small id="count"></small></h2>
+      <div class="list-tools">
+        <input id="search" type="search" placeholder="🔍 가게 이름이나 메뉴 검색 (예: 쌀국수)" aria-label="맛집 검색">
+        <select id="sort" aria-label="정렬">
+          <option value="price">가격 낮은 순</option>
+          <option value="priceDesc">가격 높은 순</option>
+          <option value="campus">캠퍼스에서 가까운 순</option>
+          <option value="station">한대앞역에서 가까운 순</option>
+          <option value="name">이름 순</option>
+        </select>
+      </div>
+    </div>
     <ul class="food-list" id="foodList"></ul>
   </main>
 
