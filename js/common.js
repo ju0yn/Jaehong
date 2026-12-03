@@ -61,7 +61,92 @@ document.querySelectorAll("footer").forEach((f) => {
 })();
 
 
-// 5) 앱(PWA): 서비스 워커 등록 + '앱으로 설치' 버튼
+// 5) 폰 화면: 메뉴 서랍(☰)과 아래 탭 바를 만들어요. 보이는 건 css/mobile.css가 폭 640px 이하에서만.
+(function () {
+  const head = document.querySelector(".home-head .h-wrap");
+  const gnb = document.querySelector(".gnb");
+  if (!head || !gnb) return;
+  const here = location.pathname.split("/").pop() || "index.html";
+  const cur = (href) => (href === here ? ' aria-current="page"' : "");
+  const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
+  // 머리줄 오른쪽 메뉴 버튼
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "m-menu-btn";
+  btn.setAttribute("aria-label", "전체 메뉴");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = icon('<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor"/>');
+  head.appendChild(btn);
+
+  // 서랍: PC 메뉴 + 맨 위 학교 링크 줄을 그대로 옮겨 담아요
+  const links = [...gnb.querySelectorAll("a")].filter((a) => !a.classList.contains("ericai-link"));
+  const ext = [...document.querySelectorAll('.util nav[aria-label="학교 사이트"] a')];
+  const drawer = document.createElement("aside");
+  drawer.className = "m-drawer";
+  drawer.id = "mDrawer";
+  drawer.setAttribute("aria-label", "전체 메뉴");
+  drawer.innerHTML = `
+    <div class="m-drawer-head"><b>ERICA LIFE</b><button type="button" data-m-close aria-label="메뉴 닫기">×</button></div>
+    <a class="m-ai" href="ai.html"><img class="icon" src="images/ericai-icon.svg" alt="">
+      <span><img class="logo" src="images/ericai-logo-white.svg" alt="ERICAi">공부·글쓰기·학교생활 무엇이든 물어보세요</span></a>
+    <h3>MENU</h3>
+    <ul><li><a href="index.html"${cur("index.html")}>홈</a></li>${links.map((a) => `<li><a href="${a.getAttribute("href")}"${cur(a.getAttribute("href"))}>${a.textContent.trim()}</a></li>`).join("")}</ul>
+    ${ext.length ? `<h3>학교 사이트</h3><ul class="m-ext">${ext.map((a) => `<li><a href="${a.href}" target="_blank" rel="noopener">${a.textContent.trim()}</a></li>`).join("")}</ul>` : ""}
+    <div class="m-drawer-foot">
+      <a href="community.html">커뮤니티 로그인</a>
+      <button type="button" data-install hidden>앱으로 설치</button>
+      <button type="button" data-bug-report>오류 신고</button>
+    </div>`;
+  const scrim = document.createElement("div");
+  scrim.className = "m-scrim";
+  document.body.append(scrim, drawer);
+  btn.setAttribute("aria-controls", drawer.id);
+
+  const root = document.documentElement;
+  const setOpen = (on) => {
+    root.classList.toggle("m-open", on);
+    btn.setAttribute("aria-expanded", String(on));
+    if (on) drawer.querySelector("[data-m-close]").focus();
+  };
+  btn.onclick = () => setOpen(true);
+  scrim.onclick = () => setOpen(false);
+  drawer.querySelector("[data-m-close]").onclick = () => { setOpen(false); btn.focus(); };
+  drawer.addEventListener("click", (e) => { if (e.target.closest("[data-bug-report], [data-install]")) setOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.classList.contains("m-open")) { setOpen(false); btn.focus(); } });
+
+  // 아래 탭 바: 자주 쓰는 다섯 곳
+  const tabs = [
+    ["index.html", "홈", icon('<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/>')],
+    ["timetable.html", "시간표", icon('<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>')],
+    ["study.html", "공부", icon('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>')],
+    ["food.html", "맛집", icon('<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>')],
+    ["ai.html", "ERICAi", '<img src="images/ericai-icon.svg" alt="">'],
+  ];
+  const bar = document.createElement("nav");
+  bar.className = "m-tabbar";
+  bar.setAttribute("aria-label", "자주 쓰는 메뉴");
+  bar.innerHTML = tabs.map(([href, label, svg]) => `<a href="${href}"${cur(href)}${href === "ai.html" ? ' data-m-ai' : ""}>${svg}<span>${label}</span></a>`).join("");
+  document.body.appendChild(bar);
+
+  // ERICAi 탭: 다른 페이지에서는 지금 화면 위에 대화창을 열고 닫아요 (ERICAi 페이지에서는 그냥 이동)
+  const aiTab = bar.querySelector("[data-m-ai]");
+  aiTab.addEventListener("click", (e) => {
+    const launcher = document.querySelector(".ai-launcher");
+    if (here === "ai.html" || !launcher) return;
+    e.preventDefault();
+    launcher.click();
+    setTimeout(() => aiTab.classList.toggle("on", !!document.querySelector(".ai-panel.open")), 0);
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".ai-panel [data-close]")) aiTab.classList.remove("on");
+  });
+
+  root.classList.add("m-ready");
+})();
+
+
+// 6) 앱(PWA): 서비스 워커 등록 + '앱으로 설치' 버튼
 (function () {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("앱 오프라인 준비 실패", e)));
