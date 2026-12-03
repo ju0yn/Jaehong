@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ERICA 학생들이 익명으로 이야기를 나누는 ERICA LIFE 커뮤니티 게시판">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>커뮤니티 | ERICA LIFE</title>
+  <link rel="stylesheet" href="css/style.css?v=20261202b">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="logo">🦁 ERICA LIFE</a>
+    <ul>
+      <li><a href="study.html">📚 공부</a></li>
+      <li><a href="timetable.html">🗓️ 시간표</a></li>
+      <li><a href="grade.html">🧮 학점</a></li>
+      <li><a href="food.html">🍚 맛집</a></li>
+      <li><a href="community.html" class="active" aria-current="page">💬 커뮤니티</a></li>
+      <li><a href="game.html">🎮 미니게임</a></li>
+      <li><a href="about.html">🏫 캠퍼스 소개</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">💬 에리카 광장</h1>
+    <p class="page-sub">ERICA 학생들의 익명 커뮤니티. 수업, 맛집, 동아리, 새내기 고민까지 편하게 이야기해요.</p>
+
+    <div class="cm-notice">🛠️ <b>초안이에요.</b> 지금은 서버가 없어서 글·댓글·공감이 <b>이 브라우저에만 저장</b>되고, 다른 사람에게는 보이지 않아요. 미리 들어 있는 글은 화면 구성을 보여 주기 위한 <b>예시 글</b>이에요.</div>
+
+    <div class="cm-layout">
+      <aside class="card cm-boards" id="cmBoards" aria-label="게시판 목록"></aside>
+      <section class="card cm-main" id="cmMain" aria-live="polite"></section>
+      <aside class="cm-side" id="cmSide"></aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <footer>© ERICA LIFE</footer>
+  <script src="js/community-data.js"></script>
+  <script src="js/community.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>

@@ -12,6 +12,24 @@
 .grid-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
 
+/* 메인: 맨 위 가로로 긴 '캠퍼스 소개' 카드 */
+.category-wide {
+  display: flex; align-items: center; gap: 22px; margin-bottom: 20px; color: #fff;
+  background: linear-gradient(120deg, var(--blue) 0%, #1d5fa3 55%, #2f7fc4 100%);
+  padding: 26px 30px; transition: transform .2s, box-shadow .2s;
+}
+.category-wide:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(14, 74, 132, .3); }
+.category-wide .icon { font-size: 3.2rem; flex: none; }
+.category-wide h3 { font-size: 1.4rem; margin-bottom: 4px; }
+.category-wide p { opacity: .9; font-size: .97rem; }
+/* 한글이 단어 중간에서 잘리지 않게 (단과대/학 → 단과대학) */
+.category-wide h3, .category-wide p, .category h3, .category p { word-break: keep-all; overflow-wrap: anywhere; }
+.category-wide .go { margin-left: auto; flex: none; background: rgba(255, 255, 255, .18); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: .9rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  .category-wide { flex-direction: column; text-align: center; gap: 10px; padding: 22px 18px; }
+  .category-wide .go { margin: 4px auto 0; }
+}
+
 .category { text-align: center; transition: transform .2s, box-shadow .2s; }
 .category:hover { transform: translateY(-6px); box-shadow: 0 10px 28px rgba(15, 40, 80, .14); }
 .category .icon { font-size: 2.8rem; }

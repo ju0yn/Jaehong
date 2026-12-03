@@ -1,0 +1,132 @@
+/* ---------- 커뮤니티 (에브리타임 느낌의 게시판) ---------- */
+.cm-notice { background: #fff7e6; border: 1px solid #fcd9a0; border-radius: 10px; padding: 10px 14px; font-size: .86rem; margin-bottom: 18px; }
+.cm-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+.cm-layout > * { min-width: 0; }   /* 긴 게시판 줄이 화면 밖으로 밀어내지 않게 */
+
+/* 왼쪽: 게시판 목록 */
+.cm-boards { padding: 14px 10px; position: sticky; top: 80px; }
+.cm-boards h4 { font-size: .78rem; color: var(--muted); margin: 6px 10px 6px; letter-spacing: .5px; }
+.cm-boards ul { list-style: none; }
+.cm-boards li + li { margin-top: 2px; }
+.cm-boards a {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 8px 10px; border-radius: 10px; font-size: .93rem; color: var(--text);
+}
+.cm-boards a:hover { background: var(--sky); }
+.cm-boards a.on { background: var(--blue); color: #fff; font-weight: 700; }
+.cm-boards a small { font-size: .75rem; opacity: .7; }
+.cm-boards hr { border: none; border-top: 1px solid #eef2f7; margin: 10px 6px; }
+
+/* 가운데: 글 목록 / 글 보기 */
+.cm-main { padding: 0; overflow: hidden; }
+.cm-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid #eef2f7; flex-wrap: wrap; }
+.cm-head h2 { font-size: 1.2rem; }
+.cm-head p { font-size: .82rem; color: var(--muted); }
+.cm-head .btn { padding: 8px 18px; font-size: .9rem; }
+.cm-search { display: flex; gap: 8px; padding: 10px 18px; border-bottom: 1px solid #eef2f7; background: #fafcff; }
+.cm-search input { padding: 8px 12px; font-size: .92rem; }
+.cm-search button { flex: none; white-space: nowrap; }
+
+.cm-list { list-style: none; }
+.cm-list li { border-bottom: 1px solid #eef2f7; }
+.cm-list a { display: block; padding: 14px 18px; transition: background .15s; }
+.cm-list a:hover { background: #f8fbff; }
+.cm-list .t { font-weight: 700; font-size: .98rem; margin-bottom: 2px; word-break: break-all; }
+.cm-list .p { color: #475569; font-size: .88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+.cm-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: .78rem; color: var(--muted); }
+.cm-meta .like { color: #dc2626; }
+.cm-meta .cmt { color: #0891b2; }
+.cm-meta .board-tag { background: var(--sky); color: var(--blue); padding: 1px 8px; border-radius: 6px; font-weight: 700; }
+.cm-meta .hot { background: #fee2e2; color: #dc2626; padding: 1px 8px; border-radius: 6px; font-weight: 800; }
+.cm-empty { padding: 50px 18px; text-align: center; color: var(--muted); }
+
+/* 글 보기 */
+.cm-post { padding: 20px 18px; border-bottom: 1px solid #eef2f7; }
+.cm-author { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.cm-avatar { width: 40px; height: 40px; border-radius: 12px; background: var(--sky); display: grid; place-items: center; font-size: 1.3rem; flex: none; }
+.cm-author b { display: block; font-size: .95rem; }
+.cm-author small { color: var(--muted); font-size: .78rem; }
+.cm-post h1 { font-size: 1.3rem; margin-bottom: 8px; word-break: break-all; }
+.cm-body { white-space: pre-wrap; word-break: break-all; line-height: 1.7; font-size: .97rem; }
+.cm-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.cm-actions button {
+  border: 1px solid #e2e8f0; background: #fff; border-radius: 999px; padding: 6px 14px;
+  font-family: inherit; font-size: .86rem; cursor: pointer; transition: background .15s;
+}
+.cm-actions button:hover { background: #f8fafc; }
+.cm-actions button.on.like { background: #fee2e2; border-color: #fecaca; color: #dc2626; font-weight: 700; }
+.cm-actions button.on.scrap { background: #fef9c3; border-color: #fde68a; color: #a16207; font-weight: 700; }
+.cm-actions .del { color: #dc2626; margin-left: auto; }
+.cm-back { display: inline-block; padding: 12px 18px 0; font-size: .88rem; color: var(--blue); font-weight: 700; }
+
+/* 댓글 */
+.cm-comments { list-style: none; }
+.cm-comments li { padding: 12px 18px; border-bottom: 1px solid #f1f5f9; }
+.cm-comments li.reply { padding-left: 46px; background: #fafcff; }
+.cm-comments li.reply::before { content: "↳"; position: absolute; margin-left: -22px; color: #94a3b8; }
+.cm-comments .who { font-weight: 800; font-size: .86rem; }
+.cm-comments .who.writer { color: #0891b2; }
+.cm-comments .txt { white-space: pre-wrap; word-break: break-all; font-size: .93rem; margin: 2px 0 4px; }
+.cm-comments .row { display: flex; gap: 12px; font-size: .76rem; color: var(--muted); }
+.cm-comments .row button { background: none; border: none; color: var(--muted); cursor: pointer; font-family: inherit; font-size: .76rem; padding: 0; }
+.cm-comments .row button:hover { color: var(--text); text-decoration: underline; }
+.cm-cform { display: flex; gap: 8px; align-items: center; padding: 12px 18px; background: #f8fafc; position: sticky; bottom: 0; }
+.cm-cform input[type="text"] { flex: 1; padding: 9px 12px; font-size: .92rem; }
+.cm-cform label { display: flex; align-items: center; gap: 4px; font-size: .8rem; white-space: nowrap; cursor: pointer; }
+.cm-cform label input { width: auto; }
+.cm-cform .btn { padding: 8px 16px; font-size: .88rem; }
+.cm-replying { padding: 6px 18px; font-size: .8rem; background: var(--sky); color: var(--blue); display: flex; justify-content: space-between; }
+.cm-replying button { background: none; border: none; color: var(--blue); cursor: pointer; font-family: inherit; }
+
+/* 글쓰기 */
+.cm-write { padding: 18px; }
+.cm-write label.f { display: block; font-weight: 700; font-size: .88rem; margin: 12px 0 4px; }
+.cm-write textarea {
+  width: 100%; min-height: 220px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
+  font-size: .97rem; font-family: inherit; line-height: 1.6; resize: vertical;
+}
+.cm-write .bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.cm-write .bottom label { display: flex; align-items: center; gap: 6px; font-size: .9rem; cursor: pointer; }
+.cm-write .bottom label input { width: auto; }
+.cm-write .rules { font-size: .78rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+.cm-count { font-size: .76rem; color: var(--muted); text-align: right; }
+
+/* 오른쪽: HOT / 내 정보 */
+.cm-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; position: sticky; top: 80px; }
+.cm-side > * { min-width: 0; }
+.cm-side .card { padding: 16px; }
+.cm-side h4 { font-size: .95rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.cm-side h4 a { font-size: .78rem; color: var(--blue); font-weight: 600; }
+.cm-mini { list-style: none; }
+.cm-mini li { padding: 7px 0; border-bottom: 1px solid #f1f5f9; font-size: .86rem; }
+.cm-mini li:last-child { border-bottom: none; }
+.cm-mini a { display: block; }
+.cm-mini a:hover .t { text-decoration: underline; }
+.cm-mini .t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-mini small { color: var(--muted); font-size: .75rem; }
+.cm-mini small .like { color: #dc2626; }
+.cm-me { display: flex; align-items: center; gap: 10px; }
+.cm-me b { display: block; }
+.cm-me small { color: var(--muted); font-size: .78rem; }
+.cm-me-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.cm-me-links a { text-align: center; padding: 8px 4px; border-radius: 10px; background: var(--sky); color: var(--blue); font-size: .8rem; font-weight: 700; }
+.cm-me-links a.on { background: var(--blue); color: #fff; }
+
+/* 태블릿: 오른쪽 칸을 아래로 */
+@media (max-width: 1060px) {
+  .cm-layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .cm-side { grid-column: 1 / -1; position: static; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+/* 폰: 게시판 목록을 가로로 밀어서 보기 */
+@media (max-width: 720px) {
+  .cm-layout { grid-template-columns: 1fr; }
+  .cm-boards { position: static; padding: 8px; }
+  .cm-boards h4, .cm-boards hr { display: none; }
+  .cm-boards ul { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .cm-boards ul::-webkit-scrollbar { display: none; }
+  .cm-boards li + li { margin-top: 0; }
+  .cm-boards a { white-space: nowrap; border: 1px solid #e2e8f0; padding: 6px 12px; }
+  .cm-boards a small { display: none; }
+  .cm-boards .cm-board-group + .cm-board-group { margin-top: 6px; }
+  .cm-cform { flex-wrap: wrap; }
+}
