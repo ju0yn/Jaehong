@@ -1,0 +1,9 @@
+/* 모든 스타일을 모아서 불러오는 파일 */
+@import url("base.css");
+@import url("nav.css");
+@import url("hero.css");
+@import url("layout.css");
+@import url("study.css");
+@import url("food.css");
+@import url("game.css");
+@import url("responsive.css");
