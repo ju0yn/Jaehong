@@ -1,0 +1,102 @@
+/* ---------- 사이트 공통: 메인과 같은 헤더·푸터·페이지 제목 띠, 공식 사이트 톤 ---------- */
+:root { --navy: #0A2B4E; --gold: #F4C04E; --line: #E3E8EF; --bg: #F4F7FB; }
+.h-wrap { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.serif, .page-title { font-family: "Noto Serif KR", serif; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 맨 위 학교 링크 줄 */
+.util { background: var(--navy); color: #C9D6E5; font-size: .82rem; }
+.util .h-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 8px; padding-bottom: 8px; }
+.util nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.util a, .util button { color: #C9D6E5; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.util a:hover, .util button:hover { color: #fff; text-decoration: underline; }
+
+/* 헤더 */
+.home-head { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1000; }
+.home-head .h-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; padding-top: 16px; padding-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--navy); }
+.brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--blue); color: #fff; display: grid; place-items: center; font-weight: 900; font-size: 1.1rem; letter-spacing: -1px; }
+.brand b { display: block; font-size: 1.25rem; font-weight: 900; letter-spacing: -.5px; line-height: 1.2; }
+.brand small { font-size: .75rem; color: #5B6B7D; }
+.gnb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; list-style: none; font-weight: 700; }
+.gnb a { display: block; padding: 6px 0; color: #16202B; white-space: nowrap; }
+.gnb a:hover { color: var(--blue); }
+/* 지금 보고 있는 페이지: 금색 밑줄 */
+.gnb a[aria-current="page"] { color: var(--blue); box-shadow: inset 0 -3px 0 var(--gold); }
+/* ERICAi: 버튼 없이 로고 그대로 */
+.gnb .ericai-link { transition: opacity .2s, transform .2s; }
+.gnb .ericai-link img { display: block; height: 24px; width: auto; }
+.gnb .ericai-link:hover { opacity: .85; transform: translateY(-1px); }
+.gnb .ericai-link[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--gold); padding-bottom: 9px; }
+
+/* 하위 페이지 제목 띠 */
+.sub-hero { position: relative; overflow: hidden; color: #fff; background: var(--navy) url("../images/main.jpg") center 62% / cover no-repeat; }
+.sub-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(6,26,48,.92) 0%, rgba(6,26,48,.8) 55%, rgba(6,26,48,.55) 100%); }
+.sub-hero .h-wrap { position: relative; padding-top: 44px; padding-bottom: 48px; }
+.sub-hero .crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .82rem; color: #A9B9CB; }
+.sub-hero .crumb a { color: #A9B9CB; }
+.sub-hero .crumb a:hover { color: #fff; }
+.sub-hero .crumb b { color: #fff; font-weight: 500; }
+.sub-hero .eyebrow { display: block; margin-top: 26px; font-size: .8rem; font-weight: 700; letter-spacing: 3px; color: var(--gold); }
+.sub-hero h1 { margin-top: 8px; font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -.5px; line-height: 1.25; }
+.sub-hero p { margin-top: 12px; max-width: 760px; line-height: 1.75; color: #DCE5EF; }
+.sub-hero p small { display: inline-block; margin-top: 4px; color: #A9B9CB; font-size: .85rem; }
+.sub-hero kbd { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; color: #fff; font-family: inherit; font-size: .8rem; }
+.sub-hero.compact .h-wrap { padding-top: 22px; padding-bottom: 24px; }
+.sub-hero.compact h1 { margin-top: 14px; line-height: 1; }
+.sub-hero.compact .ai-title-logo { display: block; height: 30px; width: auto; }
+.sub-hero.compact p { margin-top: 10px; font-size: .92rem; }
+
+/* 본문: 회색 바탕 위 테두리 카드 (메인 '숫자로 보는 ERICA'와 같은 톤) */
+body:not(.home) { background: var(--bg); }
+.container { max-width: 1240px; padding: 40px 24px 72px; }
+.card { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+.card h2, .card h3 { color: var(--navy); letter-spacing: -.3px; }
+.category:hover { box-shadow: none; }
+.btn { border-radius: 6px; padding: 12px 24px; font-weight: 700; }
+.btn:hover { transform: none; }
+.btn.light { border: 1px solid var(--blue); }
+input, select, textarea { border-color: #D5DDE7; border-radius: 6px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14,74,132,.12); }
+.chip { border-radius: 999px; font-weight: 600; }
+.notice, .cm-notice { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: #3E4C5B; }
+kbd { font-family: inherit; }
+
+/* 미니게임: 제목이 띠로 올라가서 오류 신고 버튼 위치만 정리 */
+.game-box .bug-btn { margin: 0 0 16px; }
+
+/* 푸터 */
+.home-foot { background: var(--navy); color: #A9B9CB; font-size: .88rem; text-align: left; padding: 0; }
+.home-foot .cols { display: flex; flex-wrap: wrap; gap: 40px 64px; padding-top: 56px; padding-bottom: 40px; }
+.home-foot .about { flex: 2 1 280px; line-height: 1.7; }
+.home-foot .about b { font-size: 1.25rem; font-weight: 900; color: #fff; }
+.home-foot .about p { margin-top: 12px; }
+.home-foot .col { flex: 1 1 140px; display: flex; flex-direction: column; gap: 10px; }
+.home-foot .col b { color: #fff; }
+.home-foot a:hover { color: #fff; }
+.home-foot .h-copy { border-top: 1px solid rgba(255,255,255,.12); }
+.home-foot .h-copy .h-wrap { padding-top: 20px; padding-bottom: 20px; font-size: .82rem; }
+
+/* 폰: 메뉴는 한 줄로 옆으로 밀어 보기 */
+@media (max-width: 640px) {
+  .h-wrap { padding-left: 16px; padding-right: 16px; }
+  .home-head { position: static; }
+  .home-head .h-wrap { gap: 10px; padding-top: 12px; padding-bottom: 4px; }
+  .gnb { width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 18px; font-size: .95rem; scrollbar-width: none; }
+  .gnb::-webkit-scrollbar { display: none; }
+  .gnb li { flex: none; }
+  .gnb a { padding: 8px 0 10px; }
+  .gnb.more-right { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .gnb.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
+  .gnb.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+  .sub-hero .h-wrap { padding-top: 28px; padding-bottom: 32px; }
+  .sub-hero .eyebrow { margin-top: 18px; }
+  .sub-hero p { font-size: .95rem; }
+  .sub-hero.compact p { display: none; }
+  .container { padding: 24px 16px 56px; }
+}
+
+/* 시간표 인쇄 때는 헤더·띠·푸터 숨기기 */
+@media print {
+  .util, .home-head, .sub-hero, .home-foot { display: none !important; }
+}
