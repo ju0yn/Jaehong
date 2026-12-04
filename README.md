@@ -70,21 +70,6 @@ ERICA LIFE는 휴대폰 홈 화면에 설치해서 앱처럼 쓸 수 있어요 (
 - 한 번 열어 본 페이지는 인터넷이 끊겨도 열려요. 시간표·학점·공부 기록은 원래 기기에 저장돼서 오프라인에서도 그대로 써요.
 - 사이트를 GitHub에 올리면 설치한 앱도 다음에 열 때 자동으로 최신이 돼요. 크게 바꿨는데 예전 화면이 남으면 `sw.js`의 `VERSION`을 올려 주세요.
 
-## 커뮤니티를 모두에게 공개하기 (Firebase)
-
-`js/firebase-config.js`가 비어 있으면 커뮤니티 글은 각자 브라우저에만 저장돼요. 아래처럼 설정하면 모든 방문자가 같은 글을 봐요.
-
-1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들고 **웹 앱**을 등록해요.
-2. 나오는 `firebaseConfig` 값을 `js/firebase-config.js`의 `window.FIREBASE_CONFIG`에 넣어요.
-3. **Firestore Database**를 만들어요 (위치: asia-northeast3 서울, 프로덕션 모드).
-4. Firestore → **규칙** 탭에 저장소의 `firestore.rules` 내용을 통째로 붙여 넣고 게시해요.
-5. **Authentication** → 로그인 방법에서 **Google**을 켜고, 설정 → 승인된 도메인에 `ju0yn.github.io`를 추가해요.
-6. (관리자 지정) 사이트에서 한 번 로그인한 뒤, Authentication → 사용자 목록에서 내 **사용자 UID**를 복사해요. Firestore에서 `admins` 컬렉션을 만들고, 문서 ID를 그 UID로 해서 빈 문서를 추가하면 신고 목록과 관리자 삭제 기능이 보여요.
-
-> 공부 탭의 **같이 공부하기**도 같은 Firebase 프로젝트와 구글 로그인을 써요. `firestore.rules`가 바뀌면(공부방 규칙 추가 등) 4번처럼 규칙 탭에 다시 붙여 넣고 게시해야 적용돼요.
-
-익명 보호: 글·댓글에는 계정 ID를 저장하지 않고, `계정ID|글ID`를 SHA-256으로 바꾼 값만 저장해요. 같은 글 안에서만 같은 사람임을 알 수 있어서(익명1, 익명2…) 다른 글과는 연결되지 않아요. 보안 규칙이 같은 방식으로 계산해 위조를 막아요.
-
 ## 사용 기술
 
 - HTML / CSS / JavaScript (별도 설치 없이 동작)
