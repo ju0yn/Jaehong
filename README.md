@@ -10,16 +10,15 @@ ERICA 학생이 학교생활에서 자주 찾는 시간표, 학점, 공부 기�
 
 ## 전체 구성
 
-HTML, CSS, JavaScript로 만든 정적 웹사이트이며 GitHub Pages로 배포합니다.
+HTML, CSS, JavaScript로 만들어 GitHub Pages로 배포한 웹사이트입니다.
 
-| 구분 | 페이지 |
-|---|---|
-| 안내 | 메인(index.html), 캠퍼스 소개(about.html) |
-| 학업 | 공부(study.html), 시간표(timetable.html), 학점 계산기(grade.html) |
-| 생활 | 맛집(food.html), 커뮤니티(community.html), 미니게임(game.html) |
-| 도우미 | ERICAi(ai.html) |
+| 안내 | 학업 | 생활 | 도우미 |
+|:---:|:---:|:---:|:---:|
+| 메인 | 공부 | 맛집 | ERICAi |
+| 캠퍼스 소개 | 시간표 | 커뮤니티 | |
+| | 학점 계산기 | 미니게임 | |
 
-개인 기록은 주로 각자의 브라우저에 저장하고, 커뮤니티와 같이 공부하기처럼 여러 사람이 함께 쓰는 기능은 Firebase를 사용합니다.
+개인 기록은 사용자의 브라우저에, 함께 쓰는 정보는 Firebase에 저장합니다.
 
 ## GitHub 활동 요약
 
