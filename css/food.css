@@ -67,6 +67,12 @@
   .food-layout { grid-template-columns: minmax(0, 1fr); }
   .detail { height: auto; min-height: 200px; }
 }
+@media (max-width: 640px) {
+  #map { height: 420px; }
+  .list-tools, .list-head input { width: 100%; }
+  .list-tools input { flex: 1 1 100%; min-width: 0; }
+  .list-tools select { flex: 1 1 100%; }
+}
 
 .leaflet-tooltip.pin-label.landmark { background: #fff7e6; color: #b45309; border-color: #f5c27a; }
 .filters.areas { margin-top: -6px; }

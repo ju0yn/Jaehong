@@ -255,6 +255,8 @@ function renderGoal() {
   const left = Number($("grLeft").value);
   const out = $("grGoalOut");
   if (!goal || !left) { out.textContent = ""; return; }
+  if (goal > 4.5 || goal < 0) { out.textContent = "목표 평점은 0~4.5 사이로 넣어 주세요. (4.5 만점)"; return; }
+  if (left < 1) { out.textContent = "앞으로 들을 학점은 1 이상으로 넣어 주세요."; return; }
   const all = calc(data.semesters.flatMap((s) => s.rows));
   const need = (goal * (all.gpaCredits + left) - (all.gpa || 0) * all.gpaCredits) / left;
   if (need > 4.5) out.innerHTML = `😢 남은 ${left}학점을 모두 A+로 받아도 <b>${goal.toFixed(2)}</b>은 어려워요. 목표를 조금 낮춰 볼까요?`;

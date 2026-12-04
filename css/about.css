@@ -124,15 +124,15 @@
 .year-card.hot { border-top-color: #f59e0b; }
 
 /* 6. 단과대학 */
-.colleges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.colleges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .college {
   display: flex; align-items: center; gap: 14px;
   background: #fff; border-radius: 16px; padding: 16px 20px;
   border-left: 6px solid var(--c); box-shadow: 0 4px 14px rgba(15, 40, 80, .06); transition: transform .2s;
 }
-.college div { font-size: 1.9rem; }
-.college b { font-size: 1.05rem; color: var(--c); }
-.college b::after { content: "대학"; color: var(--text); font-weight: 700; }
+.college div { font-size: 1.9rem; flex: none; }
+.college b { min-width: 0; font-size: 1.05rem; color: var(--c); word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
+.college b::after { content: "대학"; display: inline-block; color: var(--text); font-weight: 700; }  /* '대학' 앞에서 줄이 바뀔 수 있게 */
 .college:hover { transform: translateY(-5px) rotate(-1deg); }
 
 /* 7. 오시는 길 */
@@ -171,8 +171,10 @@
   .numbers { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
   .cluster, .awards { grid-template-columns: 1fr; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
-  .colleges { grid-template-columns: repeat(2, 1fr); }
-  .college { padding: 12px 14px; gap: 10px; }
+  .colleges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .college { padding: 12px 12px; gap: 8px; }
+  .college div { font-size: 1.5rem; }
+  .college b { font-size: .95rem; }
   .stop .dot { width: 64px; height: 64px; font-size: 1.7rem; }
   .line { margin: 0 6px 52px; }
 }
@@ -188,3 +190,10 @@
 .video-fallback { position: absolute; inset: 0; display: block; }
 .video-fallback img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.7); }
 .video-fallback span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #ff0033; color: #fff; font-weight: 800; padding: 14px 26px; border-radius: 999px; }
+
+/* 아주 좁은 폰(360px 안팎): 단과대 이름이 중간에서 끊기지 않게 조금 더 작게 */
+@media (max-width: 380px) {
+  .college { padding: 12px 8px; gap: 6px; border-left-width: 5px; }
+  .college div { font-size: 1.25rem; }
+  .college b { font-size: .84rem; letter-spacing: -.3px; }
+}

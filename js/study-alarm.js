@@ -81,7 +81,7 @@
     return a.type === "after" ? a.min - b.min : a.time.localeCompare(b.time);
   }
   $("alarmAddAfter").onclick = addAfter;
-  $("alarmMin").addEventListener("keydown", (e) => { if (e.key === "Enter") addAfter(); });
+  $("alarmMin").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) addAfter(); });
   $("alarmAddAt").onclick = addAt;
 
   function status(a) {

@@ -4,11 +4,14 @@
 const caption = document.getElementById("acroCaption");
 const letters = document.querySelectorAll(".acro span");
 letters.forEach((el) => {
-  el.addEventListener("mouseenter", () => {
+  const show = () => {
+    clearInterval(autoTimer);
     letters.forEach((l) => l.classList.remove("on"));
     el.classList.add("on");
     caption.textContent = el.dataset.word;
-  });
+  };
+  el.addEventListener("mouseenter", show);
+  el.addEventListener("click", show); // 폰처럼 마우스가 없는 화면에서는 눌러서 보기
 });
 // 처음엔 글자를 하나씩 자동으로 보여주기
 let auto = 0;

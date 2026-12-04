@@ -20,7 +20,8 @@ const FAV_KEY = "erica-food-favs";
 const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
 
 // 처음 화면: 캠퍼스와 한대앞역이 모두 보이게
-const map = L.map("map");
+const map = L.map("map", { zoomControl: false });
+L.control.zoom({ zoomInTitle: "확대", zoomOutTitle: "축소" }).addTo(map);
 map.fitBounds([ERICA, STATION, JUNGANG], { padding: [40, 40] });
 // 지도 타일: 웹사이트(https)에서는 OpenStreetMap 기본 서버를 쓰고,
 // 파일을 더블클릭해서 연 경우(file://)엔 기본 서버가 "403 Access blocked"를 보여줘서 OSM 프랑스 HOT 타일을 써요.
@@ -136,6 +137,12 @@ function select(i, moveMap = true) {
   });
   renderDetail(data);
   renderList();
+  // 폰·태블릿(지도 아래에 정보 카드): 목록에서 고르면 지도로, 지도에서 고르면 정보 카드로 화면을 옮겨요
+  if (matchMedia("(max-width: 860px)").matches) {
+    const head = document.querySelector(".home-head");
+    const top = (moveMap ? $("map") : $("detail")).getBoundingClientRect().top + scrollY - (head ? head.offsetHeight : 0) - 12;
+    if (moveMap || $("detail").getBoundingClientRect().top > innerHeight * 0.6) scrollTo({ top, behavior: "smooth" });
+  }
 }
 
 function nearestPlace(r) {

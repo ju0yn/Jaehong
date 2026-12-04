@@ -217,8 +217,8 @@ const EVENTS = [
     { label: "버틴다", p: (S) => clampP(0.55 + S.social / 300 + S.spec / 400), ok: { fx: { happy: -5 }, msg: "살아남았다. 휴..." }, fail: { run: (S) => loseJob(S), fx: { happy: -20, money: 1000 }, msg: "결국 회사를 떠나게 됐다. 위로금을 받았다." } },
     { label: "희망퇴직 신청", ok: { run: (S) => loseJob(S), fx: { money: 3000, happy: -5 }, msg: "두둑한 위로금을 받고 새 출발을 준비한다." } },
   ]},
-  { id: "bigproject", pool: "work", title: "🚀 사운이 걸린 프로젝트", text: "회사의 명운이 걸린 프로젝트 리더 자리가 비었다.", choices: [
-    { label: "리더를 맡는다", p: (S) => clampP(0.3 + S.smart / 300 + S.spec / 300), ok: { run: (S) => promote(S), fx: { happy: 10 }, msg: (S) => `프로젝트 대성공! 특진해서 ${S.job.ranks[S.job.rank]}이(가) 되었다.` }, fail: { fx: { happy: -15, social: -5 }, msg: "프로젝트가 엎어졌다. 한동안 눈치가 보였다." } },
+  { id: "bigproject", pool: "work", when: (S) => S.job && ["big", "mid", "small", "research"].includes(S.job.type) && S.job.rank < S.job.ranks.length - 1, title: "🚀 사운이 걸린 프로젝트", text: "회사의 명운이 걸린 프로젝트 리더 자리가 비었다.", choices: [
+    { label: "리더를 맡는다", p: (S) => clampP(0.3 + S.smart / 300 + S.spec / 300), ok: { run: (S) => promote(S), fx: { happy: 10 }, msg: (S) => `프로젝트 대성공! 특진해서 ${j(S.job.ranks[S.job.rank], "이", "가")} 되었다.` }, fail: { fx: { happy: -15, social: -5 }, msg: "프로젝트가 엎어졌다. 한동안 눈치가 보였다." } },
     { label: "팀원으로 돕는다", ok: { fx: { social: 5, spec: 5 }, msg: "든든한 팀원으로 인정받았다." } },
   ]},
   { id: "abroad", pool: "work", once: true, title: "🌏 해외 파견", text: "해외 지사에 3년간 파견 갈 사람을 찾는다.", choices: [

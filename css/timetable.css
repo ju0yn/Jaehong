@@ -125,4 +125,7 @@
   .tt-block { left: 1px; right: 1px; padding: 3px 3px; font-size: .66rem; border-radius: 6px; }
   .tt-block b { font-size: .7rem; }
   .tt-block small { display: none; }
+  /* 겹쳐서 칸을 나눈 수업: 폭이 좁으니 글씨를 더 작게, 줄 간격을 좁혀 과목명이 더 많이 보이게 */
+  .tt-block.split { padding: 3px 1px; }
+  .tt-block.split b { font-size: .6rem; line-height: 1.15; letter-spacing: -.5px; }
 }

@@ -5,6 +5,9 @@
 
 .m-menu-btn, .m-drawer, .m-scrim, .m-tabbar { display: none; }
 
+/* 키보드 단축키 안내는 터치 화면(폰·태블릿)에서는 숨겨요 */
+@media (hover: none) and (pointer: coarse), (max-width: 640px) { .kbd-hint { display: none !important; } }
+
 @media (max-width: 640px) {
   :root { --tabbar: calc(62px + env(safe-area-inset-bottom)); }
 
